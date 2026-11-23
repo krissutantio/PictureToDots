@@ -1,3 +1,4 @@
+import { blurFace } from "./face-blur";
 import { cropPoint } from "./crop";
 import type { Settings } from "./types";
 import type { Box, FeatureData, SubjectAnalysis } from "./subject-types";
@@ -13,10 +14,12 @@ export function simplifySubject(
   analysis: SubjectAnalysis | undefined,
   rect: Box,
   map: FeatureData,
+  sourceEvidence?: Float32Array,
 ) {
   const out = new Uint8ClampedArray(data);
+  const evidence = sourceEvidence?.slice();
   if (map.strength === 0)
-    return { data: out, foreground: new Float32Array(w * h).fill(1) };
+    return { data: out, foreground: new Float32Array(w * h).fill(1), evidence };
   const background = new Uint8Array(w * h);
   const queue: number[] = [];
   const neutral = (i: number) => {
@@ -85,65 +88,75 @@ export function simplifySubject(
       if (delta < 16) add(j);
     }
   }
-  // Paper removal is explicit and only follows measured, connected pale pixels.
-  if (s.white && s.backgroundSimplification > 0)
-    for (const i of queue) {
-      for (let k = 0; k < 3; k++) out[i * 4 + k] = 255;
-      map.importance[i] = 0;
-      map.protected[i] = 0;
+  // Simplify each measured connected region toward its own average. Never
+  // whiten an estimated background: keeping scene context is the default.
+  const visited = new Uint8Array(w * h);
+  const mix = s.backgroundSimplification / 100;
+  for (const seed of queue) {
+    if (visited[seed]) continue;
+    const region = [seed],
+      sum = [0, 0, 0];
+    visited[seed] = 1;
+    for (let q = 0; q < region.length; q++) {
+      const i = region[q],
+        x = i % w,
+        y = Math.floor(i / w);
+      for (let k = 0; k < 3; k++) sum[k] += data[i * 4 + k];
+      for (const j of [
+        x > 0 ? i - 1 : -1,
+        x < w - 1 ? i + 1 : -1,
+        y > 0 ? i - w : -1,
+        y < h - 1 ? i + w : -1,
+      ]) {
+        if (j >= 0 && background[j] && !visited[j]) {
+          visited[j] = 1;
+          region.push(j);
+        }
+      }
     }
-  // Flatten only observed skin-like pixels inside a detected face. Dark hair,
-  // glasses and boundaries remain measured; no oval or anatomy is painted in.
+    for (const i of region) {
+      for (let k = 0; k < 3; k++)
+        out[i * 4 + k] =
+          data[i * 4 + k] * (1 - mix) + (sum[k] / region.length) * mix;
+      map.importance[i] *= 1 - mix * 0.65;
+    }
+  }
   for (const face of analysis?.faces || []) {
-    const corners = [
-      cropPoint({ x: face.box.x, y: face.box.y }, rect, s.rotation),
-      cropPoint(
+    const a = cropPoint({ x: face.box.x, y: face.box.y }, rect, s.rotation),
+      b = cropPoint(
         { x: face.box.x + face.box.width, y: face.box.y + face.box.height },
         rect,
         s.rotation,
-      ),
-    ];
-    const left = Math.max(
-      0,
-      Math.floor(Math.min(...corners.map((p) => p.x)) * w),
+      );
+    const left = Math.max(0, Math.floor(Math.min(a.x, b.x) * w)),
+      right = Math.min(w, Math.ceil(Math.max(a.x, b.x) * w)),
+      top = Math.max(0, Math.floor(Math.min(a.y, b.y) * h)),
+      bottom = Math.min(h, Math.ceil(Math.max(a.y, b.y) * h));
+    const sigma = Math.min(
+      12,
+      (Math.min(right - left, bottom - top) *
+        0.12 *
+        map.strength *
+        s.textureRemoval) /
+        100,
     );
-    const right = Math.min(
-      w,
-      Math.ceil(Math.max(...corners.map((p) => p.x)) * w),
-    );
-    const top = Math.max(
-      0,
-      Math.floor(Math.min(...corners.map((p) => p.y)) * h),
-    );
-    const bottom = Math.min(
-      h,
-      Math.ceil(Math.max(...corners.map((p) => p.y)) * h),
-    );
-    const cells: number[] = [];
-    const channels: number[][] = [[], [], []];
+    if (sigma <= 0 || right - left < 3 || bottom - top < 3) continue;
+    const result = blurFace(data, w, h, left, top, right, bottom, sigma);
     for (let y = top; y < bottom; y++)
       for (let x = left; x < right; x++) {
-        const i = y * w + x,
-          r = data[i * 4],
-          g = data[i * 4 + 1],
-          b = data[i * 4 + 2];
-        if (
-          background[i] ||
-          r < 65 ||
-          r < g ||
-          g < b * 0.92 ||
-          r - b < 8 ||
-          r - b > 105
-        )
-          continue;
-        cells.push(i);
-        for (let k = 0; k < 3; k++) channels[k].push(data[i * 4 + k]);
+        const i = y * w + x;
+        if (background[i] || map.manualKeep?.[i]) continue;
+        for (let k = 0; k < 3; k++) out[i * 4 + k] = result.data[i * 4 + k];
+        if (evidence)
+          evidence[i] =
+            result.keep[i] && !map.suppressed?.[i]
+              ? Math.max(evidence[i], map.edges[i])
+              : 0;
       }
-    if (cells.length < 8) continue;
-    const tone = channels.map(
-      (c) => c.sort((a, b) => a - b)[Math.floor(c.length / 2)],
-    );
-    for (const i of cells) for (let k = 0; k < 3; k++) out[i * 4 + k] = tone[k];
   }
-  return { data: out, foreground: Float32Array.from(background, (v) => 1 - v) };
+  return {
+    data: out,
+    foreground: Float32Array.from(background, (v) => 1 - v),
+    evidence,
+  };
 }

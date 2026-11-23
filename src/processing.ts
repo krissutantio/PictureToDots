@@ -64,18 +64,7 @@ function silhouetteInkError(source: number[], ink: number[]) {
   // Prefer a physical neutral for gray folds and shadows when the palette has one.
   const neutralWeight = Math.max(0, 1 - chromaSquared / 144);
   const chromaError = (source[1] - ink[1]) ** 2 + (source[2] - ink[2]) ** 2;
-  return error + 8 * neutralWeight * chromaError;
-}
-
-function silhouettePaper(color: number[], foreground: number) {
-  const [lightness, a, b] = color;
-  // The broader rule needs confident background evidence. Keep darker measured
-  // subject tones available as ink, including contrast in white garments.
-  const background = foreground <= 0.25;
-  return (
-    lightness >= (background ? 74 : 83) &&
-    a ** 2 + b ** 2 <= (background ? 15 : 9) ** 2
-  );
+  return error + 2 * neutralWeight * chromaError;
 }
 function neighbors(i: number, w: number, h: number) {
   const n: number[] = [];
@@ -182,7 +171,6 @@ export function processPixels(
   s: Settings,
   markers: Marker[],
   features?: FeatureData,
-  subjectForeground = features?.subjectForeground,
 ): Artwork {
   let pixels: number[][] = [];
   for (let i = 0; i < data.length; i += 4) {
@@ -215,17 +203,14 @@ export function processPixels(
     });
     pixels = next;
   }
-  const silhouette =
-    s.mode === "dots" && s.priority === subjectSilhouettePriority;
+  const subjectSilhouette = s.priority === subjectSilhouettePriority;
+  const silhouette = s.mode === "dots" && subjectSilhouette;
   const colorError = silhouette ? silhouetteInkError : distance;
   const pixelLabs = silhouette ? pixels.map(lab) : undefined;
-  const paper = s.white
-    ? pixelLabs?.map(
-        (color, i) =>
-          pixels[i].every((v) => v > 244) ||
-          silhouettePaper(color, subjectForeground?.[i] ?? 1),
-      )
-    : undefined;
+  const paper =
+    s.white && silhouette
+      ? pixels.map((c) => c.every((v) => v > 244))
+      : undefined;
   const indices = pixels.map((_, i) => i);
   const inkIndices = paper ? indices.filter((i) => !paper[i]) : indices;
   const stride = Math.max(1, Math.floor(inkIndices.length / 1800));
@@ -351,9 +336,14 @@ export function processPixels(
       bg.cells.forEach((i) => {
         if (!features?.protected[i]) a[i] = -1;
       });
-    else
+    else if (!subjectSilhouette || bg.color >= 0)
       for (const g of groups)
-        if (g !== bg && borderCount(g) > 0 && g.cells.length < minRegion * 4)
+        if (
+          g !== bg &&
+          (!subjectSilhouette || g.color >= 0) &&
+          borderCount(g) > 0 &&
+          g.cells.length < minRegion * 4
+        )
           g.cells.forEach((i) => (a[i] = bg.color));
   }
   return {

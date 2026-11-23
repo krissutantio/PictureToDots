@@ -64,6 +64,7 @@ export type Settings = {
     | "Subject Silhouette";
   featureStrength: number;
   backgroundSimplification: number;
+  backgroundDotReduction?: number;
   edgeEmphasis: number;
   localContrast: number;
   textureRemoval: number;
@@ -94,6 +95,7 @@ export type Artwork = {
     importance?: number[];
     portraitV1?: number[];
     portraitV2?: { evidence: number[]; toneArea: number[] };
+    backgroundQuietV1?: number[];
     portraitV3?: { evidence: number[]; toneArea: number[] };
   };
   diagnostics?: {

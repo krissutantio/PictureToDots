@@ -14,7 +14,7 @@ self.onmessage = ({ data: job }) => {
       importance?: Float32Array,
       portraitEvidence?: Float32Array,
       portraitToneArea?: Uint8Array,
-      subjectForeground?: Float32Array,
+      foreground?: Float32Array,
     ) => {
       if (art.mode !== "dots" || !job.inputWidth) return art;
       const detail = processPixels(
@@ -30,14 +30,19 @@ self.onmessage = ({ data: job }) => {
           colors: art.palette.length,
         },
         art.palette,
-        undefined,
-        subjectForeground,
+      );
+      const reduction = Math.sqrt(
+        (settings.backgroundDotReduction ?? settings.backgroundSimplification) /
+          100,
       );
       art.dotField = {
         width: job.inputWidth,
         height: job.inputHeight,
         assignments: detail.assignments,
         importance: importance ? Array.from(importance) : undefined,
+        backgroundQuietV1: foreground
+          ? Array.from(foreground, (v) => (1 - v) * reduction)
+          : undefined,
         portraitV3:
           portraitEvidence && portraitToneArea
             ? {

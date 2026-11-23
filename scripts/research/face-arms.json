@@ -1,0 +1,8 @@
+{
+  "median-before": {
+    "subject-simplify.ts": "scripts/research/median-subject.ts"
+  },
+  "source": { "subject-simplify.ts": "scripts/research/source-subject.ts" },
+  "local": { "subject-simplify.ts": "scripts/research/local-subject.ts" },
+  "groups": { "subject-simplify.ts": "scripts/research/groups-subject.ts" }
+}

@@ -123,15 +123,32 @@ test("two-photo composite detects multiple faces; worker blocks external fetch f
     const c = canvas.getContext("2d")!;
     c.drawImage(image, 125, 0, 230, 260, 0, 0, 256, 288);
     c.drawImage(image, 125, 0, 230, 260, 256, 0, 256, 288);
-    return (
-      await analyzeSource(
-        canvas.toDataURL(),
-        new AbortController().signal,
-        () => {},
-      )
-    ).faces;
+    const analyze = (src: string) =>
+      analyzeSource(src, new AbortController().signal, () => {});
+    const upright = await analyze(canvas.toDataURL());
+    const rotated = document.createElement("canvas");
+    rotated.width = canvas.height;
+    rotated.height = canvas.width;
+    const rc = rotated.getContext("2d")!;
+    rc.translate(rotated.width, 0);
+    rc.rotate(Math.PI / 2);
+    rc.drawImage(canvas, 0, 0);
+    const sideways = await analyze(rotated.toDataURL());
+    return { upright: upright.faces, sideways: sideways.faces };
   }, source);
-  expect(faces).toHaveLength(2);
+  expect(faces.upright).toHaveLength(2);
+  expect(faces.sideways).toHaveLength(2);
+  const centers = faces.sideways.map(
+    (f: { box: { x: number; y: number; width: number; height: number } }) => ({
+      x: f.box.x + f.box.width / 2,
+      y: f.box.y + f.box.height / 2,
+    }),
+  );
+  expect(Math.abs(centers[0].y - centers[1].y)).toBeGreaterThan(0.3);
+  for (const center of centers) {
+    expect(center.x).toBeGreaterThan(0.2);
+    expect(center.x).toBeLessThan(0.8);
+  }
   const blocked = await page.evaluate(
     () =>
       new Promise<number[]>((resolve, reject) => {

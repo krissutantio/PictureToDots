@@ -303,7 +303,23 @@ export function freeDotMarks(
     marks.push(mark);
     (buckets[by * bucketColumns + bx] ??= []).push(mark);
   }
-  return marks;
+  // A saved, versioned background field reduces ink coverage without deleting
+  // scene colors or changing any physical mark dimensions. Foreground marks and
+  // legacy artwork retain their exact positions and collision checks.
+  const quiet = reference ? a.dotField?.backgroundQuietV1 : undefined;
+  if (!quiet) return marks;
+  const amount = (mark: DotMark) => {
+    const x = Math.min(w - 1, Math.floor(((mark.x - g.left) / width) * w));
+    const y = Math.min(h - 1, Math.floor(((mark.y - g.top) / height) * h));
+    return quiet[y * w + x];
+  };
+  const retained = marks.filter(
+    (mark) => random(mark.id + 7193) >= 0.8 * amount(mark),
+  );
+  const backgroundMark = marks.find((mark) => amount(mark) > 0);
+  if (backgroundMark && !retained.some((mark) => amount(mark) > 0))
+    retained.push(backgroundMark);
+  return retained;
 
   // Preserve the full-ink footprint and original reservation checks used
   // by artwork saved before portraitV2.

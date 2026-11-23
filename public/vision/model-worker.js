@@ -31,7 +31,60 @@ self.onmessage = async ({ data }) => {
       outputFacialTransformationMatrixes: false,
     });
     tasks.push(face);
-    const result = face.detect(bitmap);
+    let result = face.detect(bitmap);
+    const first = result.faceLandmarks[0];
+    const sideways =
+      first &&
+      Math.abs(first[33].y - first[263].y) * bitmap.height >
+        Math.abs(first[33].x - first[263].x) * bitmap.width;
+    // Retry observed sideways faces in upright working views. Map real model
+    // landmarks back to original coordinates; never rotate the user's photo.
+    if (sideways || !result.faceLandmarks.length) {
+      for (const rotation of [90, 270, 180]) {
+        try {
+          const quarter = rotation !== 180;
+          const canvas = new OffscreenCanvas(
+            quarter ? bitmap.height : bitmap.width,
+            quarter ? bitmap.width : bitmap.height,
+          );
+          const context = canvas.getContext("2d");
+          context.translate(canvas.width / 2, canvas.height / 2);
+          context.rotate((rotation * Math.PI) / 180);
+          context.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+          const rotated = canvas.transferToImageBitmap();
+          let candidate;
+          try {
+            candidate = face.detect(rotated);
+          } finally {
+            rotated.close();
+          }
+          if (candidate.faceLandmarks.length > result.faceLandmarks.length) {
+            result = {
+              ...candidate,
+              faceLandmarks: candidate.faceLandmarks.map((points) =>
+                points.map((p) => ({
+                  ...p,
+                  x:
+                    rotation === 90
+                      ? p.y
+                      : rotation === 270
+                        ? 1 - p.y
+                        : 1 - p.x,
+                  y:
+                    rotation === 90
+                      ? 1 - p.x
+                      : rotation === 270
+                        ? p.x
+                        : 1 - p.y,
+                })),
+              ),
+            };
+          }
+        } catch {
+          /* Keep successful source inference if an optional retry fails. */
+        }
+      }
+    }
     const faces = result.faceLandmarks.map((points) => {
       const pick = (indices) =>
         indices.map((i) => ({ x: points[i].x, y: points[i].y }));

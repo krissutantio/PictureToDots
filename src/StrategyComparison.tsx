@@ -10,12 +10,14 @@ export function StrategyComparison({
   busy,
   onProof,
   onUpgradePortrait,
+  onUpgradeSubject,
 }: {
   project: Project;
   comparisons: Record<string, Artwork>;
   busy: boolean;
   onProof: () => void;
   onUpgradePortrait: () => void;
+  onUpgradeSubject: () => void;
 }) {
   const [printSize, setPrintSize] = useState(false);
   const [cropPreview, setCropPreview] = useState("");
@@ -122,7 +124,9 @@ export function StrategyComparison({
               )}
               {priority === portraitPriority &&
                 (project.art?.dotField?.portraitV1 ||
-                  (project.art?.dotField?.portraitV2 && project.settings.dotLayout === "adaptive" && project.settings.dotLayoutVersion === 3)) &&
+                  (project.art?.dotField?.portraitV2 &&
+                    project.settings.dotLayout === "adaptive" &&
+                    project.settings.dotLayoutVersion === 3)) &&
                 !project.art.dotField.portraitV3 && (
                   <>
                     <p>
@@ -135,6 +139,23 @@ export function StrategyComparison({
                       onClick={onUpgradePortrait}
                     >
                       Use updated portrait
+                    </button>
+                  </>
+                )}
+              {priority === "Subject Silhouette" &&
+                project.settings.mode === "dots" &&
+                project.art && (
+                  <>
+                    <p>
+                      Review the retained background and blurred face treatment.
+                      Applying resets manual dot colors; Undo restores your
+                      previous artwork.
+                    </p>
+                    <button
+                      disabled={busy || !art?.dotField?.backgroundQuietV1}
+                      onClick={onUpgradeSubject}
+                    >
+                      Use updated subject
                     </button>
                   </>
                 )}

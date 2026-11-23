@@ -75,6 +75,7 @@ function stamp(
   value: number,
   protect = false,
   suppressed?: Uint8Array,
+  manualKeep?: Uint8Array,
 ) {
   for (let k = 0; k < Math.max(1, points.length - 1); k++) {
     const a = points[k],
@@ -99,6 +100,7 @@ function stamp(
         if (d > radius) continue;
         const i = y * w + x;
         if (suppressed) suppressed[i] = value < 0 ? 1 : 0;
+        if (manualKeep) manualKeep[i] = value > 0 ? 1 : 0;
         if (value < 0) {
           field[i] *= clamp(d / radius) * 0.3;
           protectedMap[i] = 0;
@@ -224,7 +226,13 @@ export function importanceMap(
       }
   }
   const suppressed =
-    s.priority === portraitPriority && strokes.length
+    (s.priority === portraitPriority ||
+      s.priority === subjectSilhouettePriority) &&
+    strokes.length
+      ? new Uint8Array(w * h)
+      : undefined;
+  const manualKeep =
+    s.priority === subjectSilhouettePriority && strokes.length
       ? new Uint8Array(w * h)
       : undefined;
   for (const stroke of strokes)
@@ -238,6 +246,7 @@ export function importanceMap(
       stroke.value,
       stroke.value > 0,
       suppressed,
+      manualKeep,
     );
   return {
     importance,
@@ -245,6 +254,7 @@ export function importanceMap(
     protected: protectedMap,
     strength,
     suppressed,
+    manualKeep,
   };
 }
 export function edgeField(data: Uint8ClampedArray, w: number, h: number) {
@@ -424,7 +434,8 @@ export function featurePrepare(
     ),
     strength = map.strength;
   const portrait =
-    s.priority === portraitPriority &&
+    (s.priority === portraitPriority ||
+      s.priority === subjectSilhouettePriority) &&
     s.mode === "dots" &&
     analysis?.faces.length &&
     strength > 0
@@ -432,8 +443,9 @@ export function featurePrepare(
       : undefined;
   const subject =
     s.priority === subjectSilhouettePriority
-      ? simplifySubject(data, w, h, s, analysis, rect, map)
+      ? simplifySubject(data, w, h, s, analysis, rect, map, portrait?.evidence)
       : undefined;
+  const effectiveEvidence = subject?.evidence ?? portrait?.evidence;
   const adjusted =
     subject?.data ?? portrait?.data ?? prepareTones(data, w, h, s, map, edges);
   const out = resizeAverage(adjusted, w, h, tw, th),
@@ -481,7 +493,7 @@ export function featurePrepare(
         const color = [0, 0, 0];
         let support = 0;
         for (const { i } of candidates) {
-          const weight = portrait.evidence[i] ** 2;
+          const weight = effectiveEvidence![i] ** 2;
           support += weight;
           for (let k = 0; k < 3; k++) color[k] += adjusted[i * 4 + k] * weight;
         }
@@ -511,7 +523,7 @@ export function featurePrepare(
     detailData: adjusted,
     detailSubjectForeground: subject?.foreground,
     detailImportance: map.importance,
-    portraitEvidence: portrait?.evidence,
+    portraitEvidence: effectiveEvidence,
     portraitToneArea: portrait?.toneArea,
     features: {
       subjectForeground: subject

@@ -162,6 +162,27 @@ describe("version-1 backup compatibility", () => {
       expect(validateProject({ ...project(), ...bad })).toBe(false);
     }
   });
+
+  it("accepts a saved background dot reduction only in its supported range", () => {
+    const p = project();
+    expect(validateProject(p)).toBe(true);
+    expect(p.settings.backgroundDotReduction).toBeUndefined();
+    for (const value of [0, 55, 100]) {
+      const imported = {
+        ...p,
+        settings: { ...p.settings, backgroundDotReduction: value },
+      };
+      expect(validateProject(imported)).toBe(true);
+      expect(imported.settings.backgroundDotReduction).toBe(value);
+    }
+    for (const value of [-1, 101, Infinity, NaN, "55", null])
+      expect(
+        validateProject({
+          ...p,
+          settings: { ...p.settings, backgroundDotReduction: value },
+        }),
+      ).toBe(false);
+  });
 });
 
 it("reserves only measured feature contrast and falls back when no face is detected", () => {

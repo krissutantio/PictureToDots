@@ -250,6 +250,7 @@ function validateProjectData(p: unknown): p is Project {
         !f.assignments.every(validColor) ||
         [
           f.importance,
+          f.backgroundQuietV1,
           f.portraitV1,
           f.portraitV2?.evidence,
           f.portraitV3?.evidence,
@@ -333,6 +334,7 @@ function validateProjectData(p: unknown): p is Project {
   const featureNumbers: Record<string, [number, number]> = {
     featureStrength: [0, 100],
     backgroundSimplification: [0, 100],
+    backgroundDotReduction: [0, 100],
     edgeEmphasis: [0, 100],
     localContrast: [0, 100],
     textureRemoval: [0, 100],

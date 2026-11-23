@@ -128,6 +128,12 @@ export function ImportanceEditor({
           both art modes. “Simplify” reduces detail; it does not inpaint or
           remove an object.
         </p>
+        {project.settings.priority === "Subject Silhouette" && (
+          <p className="hint">
+            Preserve keeps the painted source tones through face blur. Dot
+            placement still depends on marker size and spacing.
+          </p>
+        )}
         {!a && (
           <p className="warning">
             Analyze the subject first to see the heatmap. Manual strokes still

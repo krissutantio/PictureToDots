@@ -117,3 +117,36 @@ backgrounds, protected/enclosed pixels, the white toggle and rotated face tones.
 bytes and saved geometry. White/neutral matching regressions live in
 `tests/paper.test.ts`. Private screenshot-resolution comparisons stay outside
 tracked files; see [SUBJECT_SIMPLIFICATION](SUBJECT_SIMPLIFICATION.md).
+
+Revised Subject Silhouette coverage includes strict near-white handling and explicit
+background removal, deterministic `backgroundQuietV1` thinning with unchanged
+foreground/legacy geometry, saved-subject upgrade/Undo/Redo and sideways two-face
+coordinate mapping. Screenshot-source proofs were reviewed privately before the
+environment restart; their temporary files are not guaranteed to persist.
+
+Face-blur research: `tests/face-blur.test.ts` checks connected synthetic frames
+versus isolated small marks and rotation/crop locality. Subject integration tests
+cover suppressed evidence, zero blur and original-byte preservation. Run
+`node scripts/recognition-research.mjs --arms scripts/research/face-arms.json`
+alongside Vite for prepared tones, two ink fields and final dots at fixed settings.
+The glasses fixture is explicitly synthetic, not evidence of general eyewear
+recognition. See [RECOGNITION_RESEARCH](RECOGNITION_RESEARCH.md).
+
+`tests/e2e/page-size.spec.ts` covers explicit paper presets and physical PDF size.
+The page-size research harness freezes source/crop/sample data for 5×7, 8×10 and
+Letter layout comparisons; this isolates size from ordinary app crop recalculation.
+See [PAGE_SIZE_RESEARCH](PAGE_SIZE_RESEARCH.md) for commands and limits.
+
+## User-guided detail controls (2026-11-23)
+
+`tests/e2e/background-controls.spec.ts` checks independent tone smoothing and dot
+reduction, exact legacy fallback, preserved source/palette/assignments/foreground
+geometry, recoloring through slider round trips, and saved-project reload. It also
+checks clearing incompatible old recoloring and mode/presentation changes during
+processing. Unit coverage validates optional reduction values and explicit
+Preserve/Simplify overlap precedence through a rotated crop. Public controls
+proofs and the rejected 16-case contour trial are linked from
+[Subject Simplification](SUBJECT_SIMPLIFICATION.md) and
+[Contour Research](CONTOUR_RESEARCH.md).
+
+Final verification: **52 unit tests, production build and all 22 Chromium scenarios pass**.

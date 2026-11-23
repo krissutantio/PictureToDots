@@ -50,6 +50,9 @@ test("subject silhouette compares, exports and restores without changing budgets
   expect(await crop.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(
     192,
   );
+  await page
+    .locator(".strategy-comparison")
+    .screenshot({ path: "test-results/subject-public-comparison.png" });
   const download = page.waitForEvent("download");
   await page
     .getByRole("button", { name: "Download comparison proof PDF" })
@@ -72,7 +75,9 @@ test("subject silhouette compares, exports and restores without changing budgets
     await readFile((await (await pending).path())!, "utf8"),
   );
   expect(saved.settings.priority).toBe("Subject Silhouette");
-  expect(saved.art.dotField.assignments.some((v: number) => v < 0)).toBe(true);
+  expect(
+    saved.art.dotField.portraitV3.evidence.some((v: number) => v > 0.22),
+  ).toBe(true);
   expect(saved.art.palette.length).toBeLessThanOrEqual(12);
   expect(saved.originalFile.data.split(",")[1]).toBe(
     (await readFile("tests/fixtures/astronaut.png")).toString("base64"),
@@ -83,5 +88,36 @@ test("subject silhouette compares, exports and restores without changing budgets
   await expect(marks.first()).toBeVisible();
   expect(await markIDs()).toEqual(before);
 
+  const legacy = structuredClone(saved);
+  legacy.id = "subject-first-version";
+  delete legacy.art.dotField.backgroundQuietV1;
+  delete legacy.art.dotField.portraitV3;
+  await page
+    .locator("input[type=file]")
+    .nth(1)
+    .setInputFiles({
+      name: "old-subject.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(legacy)),
+    });
+  await expect(marks.first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Review updated subject", exact: true }),
+  ).toBeVisible();
+  const oldIDs = await markIDs();
+  await page.getByRole("button", { name: "Strategies", exact: true }).click();
+  const upgrade = page.getByRole("button", {
+    name: "Use updated subject",
+    exact: true,
+  });
+  await expect(upgrade).toBeEnabled();
+  await upgrade.click();
+  await expect(marks.first()).toBeVisible();
+  const updatedIDs = await markIDs();
+  expect(updatedIDs).not.toEqual(oldIDs);
+  await page.getByRole("button", { name: "Undo edit", exact: true }).click();
+  expect(await markIDs()).toEqual(oldIDs);
+  await page.getByRole("button", { name: "Redo edit", exact: true }).click();
+  expect(await markIDs()).toEqual(updatedIDs);
   expect(external).toEqual([]);
 });

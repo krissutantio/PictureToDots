@@ -80,9 +80,29 @@ packing remains deterministic and unchanged. See
 
 ## Subject silhouette
 
-`subject-simplify.ts` supplies opt-in observed neutral-background removal and
-median face-tone preparation. Ephemeral foreground estimates flow through
-`featurePrepare` to both base-grid and high-resolution `processPixels` matching;
-only final artwork assignments are stored. Dot matching distinguishes paper from
-enabled ink and penalizes excess chroma for neutral source tones. Prior strategies
-retain their original matching. See [SUBJECT_SIMPLIFICATION](SUBJECT_SIMPLIFICATION.md).
+`subject-simplify.ts` blends measured connected neutral backgrounds without
+whitening them. `face-blur.ts` applies a face-box Gaussian low pass and retains
+large connected dark measurements; it makes no semantic eyewear claim. Blur
+respects the source crop, uses symmetric local bounds, and feathers its edge.
+`featurePrepare` uses the retained evidence for both reduced palette weights and
+high-resolution placement. A source-space stroke raster tracks explicit Preserve
+separately from inferred feature protection. Subject face blur leaves those
+pixels and their measured evidence intact. Negative strokes suppress evidence
+and clear explicit Preserve where they overlap.
+
+Tone smoothing runs during preparation. The worker scales the estimated
+background map by `backgroundDotReduction` and stores validated
+`dotField.backgroundQuietV1` values, plus `portraitV3` where faces exist. An
+absent reduction setting follows `backgroundSimplification`. Reference adaptive
+placement reads the map after physical packing. A reduction-only change keeps
+manual recoloring when recomputed geometry-driving data matches. Otherwise the
+studio clears those edits and shows a notice. Artwork without the field keeps
+its packing until explicitly updated through Strategies. Strict near-white
+paper matching and a mild neutral-ink preference operate in both dot passes.
+Line Art uses its existing segmentation.
+See [Subject Silhouette](SUBJECT_SIMPLIFICATION.md), the
+[feature roadmap](ROADMAP.md), and the [contour fill trial](CONTOUR_RESEARCH.md).
+
+The local model worker can retry rotated views for sideways or undetected faces.
+Only a higher face count replaces the result; points map back to unrotated source
+coordinates before boxes/groups are computed. Original pixels/framing do not change.

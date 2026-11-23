@@ -547,3 +547,39 @@ it("keeps supported portrait ridges closer without crossing paper or changing sa
     expect(validateProject({ ...restored, art: invalidArt })).toBe(false);
   }
 });
+
+it("quiets saved background coverage while preserving every foreground mark and legacy geometry", () => {
+  const a = art();
+  a.dotField = {
+    width: a.width,
+    height: a.height,
+    assignments: [...a.assignments],
+  };
+  const s = { ...settings, dotLayoutVersion: 3 as const };
+  const g = geometry(s, a.width, a.height);
+  const before = dotMarks(a, s, g);
+  const quiet = structuredClone(a);
+  quiet.dotField!.backgroundQuietV1 = Array.from(
+    { length: a.assignments.length },
+    (_, i) => (i % a.width < 12 ? 1 : 0),
+  );
+  const after = dotMarks(quiet, s, g);
+  const foreground = (m: { cell: number }) => m.cell % a.width >= 12;
+  expect(after.filter(foreground)).toEqual(before.filter(foreground));
+  expect(after.filter((m) => !foreground(m)).length).toBeGreaterThan(0);
+  expect(after.length).toBeLessThan(before.length);
+  for (const mark of after) expect(before).toContainEqual(mark);
+  const restored = { ...project(), settings: s, art: quiet };
+  expect(validateProject(restored)).toBe(true);
+  expect(dotMarks(JSON.parse(JSON.stringify(quiet)), s, g)).toEqual(after);
+  for (const invalid of [[2], null, Array(a.assignments.length).fill(-1)]) {
+    const bad = structuredClone(restored);
+    (
+      bad.art!.dotField! as unknown as { backgroundQuietV1: unknown }
+    ).backgroundQuietV1 = invalid;
+    expect(validateProject(bad)).toBe(false);
+  }
+  const zero = structuredClone(a);
+  zero.dotField!.backgroundQuietV1 = Array(a.assignments.length).fill(0);
+  expect(dotMarks(zero, s, g)).toEqual(before);
+});

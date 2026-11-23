@@ -1,0 +1,55 @@
+--- free-dots.ts
++++ free-dots.ts
+@@ -237,10 +237,11 @@
+         (reference ? a.detail - b.detail : b.detail - a.detail) ||
+         a.i - b.i,
+     );
+-  for (const c of ordered) {
++  const contourCandidates: (typeof ordered)[number][] = [];
++  function place(c: (typeof ordered)[number], contourFill: boolean) {
+     const color = field.assignments[c.fieldCell];
+     const reserved = c.priority > 0;
+-    const diameter = reserved
++    const diameter = reserved || contourFill
+       ? min
+       : min +
+         (max - min) * (1 - c.detail) ** 1.4 * (0.88 + 0.12 * random(c.i + 997));
+@@ -252,7 +253,7 @@
+       y = c.v * height,
+       radius = footprint / 2;
+     if (x < radius || y < radius || x + radius > width || y + radius > height)
+-      continue;
++      return;
+     const bx = Math.floor(x / bucketSize),
+       by = Math.floor(y / bucketSize);
+     let collision = false;
+@@ -280,14 +281,18 @@
+           }
+         }
+       }
+-    if (collision) continue;
++    if (collision) return;
+     // Reserved centers have already passed the minimum-size disk check.
+     // For their neighboring facial tones, nearby inks can support a single mark.
+     if (!(portraitDetail && reserved)) {
+       const fits = portraitDetail?.toneArea[c.cell]
+         ? diskCoverage(c.u * w, c.v * h, diameter, color, 0.78) > 0
+         : legacyDiskFits(c.u * w, c.v * h, diameter, color, reserved);
+-      if (!fits) continue;
++      if (!fits) {
++        if (portraitV3 && !contourFill && diameter > min && !reserved)
++          contourCandidates.push(c);
++        return;
++      }
+     }
+     const mark = {
+       id: a.assignments.length + c.i,
+@@ -303,6 +308,8 @@
+     marks.push(mark);
+     (buckets[by * bucketColumns + bx] ??= []).push(mark);
+   }
++  for (const c of ordered) place(c, false);
++  for (const c of contourCandidates) place(c, true);
+   // A saved, versioned background field reduces ink coverage without deleting
+   // scene colors or changing any physical mark dimensions. Foreground marks and
+   // legacy artwork retain their exact positions and collision checks.

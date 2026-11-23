@@ -91,6 +91,11 @@ import legacyDemo from "./legacy-demo-palette.json";
 import { StepPanel } from "./StepPanel";
 import { Home } from "./Home";
 import "./style.css";
+const pageSizes = [
+  { width: 5, height: 7, label: "5 × 7 in" },
+  { width: 8, height: 10, label: "8 × 10 in" },
+  { width: 8.5, height: 11, label: "US Letter · 8.5 × 11 in" },
+];
 const presentationKeys = new Set([
   "dotLayout",
   "dotLayoutVersion",
@@ -200,9 +205,18 @@ function App() {
     paletteInput = useRef<HTMLInputElement>(null),
     calibrationInput = useRef<HTMLInputElement>(null);
   const processedKey = useRef<string | undefined>(undefined);
+  const reductionSource = useRef<Artwork | undefined>(undefined);
   const revision = useRef(0),
     dragging = useRef(false);
   const s = project.settings;
+  const showBackgroundDotReduction =
+    s.priority === "Subject Silhouette" &&
+    s.mode === "dots" &&
+    s.dotLayout === "adaptive" &&
+    s.dotLayoutVersion === 3 &&
+    !!project.art?.dotField?.backgroundQuietV1;
+  const backgroundDotReduction =
+    s.backgroundDotReduction ?? s.backgroundSimplification;
   const art = editedArt(project);
   const placedDots =
     project.art && s.mode === "dots"
@@ -254,13 +268,20 @@ function App() {
       ]
     : [];
   const settings = (patch: Partial<Settings>) => {
+    const keys = Object.keys(patch);
+    const reductionOnly =
+      keys.length === 1 && keys[0] === "backgroundDotReduction";
+    const presentationOnly = keys.every((key) => presentationKeys.has(key));
+    if (!presentationOnly)
+      reductionSource.current = reductionOnly ? project.art : undefined;
     setPaint(null);
     setPast([]);
     setFuture([]);
     setProject((p) => {
       const next = { ...p.settings, ...patch };
       const variants = { ...p.variants };
-      if (patch.mode && p.art)
+      if (reductionOnly) delete variants[next.mode];
+      if (patch.mode && p.art && processedKey.current === variantKey(p))
         variants[p.settings.mode] = {
           key: variantKey(p),
           art: p.art,
@@ -271,11 +292,12 @@ function App() {
         ...p,
         settings: next,
         variants,
-        edits: Object.keys(patch).every((key) => presentationKeys.has(key))
-          ? p.edits
-          : cached?.key === variantKey(p, next)
-            ? cached.edits
-            : {},
+        edits:
+          reductionOnly || presentationOnly
+            ? p.edits
+            : cached?.key === variantKey(p, next)
+              ? cached.edits
+              : {},
       };
     });
   };
@@ -386,6 +408,7 @@ function App() {
     const cached = project.variants?.[s.mode];
     const current = processedKey.current === key && project.art;
     if (current && preview !== "Strategies") {
+      reductionSource.current = undefined;
       setBusy(false);
       return;
     }
@@ -397,6 +420,7 @@ function App() {
     }
     let disposed = false;
     let worker: Worker | undefined;
+    const reductionBase = reductionSource.current;
     const job = ++revision.current;
     setBusy(true);
     setComparisons({});
@@ -413,11 +437,32 @@ function App() {
           if (e.data.error) report(e.data.error);
           else {
             if (!current) {
+              const nextArt: Artwork =
+                cached?.key === key ? cached.art : e.data.art;
+              const reductionCheck =
+                project.art &&
+                reductionBase === project.art &&
+                Object.keys(project.edits).length > 0;
+              const geometryData = (art: Artwork) =>
+                JSON.stringify(art, (key, value) =>
+                  key === "backgroundQuietV1" || key === "diagnostics"
+                    ? undefined
+                    : value,
+                );
+              const clearEdits =
+                reductionCheck &&
+                geometryData(project.art!) !== geometryData(nextArt);
+              reductionSource.current = undefined;
               processedKey.current = key;
               setProject((p) => ({
                 ...p,
-                art: cached?.key === key ? cached.art : e.data.art,
+                art: nextArt,
+                edits: clearEdits ? {} : p.edits,
               }));
+              if (clearEdits)
+                setNotice(
+                  "Updated dot placement cleared earlier manual recoloring.",
+                );
             }
             if (e.data.comparisons) setComparisons(e.data.comparisons);
           }
@@ -896,11 +941,13 @@ function App() {
     max: number,
     step = 1,
     suffix = "",
+    value = Number(s[key]),
+    onChange = (value: number) => settings({ [key]: value }),
   ) => (
     <label className="range-label">
       {label}
       <span>
-        {String(s[key])}
+        {value}
         {suffix}
       </span>
       <input
@@ -909,8 +956,8 @@ function App() {
         min={min}
         max={max}
         step={step}
-        value={Number(s[key])}
-        onChange={(e) => settings({ [key]: Number(e.target.value) })}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
       />
     </label>
   );
@@ -943,6 +990,9 @@ function App() {
       (stageSize.width - 36) / (preview === "Compare" ? 2 : 1),
       ((stageSize.height - 55) * s.width) / s.height,
     ),
+  );
+  const pageSize = pageSizes.find(
+    ({ width, height }) => s.width === width && s.height === height,
   );
   return (
     <div className={`app-shell ${tab === "Create" ? "is-editor" : ""}`}>
@@ -1282,6 +1332,17 @@ function App() {
                       Review updated portrait detail
                     </button>
                   )}
+                {s.priority === "Subject Silhouette" &&
+                  s.mode === "dots" &&
+                  project.art &&
+                  !project.art.dotField?.backgroundQuietV1 && (
+                    <button
+                      className="full"
+                      onClick={() => setPreview("Strategies")}
+                    >
+                      Review updated subject
+                    </button>
+                  )}
                 <button
                   className="text-button"
                   onClick={() => settings(portraitPreset)}
@@ -1290,7 +1351,7 @@ function App() {
                 </button>
                 <p className="hint">
                   {s.priority === "Subject Silhouette"
-                    ? "Quiets connected pale backgrounds and simplifies detected face tones. Leave white paper uncolored enables background removal. Review white clothing and subject edges; detection can be imperfect."
+                    ? "Blurs fine facial detail while retaining broad connected dark shapes, such as some glasses frames. Texture removal controls the blur. Keeps quieter background tones; review glasses and face outlines in the proof."
                     : s.priority === portraitPriority
                       ? s.mode !== "dots"
                         ? "Portrait simplification applies to Dot Art. Line Art uses existing feature-aware processing."
@@ -1485,10 +1546,42 @@ function App() {
                     100,
                   )}
                   {slider(
-                    "Background simplification",
+                    showBackgroundDotReduction
+                      ? "Background tone smoothing"
+                      : "Background simplification",
                     "backgroundSimplification",
                     0,
                     100,
+                    1,
+                    "",
+                    s.backgroundSimplification,
+                    (value) =>
+                      settings(
+                        showBackgroundDotReduction
+                          ? {
+                              backgroundSimplification: value,
+                              backgroundDotReduction,
+                            }
+                          : { backgroundSimplification: value },
+                      ),
+                  )}
+                  {showBackgroundDotReduction && (
+                    <>
+                      {slider(
+                        "Background dot reduction",
+                        "backgroundDotReduction",
+                        0,
+                        100,
+                        1,
+                        "",
+                        backgroundDotReduction,
+                      )}
+                      <p className="hint">
+                        At 0, keeps every dot placed in the estimated
+                        background. Higher values leave more space between these
+                        dots and still retain some at 100.
+                      </p>
+                    </>
                   )}
                   {slider("Edge emphasis", "edgeEmphasis", 0, 100)}
                   {slider(
@@ -1655,6 +1748,30 @@ function App() {
                     </select>
                   </label>
                   <h3>Physical page</h3>
+                  <label className="field">
+                    Page size
+                    <select
+                      aria-label="Page size"
+                      value={pageSize?.label ?? "Custom"}
+                      onChange={(e) => {
+                        const size = pageSizes.find(
+                          ({ label }) => label === e.currentTarget.value,
+                        );
+                        if (size)
+                          settings({ width: size.width, height: size.height });
+                      }}
+                    >
+                      {pageSizes.map(({ label }) => (
+                        <option key={label}>{label}</option>
+                      ))}
+                      <option disabled>Custom</option>
+                    </select>
+                  </label>
+                  <p className="hint">
+                    Edit width and height for a custom size. A larger page can
+                    fit more dots. Review the crop after changing page
+                    proportions. Page-size changes reset manual artwork edits.
+                  </p>
                   <div className="two-col">
                     {number("Width (in)", "width", 3, 12)}
                     {number("Height (in)", "height", 3, 17)}
@@ -1673,7 +1790,12 @@ function App() {
                   </label>
                   <button
                     className="text-button"
-                    onClick={() => settings({ ...defaults })}
+                    onClick={() =>
+                      settings({
+                        ...defaults,
+                        backgroundDotReduction: undefined,
+                      })
+                    }
                   >
                     Reset to defaults
                   </button>
@@ -1755,6 +1877,21 @@ function App() {
                   project={project}
                   comparisons={comparisons}
                   busy={busy}
+                  onUpgradeSubject={() => {
+                    const updated = comparisons["Subject Silhouette"];
+                    if (busy || !updated?.dotField?.backgroundQuietV1) return;
+                    processedKey.current = variantKey(project);
+                    edit((p) => ({
+                      ...p,
+                      art: updated,
+                      edits: {},
+                      variants: { ...p.variants, dots: undefined },
+                    }));
+                    setPreview("Template");
+                    setNotice(
+                      "Updated subject applied. Undo restores the previous artwork.",
+                    );
+                  }}
                   onUpgradePortrait={() => {
                     const updated = comparisons[portraitPriority];
                     if (busy || !updated?.dotField?.portraitV3) return;
