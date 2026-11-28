@@ -8,7 +8,12 @@ import { chromium } from "@playwright/test";
 // Run alongside npm run dev. Each optional arm overlays a full module by name.
 // Example --arms manifest.json with {"candidate":{"free-dots.ts":"/tmp/free-dots.ts"}}.
 // Use --baseline with a frozen src directory to compare across production edits.
-// Use --page WxH to change the physical artwork area while reusing the 5×7 crop.
+// Use --page WxH to change physical area, and --crop-page WxH to override the 5×7 source framing.
+// Brush proof recipe (no stroke versus fixture-specific stroke, with print exports):
+// node scripts/recognition-research.mjs --brush --budget 12 --budget 60 --page 8x10
+// Add --arms to apply the identical stroke while comparing isolated replacements.
+// The untouched astronaut flag and cat are public-photo cases. The thin glasses,
+// recolored jacket, and patterned shelf are synthetic modifications of astronaut.png.
 const { values } = parseArgs({
   options: {
     baseline: { type: "string", default: "src" },
@@ -20,21 +25,33 @@ const { values } = parseArgs({
     only: { type: "string", multiple: true },
     budget: { type: "string", multiple: true },
     page: { type: "string", default: "5x7" },
+    "crop-page": { type: "string", default: "5x7" },
     fields: { type: "boolean" },
+    print: { type: "boolean" },
+    "per-face": { type: "boolean" },
+    brush: { type: "boolean" },
   },
 });
-const cropPage = { width: 5, height: 7 };
-const dimensions = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i.exec(values.page);
-assert(dimensions, "Use --page WIDTHxHEIGHT in inches (for example 8.5x11)");
-const [, width, height] = dimensions.map(Number);
-assert(
-  width >= 3 && width <= 12 && height >= 3 && height <= 17,
-  "Use a width of 3–12 in and a height of 3–17 in",
-);
-const proofPage = { width, height };
+const parsePage = (option) => {
+  const value = values[option];
+  const dimensions = /^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i.exec(value);
+  assert(
+    dimensions,
+    `Use --${option} WIDTHxHEIGHT in inches (for example 8.5x11)`,
+  );
+  const [, width, height] = dimensions.map(Number);
+  assert(
+    width >= 3 && width <= 12 && height >= 3 && height <= 17,
+    "Use a width of 3–12 in and a height of 3–17 in",
+  );
+  return { width, height };
+};
+const cropPage = parsePage("crop-page");
+const proofPage = parsePage("page");
 const fixtures = [
   ["astronaut-close", "astronaut.png", { cx: 0.435, cy: 0.28, zoom: 1.86 }],
   ["astronaut-full", "astronaut.png"],
+  ["astronaut-wall", "astronaut.png"],
   [
     "astronaut-glasses-synthetic",
     "astronaut.png",
@@ -51,26 +68,84 @@ const fixtures = [
     { cx: 0.5, cy: 0.5, zoom: 0.8, allowOutside: true },
   ],
   ["cat", "chelsea.png"],
+  ["coffee-wood", "coffee.png"],
   ["rocket", "rocket.jpg"],
+  ["astronaut-white-jacket-synthetic", "astronaut.png"],
+  ["astronaut-colorful-clutter-synthetic", "astronaut.png"],
 ];
 const budgets = (values.budget || ["12", "60"]).map(Number);
 assert(budgets.every((n) => Number.isInteger(n) && n >= 1 && n <= 60));
+const explicitBrushFixtures = new Set(["astronaut-wall", "coffee-wood"]);
+const brushFixtures = new Set([
+  ...explicitBrushFixtures,
+  "astronaut-full",
+  "astronaut-glasses-thin",
+  "cat",
+  "astronaut-white-jacket-synthetic",
+  "astronaut-colorful-clutter-synthetic",
+]);
+const brushOnlyFixtures = new Set([
+  ...explicitBrushFixtures,
+  "astronaut-glasses-thin",
+  "astronaut-white-jacket-synthetic",
+  "astronaut-colorful-clutter-synthetic",
+]);
 const selected = fixtures.filter(
-  ([id]) => values.only?.includes(id) ?? id !== "astronaut-glasses-thin",
+  ([id]) =>
+    values.only?.includes(id) ??
+    (values.brush
+      ? !explicitBrushFixtures.has(id) && brushFixtures.has(id)
+      : !brushOnlyFixtures.has(id)),
 );
 assert(selected.length, "No matching fixtures");
+if (values["per-face"])
+  assert(
+    selected.length === 1 &&
+      selected[0][0] === "sideways-pair" &&
+      !values.brush &&
+      !values.arms &&
+      values.baseline === "src",
+    "Use --per-face with --only sideways-pair and without brush or overlay arms",
+  );
+if (values.brush) {
+  for (const id of values.only ?? []) {
+    assert(brushFixtures.has(id), `No brush stroke defined for ${id}`);
+  }
+}
 const arms = values.arms ? JSON.parse(await readFile(values.arms, "utf8")) : {};
-assert(!Object.hasOwn(arms, "baseline"), "The baseline arm name is reserved");
+const reservedNames = values.brush
+  ? ["baseline", "control", "correction"]
+  : ["baseline"];
+for (const name of reservedNames) {
+  assert(!Object.hasOwn(arms, name), `The ${name} arm name is reserved`);
+}
 const variants = Object.entries({ baseline: {}, ...arms });
+const proofArms = values["per-face"]
+  ? [
+      ["baseline", "baseline"],
+      ["upper-original", "baseline"],
+      ["lower-original", "baseline"],
+    ]
+  : values.brush
+    ? [
+        ["control", "baseline"],
+        ["correction", "baseline"],
+        ...Object.keys(arms).map((arm) => [arm, arm]),
+      ]
+    : variants.map(([arm]) => [arm, arm]);
 const palette = JSON.parse(await readFile("src/palettes.json", "utf8"));
 const output = resolve(values.output);
 const origin = "http://127.0.0.1:5173";
 await mkdir(output, { recursive: true });
-await mkdir("test-results", { recursive: true });
-const sandbox = await mkdtemp("test-results/recognition-modules-");
+let sandbox;
+if (!values["per-face"]) {
+  await mkdir("test-results", { recursive: true });
+  sandbox = await mkdtemp("test-results/recognition-modules-");
+}
+const moduleRoot = (arm) => (sandbox ? `/${sandbox}/${arm}` : "/src");
 let browser;
 try {
-  for (const [arm, modules] of variants) {
+  for (const [arm, modules] of sandbox ? variants : []) {
     assert(/^[a-z0-9][-a-z0-9]*$/i.test(arm), `Invalid arm name ${arm}`);
     const destination = join(sandbox, arm);
     await cp(values.baseline, destination, { recursive: true });
@@ -99,7 +174,7 @@ try {
     route.fulfill({ contentType: "text/html", body: recognitionPage() }),
   );
   await page.goto(`${origin}/recognition-proof`);
-  const baseline = `/${sandbox}/baseline`;
+  const baseline = moduleRoot("baseline");
   const summary = {
     settings: { ...proofPage, columns: 60, minDot: 2, diameter: 3.2 },
     cropPage,
@@ -131,13 +206,21 @@ try {
       const proof = `${id}-${budget}`;
       await page.evaluate(startProof, { proof, budget, proofPage });
       const result = { id, filename, framing, budget, detection, results: {} };
-      for (const [arm] of variants) {
-        const { measurements, fields } = await page.evaluate(runArm, {
-          moduleRoot: `/${sandbox}/${arm}`,
+      for (const [arm, modules] of proofArms) {
+        const { measurements, fields, pdf } = await page.evaluate(runArm, {
+          moduleRoot: moduleRoot(modules),
           arm,
+          brush: values.brush && arm !== "control",
+          perFace: values["per-face"],
+          exportPrint: values.brush || values.print || values["per-face"],
           includeFields: values.fields,
         });
         result.results[arm] = measurements;
+        if (pdf)
+          await writeFile(
+            join(output, `${proof}-${arm}.pdf`),
+            Uint8Array.from(pdf),
+          );
         if (fields)
           await writeFile(
             join(output, `${proof}-${arm}.json`),
@@ -167,7 +250,7 @@ try {
   console.log(output);
 } finally {
   await browser?.close();
-  await rm(sandbox, { recursive: true, force: true });
+  if (sandbox) await rm(sandbox, { recursive: true, force: true });
 }
 
 async function prepareFixture({
@@ -206,6 +289,7 @@ async function prepareFixture({
     new AbortController().signal,
     () => {},
   );
+  let strokes;
   const syntheticGlasses = id.startsWith("astronaut-glasses-");
   if (syntheticGlasses) {
     const photo = new Image();
@@ -239,6 +323,31 @@ async function prepareFixture({
     ctx.moveTo(centers[0].x + rx, centers[0].y);
     ctx.lineTo(centers[1].x - rx, centers[1].y);
     ctx.stroke();
+    strokes = centers.map((p) => ({
+      value: 1,
+      radius: 0.012,
+      points: Array.from({ length: 25 }, (_, i) => {
+        const angle = (i / 24) * Math.PI * 2;
+        return {
+          x: (p.x + Math.cos(angle) * rx) / canvas.width,
+          y: (p.y + Math.sin(angle) * ry) / canvas.height,
+        };
+      }),
+    }));
+    strokes.push({
+      value: 1,
+      radius: 0.012,
+      points: [
+        {
+          x: (centers[0].x + rx) / canvas.width,
+          y: centers[0].y / canvas.height,
+        },
+        {
+          x: (centers[1].x - rx) / canvas.width,
+          y: centers[1].y / canvas.height,
+        },
+      ],
+    });
     image = canvas.toDataURL();
     analysis = await analyzeSource(
       image,
@@ -246,6 +355,147 @@ async function prepareFixture({
       () => {},
     );
   }
+  const stroke = (value, radius, points) => ({
+    value,
+    radius,
+    points: points.map(([x, y]) => ({ x: x / 512, y: y / 512 })),
+  });
+  if (id === "astronaut-white-jacket-synthetic") {
+    const photo = new Image();
+    photo.src = image;
+    await photo.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(photo, 0, 0);
+    // Convert the measured orange cloth pixels to pale tonal clothing, keeping
+    // source shading and actual seams. The portrait itself is public; the color is synthetic.
+    const garment = ctx.getImageData(0, 208, 365, 304);
+    for (let i = 0; i < garment.data.length; i += 4) {
+      const [r, g, b] = garment.data.subarray(i, i + 3);
+      const mask = Math.min(
+        1,
+        Math.max(0, (r - g - 24) / 26),
+        Math.max(0, (g - b - 8) / 16),
+      );
+      const tone = 218 + (r * 0.21 + g * 0.72 + b * 0.07) * 0.16;
+      garment.data[i] = r * (1 - mask) + tone * mask;
+      garment.data[i + 1] = g * (1 - mask) + tone * mask;
+      garment.data[i + 2] = b * (1 - mask) + (tone - 3) * mask;
+    }
+    ctx.putImageData(garment, 0, 208);
+    image = canvas.toDataURL();
+    strokes = [
+      stroke(1, 0.033, [
+        [330, 262],
+        [341, 279],
+        [350, 300],
+        [359, 326],
+        [363, 350],
+      ]),
+    ];
+  }
+  if (id === "astronaut-colorful-clutter-synthetic") {
+    const photo = new Image();
+    photo.src = image;
+    await photo.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(photo, 0, 0);
+    // Three colored shelves and fine deterministic surface pattern. Paint only
+    // where this public image contains backdrop; the subject pixels are untouched.
+    const pattern = ctx.createImageData(105, 165);
+    const tones = [
+      [
+        [47, 101, 154],
+        [65, 117, 154],
+        [103, 128, 150],
+      ],
+      [
+        [127, 69, 86],
+        [153, 86, 86],
+        [151, 110, 87],
+      ],
+      [
+        [59, 111, 86],
+        [87, 120, 78],
+        [116, 124, 77],
+      ],
+    ];
+    for (let y = 0; y < pattern.height; y++) {
+      for (let x = 0; x < pattern.width; x++) {
+        const shelf = Math.floor(y / 55);
+        const group = Math.floor(x / 35);
+        const base = tones[shelf][group];
+        const check = (Math.floor(x / 5) + Math.floor(y / 5)) % 2 ? 21 : -21;
+        const line = y % 55 >= 51 ? -20 : 0;
+        const offset = (y * pattern.width + x) * 4;
+        pattern.data.set(
+          [
+            base[0] + check + line,
+            base[1] - check / 2 + line,
+            base[2] + check / 3 + line,
+            255,
+          ],
+          offset,
+        );
+      }
+    }
+    ctx.putImageData(pattern, 35, 30);
+    image = canvas.toDataURL();
+    strokes = [
+      stroke(-1, 0.09, [
+        [87, 45],
+        [87, 95],
+        [87, 145],
+        [87, 183],
+      ]),
+    ];
+  }
+  if (id === "astronaut-full")
+    strokes = [
+      stroke(-1, 0.082, [
+        [31, 30],
+        [38, 79],
+        [48, 134],
+        [58, 188],
+        [53, 231],
+      ]),
+    ];
+  if (id === "astronaut-wall")
+    strokes = [
+      stroke(-1, 0.075, [
+        [99, 24],
+        [105, 62],
+        [112, 100],
+        [109, 126],
+      ]),
+    ];
+  if (id === "coffee-wood")
+    strokes = [
+      {
+        value: -1,
+        radius: 0.085,
+        points: [
+          [525, 50],
+          [519, 110],
+          [510, 175],
+          [512, 220],
+          [516, 270],
+          [521, 330],
+        ].map(([x, y]) => ({ x: x / 600, y: y / 400 })),
+      },
+    ];
+  if (id === "cat")
+    strokes = [
+      stroke(-1, 0.105, [
+        [405, 55],
+        [431, 92],
+        [462, 135],
+        [478, 190],
+      ]),
+    ];
   const project = {
     version: 1,
     id,
@@ -268,7 +518,11 @@ async function prepareFixture({
     edits: {},
     updated: 0,
   };
-  if (id !== "sideways-pair" && !syntheticGlasses) {
+  if (
+    id !== "sideways-pair" &&
+    !syntheticGlasses &&
+    !id.endsWith("-synthetic")
+  ) {
     project.originalFile = {
       name: id,
       type: source.slice(5, source.indexOf(";")),
@@ -284,7 +538,7 @@ async function prepareFixture({
     baseline: await digest(input.baselineData),
     detail: await digest(input.data),
   };
-  window.researchFixture = { project, input };
+  window.researchFixture = { project, input, strokes: strokes || [] };
   return {
     status: analysis.modelStatus,
     kind: analysis.kind,
@@ -298,7 +552,7 @@ async function prepareFixture({
 }
 
 function startProof({ proof, budget, proofPage }) {
-  const { project, input } = window.researchFixture;
+  const { project, input, strokes } = window.researchFixture;
   Object.assign(project.settings, proofPage, { colors: budget });
   const main = document.querySelector("main");
   main.className = "";
@@ -314,6 +568,33 @@ function startProof({ proof, budget, proofPage }) {
     input.inputWidth,
     input.inputHeight,
   );
+  if (project.id === "coffee-wood") {
+    const { inputWidth: w, inputHeight: h, rect, data } = input;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.putImageData(new ImageData(data, w, h), 0, 0);
+    for (const stroke of strokes) {
+      const points = stroke.points.map(({ x, y }) => [
+        ((x - rect.x) / rect.width) * w,
+        ((y - rect.y) / rect.height) * h,
+      ]);
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth =
+        2 * stroke.radius * Math.min(w / rect.width, h / rect.height);
+      ctx.strokeStyle = "rgba(0, 183, 208, 0.42)";
+      ctx.stroke();
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "#064758";
+      ctx.stroke();
+    }
+    window.panel(context, "Simplify stroke footprint", canvas);
+  }
   main.append(context);
   const caption = document.createElement("p");
   caption.textContent = `${proofPage.width} × ${proofPage.height} in · 60 columns · 2–3.2 mm dots · enabled Maui chart-estimate palette`;
@@ -323,8 +604,18 @@ function startProof({ proof, budget, proofPage }) {
   main.append(rows);
 }
 
-async function runArm({ moduleRoot, arm, includeFields }) {
-  const { project, input } = window.researchFixture;
+async function runArm({
+  moduleRoot,
+  arm,
+  brush,
+  perFace,
+  exportPrint,
+  includeFields,
+}) {
+  const { project, input, strokes: fixtureStrokes } = window.researchFixture;
+  if (brush && !fixtureStrokes.length)
+    throw Error(`No brush stroke defined for ${project.id}`);
+  const strokes = brush ? fixtureStrokes : [];
   const { featurePrepare } = await import(`${moduleRoot}/features.ts`);
   const { dotMarks } = await import(`${moduleRoot}/dots.ts`);
   const { geometry } = await import(`${moduleRoot}/processing.ts`);
@@ -332,6 +623,11 @@ async function runArm({ moduleRoot, arm, includeFields }) {
   const { rgb } = await import(`${moduleRoot}/color.ts`);
   const { width, height, inputWidth: w, inputHeight: h, rect, data } = input;
   const { analysis, settings, palette } = project;
+  const orderedFaces = [...analysis.faces].sort((a, b) => a.box.y - b.box.y);
+  const originalFaceAnchors =
+    perFace && arm !== "baseline"
+      ? [orderedFaces[arm === "upper-original" ? 0 : 1].box]
+      : undefined;
   const ensure = (condition, summary) => {
     if (!condition)
       throw Error(`${project.id} ${settings.colors} ${arm}: ${summary}`);
@@ -344,8 +640,9 @@ async function runArm({ moduleRoot, arm, includeFields }) {
     height,
     settings,
     analysis,
-    [],
+    strokes,
     rect,
+    originalFaceAnchors,
   );
   const start = performance.now();
   const art = await new Promise((resolve, reject) => {
@@ -365,7 +662,8 @@ async function runArm({ moduleRoot, arm, includeFields }) {
       settings,
       markers: palette.markers,
       analysis,
-      strokes: [],
+      strokes,
+      originalFaceAnchors,
     });
   });
   const workerMs = performance.now() - start;
@@ -460,7 +758,14 @@ async function runArm({ moduleRoot, arm, includeFields }) {
     gap >= 0.45 * conversion - 1e-8,
     "mark or glyph violates reference whitespace",
   );
-  const backup = JSON.parse(JSON.stringify({ ...project, art }));
+  const backup = JSON.parse(
+    JSON.stringify({
+      ...project,
+      importanceStrokes: strokes,
+      originalFaceAnchors,
+      art,
+    }),
+  );
   ensure(validateProject(backup), "backup validation failed");
   ensure(
     backup.image === project.image &&
@@ -547,8 +852,25 @@ async function runArm({ moduleRoot, arm, includeFields }) {
       meanAssignmentLumaShift: count ? assignmentShift / count : null,
     };
   });
+  const pdf = exportPrint
+    ? Array.from(
+        await (
+          await import(`${moduleRoot}/export.ts`)
+        ).artworkPDF([
+          {
+            ...project,
+            title: `${project.id} - ${arm}`,
+            importanceStrokes: strokes,
+            originalFaceAnchors,
+            art,
+          },
+        ]),
+      )
+    : undefined;
   return {
+    pdf,
     measurements: {
+      strokes,
       marks: marks.length,
       face,
       artworkInches: [pageWidth / 72, pageHeight / 72],

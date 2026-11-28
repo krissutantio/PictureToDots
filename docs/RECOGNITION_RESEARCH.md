@@ -1,4 +1,9 @@
-# Subject Silhouette tone experiments — 2026-11-19
+# Subject Silhouette tone experiments — November 2026
+
+The current Subject Silhouette baseline softens facial features, keeps broad
+measured contrast where it survives sampling, and retains the scene around the
+subject. Use the separate [Portrait Simplification](PORTRAIT_SIMPLIFICATION.md)
+strategy for a more literal facial treatment.
 
 The close astronaut proof showed a nearly uniform orange face. The previous
 RGB gate grouped warm highlights, shadows, and some brows and lips into one
@@ -34,8 +39,9 @@ Each contour measured 5.70 pt across, just enough for the configured 2 mm
 (5.67 pt) minimum. The ordinary candidates attempted larger diameters throughout
 both contours and placed zero marks there. Retrying at the configured minimum
 recovered four gray dots and six red dots, and kept all 22 marks on the broad
-control shape. The retry remains an experiment. This revision focuses on face
-preparation and kept the existing packing rule.
+control shape. This synthetic result motivated a matched photo trial. The photo trial found no
+clear improvement to the glasses shape and the production packing rule stayed
+in place. [Minimum-diameter contour fill](CONTOUR_RESEARCH.md).
 
 ## Selected face blur
 
@@ -141,7 +147,28 @@ backup placement and source bytes. Local inference found both faces in the
 sideways composite. Chromium recorded zero external HTTP requests. Physical
 ink and paper are still unverified. [Testing notes](TESTING.md).
 
-## Future placement experiment
+## Next evidence to collect
+
+- For a broken eyewear rim or subject outline, locate the first loss in the
+  sampled source, prepared tones, selected inks, detailed assignments or
+  packed dots. Compare the final print-size view with the baseline.
+- Test the existing **Preserve / emphasize** correction at fixed settings. The
+  sampled-tone proof shows a blur bypass. Success still requires meaningful
+  contrast in the selected inks and a coherent edge in the packed dots. Use
+  real eyewear when available and review background context and neighboring
+  facial features alongside the painted area.
+- Test local **Simplify** on colorful and enclosed clutter, which the neutral
+  border estimate often misses. Check how much of the scene remains readable
+  and whether a nearby subject outline stays intact. Evaluate one change at
+  the stage that needs it before adding more recognition or packing rules.
+
+Repeat the span trial only with sampled real-photo evidence that clearly
+identifies component selection as the failure and supports a visible gain.
+Revisit ordinary spacing only when the target survives the ink stages, spacing
+is the demonstrated bottleneck, and a matched proof shows a better target
+without disproportionate increases in background coverage or coloring effort.
+
+## Deferred placement experiment
 
 Secord uses weighted centroidal Voronoi diagrams to represent grayscale tone
 through the density of stipples. A marker-page prototype would need to place

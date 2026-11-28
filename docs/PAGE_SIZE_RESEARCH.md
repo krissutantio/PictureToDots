@@ -14,7 +14,7 @@ about 19–30% more dots than 8 × 10 in. The blur still softens the eyes and no
 
 The public astronaut photo supplied the close and full views. The synthetic
 fixture adds dark rims and a bridge to the close source. All 18 Chromium cases
-used Subject Silhouette's current face blur, adaptive v3 reference spacing,
+used the November 22 Subject Silhouette face-blur implementation, adaptive v3 reference spacing,
 60 columns, the same enabled chart-estimate palette, 2–3.2 mm dot limits, a
 0.25 in margin and 0.6 in binding. Each fixture and palette budget kept its
 5 × 7 crop, sampled pixels, prepared tones, full artwork and ink assignments
@@ -64,6 +64,33 @@ unmeasured. [Winter reference notes](WINTER_REFERENCE.md)
 In the app, choose the larger size under **Physical page**, then review the crop.
 Changing the page's aspect ratio can reframe the source during normal
 conversion. The experiment froze the crop to isolate physical placement.
+
+## Studio comparison (November 26)
+
+Open **Physical page → Compare page sizes** in Dot Art after the current
+conversion finishes. The studio compares the current page with 8 × 10 in,
+or Letter when the current page is already 8 × 10. The current side includes
+manual coloring and blank marks. The proposed size uses the same crop and
+conversion logic as applying a size, including eligible saved artwork. Changing
+the sheet aspect ratio can change the visible part of the source and the number
+of grid rows. Both columns use the same grid column count and marker limits.
+
+Each card shows its own source crop and colored page. The two 2 × 2 in detail
+views use the same physical scale and share a point in the source, favoring a
+detected face center when it is visible in both crops. The two-page printable
+template uses the respective sheet sizes and includes a one-inch check on each
+page. Closing the dialog leaves the project intact. **Use** follows the existing
+page-size change flow.
+
+## Next matched proof
+
+Run the full conversion with current brush controls on a thin frame and a
+white garment or colorful scene. Compare 5 × 7 in with an explicitly chosen
+8 × 10 in if the smaller sheet loses a measured outline, holding ink palette,
+sampling settings and dot limits fixed. Freeze the crop when isolating size
+and review framing separately in the regular conversion flow. Inspect the
+colored dots, template at 100% print scale and counts. Real thin eyewear and user acceptance remain open.
+[Feature roadmap](ROADMAP.md)
 
 ## Reproduce
 

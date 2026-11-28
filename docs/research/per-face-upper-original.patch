@@ -1,0 +1,16 @@
+--- src/subject-simplify.ts
++++ subject-simplify.ts
+@@ -121,7 +121,13 @@
+       map.importance[i] *= 1 - mix * 0.65;
+     }
+   }
++  // Research-only treatment on one of the exactly two vertically stacked faces.
++  const originalY =
++    analysis?.faces.length === 2
++      ? Math.min(...analysis.faces.map((face) => face.box.y))
++      : undefined;
+   for (const face of analysis?.faces || []) {
++    if (face.box.y === originalY) continue;
+     const a = cropPoint({ x: face.box.x, y: face.box.y }, rect, s.rotation),
+       b = cropPoint(
+         { x: face.box.x + face.box.width, y: face.box.y + face.box.height },

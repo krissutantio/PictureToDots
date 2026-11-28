@@ -26,6 +26,46 @@ millimeters.
   shows the relative spacing of these physical stamps under one person's hand.
   [Lifelines product and instructions](https://www.lifelines.com/products/flowart%C2%AE-dot-by-letter-winter-wonderland-copy-1?variant=46422226927695)
 
+## Santa page (November 26)
+
+A second private photograph shows a partly colored Santa page. In the upright
+view, a single row of brown dots follows the scalloped beard down over the red
+coat. The row turns at each scallop and continues along the other side. The
+beard and hat trim both use pale blue, and the dark blue snowflake field comes
+right up to the figure. The beard stays recognizable against both coat and sky.
+The red sleeves use rows that follow their shape, and the black belt and square
+orange buckle give the torso a clear center. Two short black arcs are enough to
+suggest the eyes. The eight entries in the printed key describe this page.
+
+This adds a visual acceptance check for photo conversion. Trace a recognizable
+boundary across the colored proof at thumbnail size, then enlarge it and see
+which marks carry the turn. Compare that path with the source and detailed ink
+assignments before attributing a break to packing. A shared pale fill can work
+when the neighboring shapes supply contrast. Drawn facial features in the
+reference supply no location or color evidence for features in a source photo.
+
+### Transfer check on a photographed saucer
+
+The [aligned public close-up](research/coffee-saucer-boundary.png) compares the
+sampled source, detailed ink field and packed marks for current Simplify at
+12 colors. It uses the [coffee replay](IMPORTANCE_BRUSH_RESEARCH.md#coffee-cup-on-wood-november-25)
+and the half-open rectangle (145, 25) to (223, 145) of its 240 × 156 detailed
+field. The three panels show the same region at four times the sample scale.
+
+The red saucer mass remains distinct along its upper and middle right arc.
+The source highlight already breaks into several orange inks in the assignment
+field. On detailed row 60 the four cells just outside red alternate between
+codes 42 and 27, both also used on the wood. On row 75 there are three
+consecutive code 42 cells, about 3 mm horizontally. These cross-sections do
+not establish the width perpendicular to the curve. Lower down, the wood and
+saucer share red and dark inks. In packed dots the upper red arc is still
+recognizable, though the white gap beside it varies.
+
+The [matched relocation trial](CONTOUR_RESEARCH.md#saucer-arc-relocation-november-26)
+followed the red side of the upper arc with existing marks. A short section
+looked more coherent enlarged at 60 colors. Both whole pages supported keeping
+current placement.
+
 ## Page size confidence
 
 The `NORTH POLE` sign and page number make **FlowArt Dot-by-Letter, The North
@@ -73,3 +113,12 @@ hair, suit and backdrop. Production spacing stays as is. The synthetic tests
 leave physical ink spread and letter readability unmeasured. Coherent contour
 placement remains a possible experiment on measured color shapes.
 [Spacing comparison](RECOGNITION_RESEARCH.md#tighter-dot-spacing-experiment)
+
+## Use in the next proof
+
+Compare continuity along a measured frame or clothing edge and the readability
+of major scene shapes after local simplification. The reference guides visual
+judgment about grouping, stagger and spacing. Use the app's existing physical
+limits in the matched proof. Test 8 × 10 in explicitly and inspect the printed
+template at actual size before drawing conclusions about usability with the
+user's markers. [Feature roadmap](ROADMAP.md)

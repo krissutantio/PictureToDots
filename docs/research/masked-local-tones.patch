@@ -1,0 +1,67 @@
+--- a/src/subject-simplify.ts
++++ b/src/subject-simplify.ts
+@@ -154,9 +154,63 @@
+               : 0;
+       }
+   }
++  const prepared = smoothPaintedTones(out, w, h, s, map);
+   return {
+-    data: out,
++    data: prepared,
+     foreground: Float32Array.from(background, (v) => 1 - v),
+     evidence,
+   };
+ }
++
++// Smooth measured variation inside the painted patch while giving little weight
++// to measurements on the other side of a strong color boundary.
++function smoothPaintedTones(
++  data: Uint8ClampedArray,
++  w: number,
++  h: number,
++  s: Settings,
++  map: FeatureData,
++) {
++  const { suppressed } = map;
++  if (!suppressed?.includes(1)) return data;
++  const out = new Uint8ClampedArray(data);
++  const columns = s.mode === "dots" ? s.columns : s.lineDetail;
++  const step = Math.max(1, Math.round((w / columns) * 0.65));
++  const spatial = [1, 4, 6, 4, 1];
++  const colorRange = 3 * 40 ** 2;
++  for (let i = 0; i < suppressed.length; i++) {
++    if (!suppressed[i]) continue;
++    const x = i % w;
++    const y = Math.floor(i / w);
++    const base = i * 4;
++    const color = [0, 0, 0];
++    let available = 0;
++    let painted = 0;
++    let total = 0;
++    for (let dy = -2; dy <= 2; dy++) {
++      const yy = y + dy * step;
++      if (yy < 0 || yy >= h) continue;
++      for (let dx = -2; dx <= 2; dx++) {
++        const xx = x + dx * step;
++        if (xx < 0 || xx >= w) continue;
++        const sample = yy * w + xx;
++        const spatialWeight = spatial[dy + 2] * spatial[dx + 2];
++        available += spatialWeight;
++        if (!suppressed[sample]) continue;
++        painted += spatialWeight;
++        const offset = sample * 4;
++        const delta =
++          (data[base] - data[offset]) ** 2 +
++          (data[base + 1] - data[offset + 1]) ** 2 +
++          (data[base + 2] - data[offset + 2]) ** 2;
++        const weight = spatialWeight * Math.exp(-delta / colorRange);
++        total += weight;
++        for (let k = 0; k < 3; k++) color[k] += data[offset + k] * weight;
++      }
++    }
++    const mix = (painted / available) * map.strength;
++    for (let k = 0; k < 3; k++)
++      out[base + k] += mix * (color[k] / total - data[base + k]);
++  }
++  return out;
++}

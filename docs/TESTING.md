@@ -1,6 +1,6 @@
 # Testing
 
-## Commands
+## Run the current suite
 
 ```sh
 npm ci
@@ -10,143 +10,90 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The E2E configuration starts/reuses Vite at port 5173. Production tests serve `dist/` at port 5178 under `/PictureToDots/` and test offline reload. Build first.
+Install Playwright Chromium once per required browser version. The E2E config
+starts or reuses Vite on 127.0.0.1:5173. The production spec serves the built
+`dist/` separately on 127.0.0.1:5178 under `/PictureToDots/`. Build before running
+the full suite or that spec. To focus a run, pass a path, for example
+`npm test -- tests/face-blur.test.ts` or
+`npm run test:e2e -- tests/e2e/background-controls.spec.ts`.
 
-## Existing coverage
+The verified application baseline is commit `5331741` on `origin/main`
+(2026-11-23). **52 unit tests, the production build, and 22 Chromium scenarios
+passed**. The Pages deployment result was intentionally left unverified at the
+user's request. Earlier runs are recorded in [HISTORY](HISTORY.md). Browser results and private proof files belong outside version
+control. The examples spec rewrites the tracked procedural outputs in
+`examples/`, including timestamps. Review the diff and keep only intentional
+example changes.
 
-`tests/core.test.ts`: CIELAB, palette validity, independent difficulty/grid count, coherent regions, cleanup, labels, white paper, physical layout, SVG escaping, PDF dimensions/bleed, auxiliary PDFs, shared contour edges, unsafe imports.
+## Coverage map
 
-`tests/e2e/studio.spec.ts`: modes, recoloring/undo, local persistence, exports/ZIP/order, mobile layout, palette management, image upload/backup import, merged-region restoration.
+| Area                                             | Unit tests                                                                                                                         | Browser specs under `tests/e2e/`                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color, region edits, physical output and backups | `tests/core.test.ts`, `tests/paper.test.ts`                                                                                        | `studio.spec.ts` checks full workflow, merged-region restoration through Strategies, and all exports. `examples.spec.ts` regenerates four procedural studies in both modes.                                                                                                                                                                                     |
+| Framing, feature priorities and local inference  | `tests/features.test.ts`                                                                                                           | `editing.spec.ts` checks 1× crop controls, source-space brushes and unchanged upload bytes through backups. `vision.spec.ts` checks face/object/classifier inference, blank input, missing models, cancellation, and outbound-request blocking.                                                                                                                 |
+| Adaptive geometry and palette identity           | `tests/dots.test.ts`, `tests/core.test.ts`                                                                                         | `adaptive.spec.ts` checks 60-color matching and keys, stable symbols and manual edits, exact geometry after reopening/backup, and explicit legacy upgrade.                                                                                                                                                                                                      |
+| Portrait and subject detail                      | `tests/features.test.ts`, `tests/dots.test.ts`, `tests/subject-simplify.test.ts`, `tests/paper.test.ts`, `tests/face-blur.test.ts` | `portrait.spec.ts` and `subject.spec.ts` check Strategies comparisons, PDFs, explicit upgrades and Undo/Redo. `background-controls.spec.ts` covers the independent controls and legacy fallback.                                                                                                                                                                |
+| Physical paper size                              | `tests/core.test.ts`                                                                                                               | `page-size.spec.ts` checks 5 × 7 in, US Letter, Custom and 8 × 10 in controls, held grid/color/dot limits, exact 576 × 720 pt PDF output for 8 × 10, and saved settings after reload.                                                                                                                                                                           |
+| Home, notebooks and offline install resources    |                                                                                                                                    | `workspace.spec.ts` checks notebook migration, creation and deletion, stale tabs, crop-driven step progression, fitting at 1440 × 1000 / 1280 × 720 / 1024 × 768 and mobile controls at 390 × 844. `production.spec.ts` covers subpath assets, CSP-compatible inference, offline Home/studio, standalone manifest and icon metadata, and cached face inference. |
 
-`tests/e2e/examples.spec.ts`: regenerates four original procedural study projects and both art modes in `examples/`. These are illustrations, not evidence of photographic facial likeness.
+Background controls coverage holds the source, palette assignments and foreground
+geometry fixed during reduction-only changes. It checks recoloring through
+slider round trips and reload, removes incompatible edits, and exercises mode and
+presentation changes during processing. Unit tests validate imported reduction
+values and last-stroke precedence for explicit Preserve and Simplify in a rotated
+crop. Separate physical-layout regressions verify deterministic placement,
+minimum/maximum sizes, true circle and label spacing, safe bounds, legacy
+geometry, and stable portrait ridge IDs across size changes.
 
-`tests/e2e/production.spec.ts`: repository base path and offline production assets.
+The public inference fixtures and their licenses are in the [fixture
+inventory](../tests/fixtures/README.md). The astronaut detects one face and a
+duplicated close-crop composite detects two. Chelsea is detected as a cat. The
+rocket classifier incorrectly suggests a drilling platform. Monitored runs saw
+zero outbound HTTP requests, and worker guard tests exercise string, URL, and
+Request inputs. Sideways coordinate mapping is covered separately.
 
-## Follow-up verification (2026-11-16)
+## Visual evidence and reproduction
 
-- `npm test`: 24 tests across core and feature suites. Crop geometry/legacy defaults, rotated source-space importance strokes, 4–8-color palette/grid invariants, protected detail and malformed optional fields are covered.
-- `npm run build`: passes, including the CSP and generated service worker.
-- `npm run test:e2e`: 11 Chromium scenarios, including the full baseline workflows and the follow-up checks below.
-- `editing.spec.ts`: real-photo upload, suggested crop, 1× nudging, pointer drag/resize, keyboard movement, margin constraint, accept/reject, brush/rotation/mode changes, 4/8-color comparisons and PDF download. IndexedDB and JSON round trips preserve source strokes, framing and original bytes exactly.
-- `vision.spec.ts`: actual face/object/classifier inference. NASA astronaut: one face; close duplicated-photo composite: two faces; Chelsea cat: object-detected cat; outdoor rocket: classifier suggests **drilling platform (incorrect)**. Blank input has no fabricated faces. Missing-model fallback and cancellation pass. Context-wide request monitoring sees zero external HTTP requests; string/URL/Request forms of an external worker fetch are blocked.
-- `production.spec.ts`: repository subpath, production CSP, app reload offline, and actual cached face-model inference offline. Vision response caching uses `waitUntil` to retain writes through service-worker lifecycle changes.
-- Three-page 5 × 7 comparison PDF rendered with Poppler and all three pages visually inspected: no clipping/overlap. At 24 columns and four colors the full portrait has poor facial detail; the eye-separation warning is present. This verifies layout and honest limitations, not likeness.
-- Real-photo fixtures and attribution live in `tests/fixtures/README.md`; they are outside `public/` and not shipped. Test screenshots/PDFs stay ignored in `test-results/`.
+- Historical Poppler review covered adaptive flower/portrait templates and
+  colored pages, all four 60-color key pages, and three strategy comparison PDF
+  pages. No clipping or overlap was observed in the reviewed files. The full
+  portrait at 24 columns/four colors had poor face detail and an eye-spacing
+  warning. To render locally, use `pdftoppm -r 150 -png input.pdf /tmp/proof`.
+  If fontconfig fails on this host, point `FONTCONFIG_FILE` at a temporary
+  configuration that includes `/System/Library/Fonts` and a writable cache
+  directory under `/tmp`.
+- The earlier portrait proof rounds include eight private matched V2 cases and
+  14 final V3 cases (8 private, 4 astronaut, 2 cat), plus independent stress
+  checks for large pages, imported 750 × 1056 evidence, 0.5 mm dots and legacy
+  labels. See [portrait proofs](PORTRAIT_SIMPLIFICATION.md) and
+  [portrait detail experiments](PORTRAIT_DETAIL_EXPERIMENTS.md).
+- Current public Subject Silhouette comparison output is written to ignored
+  `test-results/subject-public-comparison.png`. Private screenshots and proofs
+  stay untracked, and earlier temporary files may no longer exist. See
+  [subject behavior and controls](SUBJECT_SIMPLIFICATION.md).
+- With `npm run dev` running, use
+  `node scripts/recognition-research.mjs --arms scripts/research/face-arms.json`
+  to compare prepared tones, ink fields and final dots at held settings. The
+  glasses overlays are synthetic; see the [blur-first experiments](RECOGNITION_RESEARCH.md).
+  The same harness can freeze sampling across paper sizes, and its rejected
+  contour retry can be reproduced using an isolated overlay. See the
+  [page-size runs](PAGE_SIZE_RESEARCH.md) and [contour trial](CONTOUR_RESEARCH.md).
 
-## Adaptive layout / 60-color verification (2026-11-16)
+- The brush pass reran all 52 unit tests, the production build and all 22
+  Chromium scenarios on the same application baseline. Its research harness
+  ran 40 arms through prepared tones, worker ink matching, final dots and PDF
+  export. See [Importance Brush Research](IMPORTANCE_BRUSH_RESEARCH.md) for
+  settings, archived alternatives and the exact replay command.
 
-- `npm test`: **28 tests pass**; includes deterministic irregular placement, variable sizes, physical bounds, pairwise mark/label separation, measured-boundary/detail behavior, impossible-size rejection, full-set eligibility, disabled-marker exclusion, A–Z/AA–BH uniqueness, wrapped legends, paginated notebook keys, and legacy layout/budget migration.
-- `npm run build`: passes. `npm run test:e2e`: **14 Chromium scenarios pass**.
-- `adaptive.spec.ts`: all 60 default swatches enabled, adaptive size/position variation, recoloring without displacement, undo/redo, full-set reset, template/colored PDF, SVG and PNG exports, four-page color key, exact IndexedDB/JSON geometry round trips, regular/adaptive toggling, a tightly cropped real portrait at 48 columns/eight colors, and untouched-demo migration without replacing customized palettes.
-- Poppler review: adaptive template and colored flower pages, all four 60-color key pages, and real-photo portrait template/colored pages. No clipping or overlapping marks/labels observed. The portrait retains visible facial structure at that crop/detail, but this is not a likeness guarantee. Outputs/screenshots are ignored in `test-results/`; private references were not copied into the app.
-- Examples regenerated by the existing browser fixture now reflect the 60-color default; these remain procedural drawings.
+## Manual verification
 
-## Home / continuous placement / install verification (2026-11-16)
-
-- `npm test`: **30 tests pass**, including legacy-v1 preservation, genuinely continuous candidates (multiple marks per cell), independent mark recoloring and high-resolution observed detail not present in the base grid.
-- `npm run build`: passes. Full `npm run test:e2e`: **17 Chromium scenarios pass**.
-- New `workspace.spec.ts` checks notebook creation/reopening after reload, crop-driven step progression, a fitted full page with no document overflow at 1440×1000, 1280×720 and 1024×768, and mobile Steps/Preview/Export reachability at 390×844. Screenshots of Home and desktop/mobile workspaces were inspected.
-- `adaptive.spec.ts` now also seeds a legacy IndexedDB page and verifies that only explicit upgrade switches it to continuous v2 while retaining old edits.
-- Production checks validate repository-relative standalone manifest URLs, scope/start URL, Apple metadata, 180px touch-icon dimensions, offline manifest/icon access, Home/studio shell and cached actual face inference.
-- Continuous flower and portrait template/colored PDFs rendered with Poppler and visually reviewed. Distinct measured letter sizes, safe margins and consistent preview/PDF placement are present; no clipping/mark overlap observed. This remains a layout/detail check, not proof of likeness.
-- Navy UI and install icons are separate from marker/artwork colors. Browser tests preserve the original palette-membership and local-only request checks.
-
-## Reference symbols / chart palette verification (2026-11-16)
-
-- `npm test`: **32 tests pass**. Exact chart-code transcription, all 60 enabled entries, permanent unique single-character symbols, deterministic v3 whitespace/size bounds, legacy v1/v2 placement and metadata-only geometry preservation are covered.
-- `npm run build`: passes. Full `npm run test:e2e`: **17 Chromium scenarios pass**.
-- Extended `adaptive.spec.ts` checks one symbol per colored mark, physical codes inside swatches and exported keys, editing/clearing/restoring codes, metadata persistence across recolor undo/redo, symbol stability through palette sorting and saved-project round trips, and explicit v3 upgrade of old projects. Grid-count tests explicitly select regular placement now that fresh projects default to reference spacing.
-- Poppler review: flower and real-photo portrait template/colored PDFs plus all four 60-color key pages. Symbols, physical numbers and margins are readable in rendered output; no clipping/mark overlap observed. This verifies geometry and rendering, not actual printed symbol recognition or photographic likeness.
-- Illustrated contour/hatching remains backlog, not a verified capability. See [LINE_ART_REFERENCE](LINE_ART_REFERENCE.md). Existing segmented line-art and notebook exports still pass the full workflow checks.
-
-## Portrait simplification verification (2026-11-16)
-
-- `npm test`: **34 pass**. New coverage checks that flat landmark neighborhoods
-  produce no fabricated contrast, missing landmarks fall back, measured thin
-  detail reserves minimum-sized non-overlapping dots, v2 remains unchanged,
-  and the optional evidence map validates through a JSON round trip.
-- `npm run build` and `npm run test:e2e`: **production build and all 18 Chromium
-  scenarios pass**. The added portrait workflow verifies fixed grid/color
-  budgets, real local inference, comparison PDF, original bytes, no external
-  requests and an IndexedDB reopen with identical dot IDs.
-- Matched private 12- and 60-color proofs for both user photos, centered and closer,
-  plus an isolated ordinary-packing comparison. Rendered the closer 12-color
-  PDF templates with Poppler. See [PORTRAIT_SIMPLIFICATION](PORTRAIT_SIMPLIFICATION.md)
-  for mark counts, observations and caveats. Visual improvement is partial; the
-  proofs are private and user acceptance and actual paper testing remain pending.
-
-## Remaining acceptance work
-
-- Profile, glasses, varied lighting, actual groups, flowers and landscapes need broader real-photo checks. The multi-face composite is not a real group photo.
-- Calibrate all physical swatches. Marker numbers now match the supplied retailer chart; its sampled RGB values are approximate, not official ink data. Print/proof all 60 symbols at the smallest chosen size.
-- Physical paper/marker proofing, Safari/Firefox and real-device checks remain manual. Confirm that the chosen range of dot sizes can be reproduced with the user's actual marker pressure/tips.
-
-## Visual PDF review on this host
-
-Bundled `pdftoppm` is available, but its default fontconfig path may be invalid. A temporary FONTCONFIG_FILE pointing at `/System/Library/Fonts` and a writable `/tmp` cache resolves it. Render to `/tmp` and inspect PNGs; do not commit caches. Unit PDF dimension tests do not substitute for visual proofing.
-
-## Verification limits
-
-Chromium is automated. Actual marker/paper proofs and Safari/Firefox remain manual. No metric establishes identity likeness. The chart-derived palette is uncalibrated; calibrate actual inks.
-
-## Review regression verification (2026-11-16)
-
-- `npm test`: **34 passed**. `npm run build`: **passed**. Full `npm run test:e2e`: **18 passed**.
-- Extended merged-region browser regression checks opening Strategies, waiting for completed comparisons, returning to Template, then saving/reopening without replacing merged artwork.
-- Portrait browser coverage checks that the comparison source is a sampled accepted crop, alongside existing palette/grid, original-byte, export and local-only checks.
-- Visually reviewed stored private centered/closer 12/60-color sheets for both photos and closer source/smoothing/packing breakdowns. These are existing proofs, not evidence of a new algorithm improvement; eye/glasses separation and facial detail remain unresolved.
-
-## Portrait V2 / notebook deletion verification (2026-11-16)
-
-- Final `npm test`: **36 passed**; `npm run build`: **passed**; full `npm run test:e2e`: **19 passed**.
-- Unit regressions cover exact legacy portrait geometry, observed light/dark/mouth evidence, negative-brush suppression, similar-ink support without crossing paper cutouts, subcell disk support and V2 import validation.
-- Portrait browser flow verifies explicit legacy upgrade and exact dot IDs after Undo/Redo, in addition to saved originals, palette/grid budgets, comparisons and local-only requests.
-- Notebook browser flow covers cancel, inactive/active/last deletion through reload, legacy migration, stale-tab rejection/return Home, preserved separate projects and creation after an empty library. Home actions were visually reviewed at desktop/mobile sizes.
-- Eight private matched cases retained source crop, physical page/dots and palette budgets. Proof harness checks sampled-source equality, palette eligibility, physical bounds/gaps and JSON placement. Closer proofs show improved lips and partial lower glasses rims; small faces and complete glasses/eye separation remain unresolved. See [PORTRAIT_SIMPLIFICATION](PORTRAIT_SIMPLIFICATION.md). No claim of universal likeness or physical print acceptance.
-
-## Portrait V3 feedback loop (2026-11-17)
-
-- `npm test`: **37 passed**; `npm run build`: **passed**; full `npm run test:e2e`: **19 passed**. After strengthening the stable-ID assertion, the focused dot suite passed again.
-- New unit regression checks V2 exact geometry, supported V3 ridges, true circle/symbol spacing, paper cutouts, V3 validation/round trip and ID stability across physical size changes. Browser portrait flow upgrades both V1 and V2 through review, apply and Undo/Redo.
-- Fourteen local final proof cases (8 private, 4 astronaut, 2 cat) passed sampled-source equality, palette eligibility, diameter/bounds, geometry round trip and privacy checks. Cat output is identical. Separate ablations compare ridge/spacing, increased randomness, support/ranking and weaker evidence. These diagnostics are not likeness scores; detailed results and negative cases are in [PORTRAIT_DETAIL_EXPERIMENTS](PORTRAIT_DETAIL_EXPERIMENTS.md).
-- Independent stress checks cover 100-column large pages, imported 750×1056 evidence, 0.5 mm dots, legacy labels, paper cutouts, recoloring/backups and stable IDs across size changes. Two final private symbol PDFs rendered with Poppler show no overlapping/clipped symbols. Physical ink spread remains unverified.
-
-Subject Silhouette: `tests/subject-simplify.test.ts` checks connected neutral
-backgrounds, protected/enclosed pixels, the white toggle and rotated face tones.
-`tests/e2e/subject.spec.ts` covers comparison PDF, budget retention, original upload
-bytes and saved geometry. White/neutral matching regressions live in
-`tests/paper.test.ts`. Private screenshot-resolution comparisons stay outside
-tracked files; see [SUBJECT_SIMPLIFICATION](SUBJECT_SIMPLIFICATION.md).
-
-Revised Subject Silhouette coverage includes strict near-white handling and explicit
-background removal, deterministic `backgroundQuietV1` thinning with unchanged
-foreground/legacy geometry, saved-subject upgrade/Undo/Redo and sideways two-face
-coordinate mapping. Screenshot-source proofs were reviewed privately before the
-environment restart; their temporary files are not guaranteed to persist.
-
-Face-blur research: `tests/face-blur.test.ts` checks connected synthetic frames
-versus isolated small marks and rotation/crop locality. Subject integration tests
-cover suppressed evidence, zero blur and original-byte preservation. Run
-`node scripts/recognition-research.mjs --arms scripts/research/face-arms.json`
-alongside Vite for prepared tones, two ink fields and final dots at fixed settings.
-The glasses fixture is explicitly synthetic, not evidence of general eyewear
-recognition. See [RECOGNITION_RESEARCH](RECOGNITION_RESEARCH.md).
-
-`tests/e2e/page-size.spec.ts` covers explicit paper presets and physical PDF size.
-The page-size research harness freezes source/crop/sample data for 5×7, 8×10 and
-Letter layout comparisons; this isolates size from ordinary app crop recalculation.
-See [PAGE_SIZE_RESEARCH](PAGE_SIZE_RESEARCH.md) for commands and limits.
-
-## User-guided detail controls (2026-11-23)
-
-`tests/e2e/background-controls.spec.ts` checks independent tone smoothing and dot
-reduction, exact legacy fallback, preserved source/palette/assignments/foreground
-geometry, recoloring through slider round trips, and saved-project reload. It also
-checks clearing incompatible old recoloring and mode/presentation changes during
-processing. Unit coverage validates optional reduction values and explicit
-Preserve/Simplify overlap precedence through a rotated crop. Public controls
-proofs and the rejected 16-case contour trial are linked from
-[Subject Simplification](SUBJECT_SIMPLIFICATION.md) and
-[Contour Research](CONTOUR_RESEARCH.md).
-
-Final verification: **52 unit tests, production build and all 22 Chromium scenarios pass**.
+- Print at actual size and proof all 60 symbols at the smallest chosen diameter.
+  Confirm the marker tips can reproduce the range and check actual ink, paper
+  and show-through. Chart-image RGB values are approximate. Use the local
+  print-and-sample calibration workflow in [PALETTE](PALETTE.md).
+- Safari, Firefox and actual iPhone/iPad installation still need manual checks.
+  Follow the device checklist in [INSTALL](INSTALL.md).
+- Broader real profile, eyewear, lighting, group, flower and landscape photos
+  need review. The composite exercises detection count. Rendered PDFs and the
+  synthetic glasses experiments establish specific layout and algorithm behavior.
+  User acceptance of photographic likeness remains open.

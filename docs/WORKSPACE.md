@@ -11,7 +11,7 @@ If the active notebook is deleted, the most recently opened or edited remaining
 notebook becomes active. After the final notebook is deleted, adding a studio
 page or changing settings in Notebook Builder starts a new notebook.
 The compact top bar is reused across Home, the studio, projects, marker sets,
-notebook assembly and manufacturing. There is no server route or account.
+notebook assembly and manufacturing. The library and navigation are local to the browser.
 
 Notebook metadata and pages live in the IndexedDB `preferences` store:
 `notebooks` is an ordered list of `{id, updated, notebook}`, `activeNotebook`
@@ -19,16 +19,20 @@ identifies the active notebook at the front of the list, and `notebook` remains 
 compatibility snapshot. These preferences update in one transaction. An existing
 lone notebook preference migrates into the library when the list is absent.
 Deleting the last notebook keeps an empty list and clears the active ID and
-snapshot. Edits from another tab cannot restore a deleted entry. Use Save
+snapshot. If a stale editor tries to update a deleted entry, storage rejects
+the save and the editor returns Home with a message. Use Save
 project or JSON backup to retain an individual page separately from its
 notebook. Importing a notebook creates a new library entry.
+
+The main entry points are `src/Home.tsx`, the notebook handlers in
+`src/main.tsx`, and the notebook transaction helpers in `src/storage.ts`.
 
 ## Studio flow
 
 - Entering a new page opens step 1 (Your photograph); other steps are collapsed.
 - Upload opens crop review. Accept or Keep current crop opens step 2 (Style &
   detail), including on small screens. Samples can also advance to step 2.
-- Step 3 contains advanced image and physical page controls. Any step can be
+- Step 3 (Advanced settings) contains image and physical page controls. Any step can be
   reopened; collapsing a step never resets its values.
 - The document stays within `100dvh`; the print page fits via ResizeObserver.
   Desktop preview/export controls remain visible. Long settings, palettes and
@@ -37,8 +41,8 @@ notebook. Importing a notebook creates a new library entry.
   not squeezed beside a tiny canvas; the selected panel overlays the preview.
   Safe-area insets account for standalone iOS screens.
 
-The fit percentage is a screen-view multiplier, not a claim of actual physical
-screen inches. PDFs still use points; print at 100%/actual size.
+The fit percentage describes the on-screen zoom. PDFs use physical points.
+Print at 100% / actual size.
 
 ## Verification
 

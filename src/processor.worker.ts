@@ -94,6 +94,7 @@ self.onmessage = ({ data: job }) => {
         job.analysis,
         job.strokes || [],
         job.rect,
+        job.originalFaceAnchors,
       );
       const art = processPixels(
         prepared.data,

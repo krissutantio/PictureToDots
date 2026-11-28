@@ -1,0 +1,93 @@
+--- src/features.ts
++++ features.ts
+@@ -417,6 +417,7 @@
+   detailData: Uint8ClampedArray;
+   detailImportance: Float32Array;
+   detailSubjectForeground?: Float32Array;
++  paintedSimplify?: Uint8Array;
+   portraitEvidence?: Float32Array;
+   portraitToneArea?: Uint8Array;
+ } {
+@@ -522,6 +523,7 @@
+     data: out,
+     detailData: adjusted,
+     detailSubjectForeground: subject?.foreground,
++    paintedSimplify: map.suppressed,
+     detailImportance: map.importance,
+     portraitEvidence: effectiveEvidence,
+     portraitToneArea: portrait?.toneArea,
+--- src/types.ts
++++ types.ts
+@@ -96,6 +96,7 @@
+     portraitV1?: number[];
+     portraitV2?: { evidence: number[]; toneArea: number[] };
+     backgroundQuietV1?: number[];
++    paintedSimplify?: number[];
+     portraitV3?: { evidence: number[]; toneArea: number[] };
+   };
+   diagnostics?: {
+--- src/processor.worker.ts
++++ processor.worker.ts
+@@ -15,6 +15,7 @@
+       portraitEvidence?: Float32Array,
+       portraitToneArea?: Uint8Array,
+       foreground?: Float32Array,
++      paintedSimplify?: Uint8Array,
+     ) => {
+       if (art.mode !== "dots" || !job.inputWidth) return art;
+       const detail = processPixels(
+@@ -51,6 +52,8 @@
+               }
+             : undefined,
+       };
++      if (paintedSimplify?.includes(1))
++        art.dotField.paintedSimplify = Array.from(paintedSimplify);
+       if (settings.background !== "keep")
+         art.dotField.assignments = detail.assignments.map(
+           (v: number, i: number) => {
+@@ -123,6 +126,7 @@
+         prepared.portraitEvidence,
+         prepared.portraitToneArea,
+         prepared.detailSubjectForeground,
++        prepared.paintedSimplify,
+       );
+     };
+     const art = run(job.settings);
+--- src/free-dots.ts
++++ free-dots.ts
+@@ -307,19 +307,27 @@
+   // scene colors or changing any physical mark dimensions. Foreground marks and
+   // legacy artwork retain their exact positions and collision checks.
+   const quiet = reference ? a.dotField?.backgroundQuietV1 : undefined;
+-  if (!quiet) return marks;
+-  const amount = (mark: DotMark) => {
++  const painted = reference ? a.dotField?.paintedSimplify : undefined;
++  if (!quiet && !painted) return marks;
++  const markFieldCell = (mark: DotMark) => {
+     const x = Math.min(w - 1, Math.floor(((mark.x - g.left) / width) * w));
+     const y = Math.min(h - 1, Math.floor(((mark.y - g.top) / height) * h));
+-    return quiet[y * w + x];
++    return y * w + x;
+   };
+-  const retained = marks.filter(
+-    (mark) => random(mark.id + 7193) >= 0.8 * amount(mark),
+-  );
+-  const backgroundMark = marks.find((mark) => amount(mark) > 0);
++  const amount = (mark: DotMark) => quiet?.[markFieldCell(mark)] ?? 0;
++  const retained = quiet
++    ? marks.filter((mark) => random(mark.id + 7193) >= 0.8 * amount(mark))
++    : marks;
++  const backgroundMark = quiet && marks.find((mark) => amount(mark) > 0);
+   if (backgroundMark && !retained.some((mark) => amount(mark) > 0))
+     retained.push(backgroundMark);
+-  return retained;
++  // Thin only the reference marks whose centers were painted Simplify.
++  return painted
++    ? retained.filter(
++        (mark) =>
++          !painted[markFieldCell(mark)] || random(mark.id + 29077) >= 0.35,
++      )
++    : retained;
+ 
+   // Preserve the full-ink footprint and original reservation checks used
+   // by artwork saved before portraitV2.

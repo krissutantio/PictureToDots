@@ -1,7 +1,8 @@
 # Future feature: illustrated contour and hatching line art
 
 Status: **backlog / not implemented**. The current segmented line-art mode stays
-available; this reference does not request replacing it in the present release.
+available. The next work on coherent outlines and simplified scene detail is
+in Dot Art. [Feature roadmap](ROADMAP.md)
 
 ## Reference supplied 2026-11-16
 

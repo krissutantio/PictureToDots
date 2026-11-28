@@ -2,6 +2,19 @@
 
 A static, browser-only photo-to-coloring studio built with React, TypeScript and Vite. Create letter-coded dot art or segmented coloring-book outlines, edit colors, save projects locally, and assemble printable spiral-bound notebooks.
 
+## Current direction
+
+The visual target is recognizable subjects with coherent outlines, simple facial
+tones, measured accessories such as glasses, and a quieter background that retains
+its setting. More dots are useful only when the final page reads better and remains
+comfortable to color. See [Product direction](docs/PRODUCT_DIRECTION.md).
+
+Release `5331741` was pushed to `main` on 2026-11-23 and triggered GitHub Pages.
+Deployment success was intentionally not checked at the user's request. Its local
+verification passed 52 unit tests, the production build and 22 Chromium scenarios.
+For current work, start with [Handoff](docs/HANDOFF.md), the
+[documentation index](docs/INDEX.md), and [prioritized roadmap](docs/ROADMAP.md).
+
 ## Run locally
 
 Use Node.js 24 or newer.
@@ -124,21 +137,17 @@ This is a working first implementation, not a claim of parity with hand-illustra
 
 The application has no server routes, API keys, paid service, external runtime fonts or image-processing endpoints. Tabs are local UI state; refresh returns to Home instead of producing a deep-link 404. IndexedDB projects remain accessible through My Projects.
 
-1. Create an empty GitHub repository, such as `PictureToDots`.
-2. From this folder, commit the source and configure your repository remote. Keep the supplied reference photos private; `.gitignore` excludes `IMG_*.HEIC`.
+The configured target is [krissutantio/PictureToDots](https://github.com/krissutantio/PictureToDots).
+The workflow in `.github/workflows/deploy.yml` runs tests, builds the app and
+publishes `dist/` on pushes to `main`. The expected Pages address is
+[krissutantio.github.io/PictureToDots](https://krissutantio.github.io/PictureToDots/).
+Do not recreate the remote or change branch names as part of routine work.
 
-   ```sh
-   git add .
-   git commit -m "Build browser-only coloring studio"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/PictureToDots.git
-   git push -u origin main
-   ```
-
-3. In the repository's **Settings → Pages**, choose **GitHub Actions** as the build source.
-4. The included `.github/workflows/deploy.yml` installs dependencies, runs unit and browser tests, builds the app, and deploys `dist/` whenever `main` changes. Enable Actions for the repository if needed.
-5. Open `https://YOUR-USERNAME.github.io/PictureToDots/` after the deployment succeeds.
-6. Push future changes to `main` to redeploy. An existing open app can keep its previous cached version until all its tabs close; reopen after deployment to activate the new service worker.
+For an authorized release, inspect the checkout and remote state, commit the
+reviewed changes, and fast-forward the configured `main` target. Do not force-push.
+Only report deployment success after it has been verified; a successful push
+triggers the workflow but is not proof that deployment completed. An open app may
+keep its previous service worker until its tabs close and it is reopened.
 
 Vite defaults to `base: './'`, so the same build supports a repository subpath and a domain root. An explicit base is optional:
 
@@ -153,8 +162,6 @@ For a custom domain:
 3. Optionally add `public/CNAME` containing the hostname (no protocol), then rebuild.
 4. Retain the default relative base or use `/`; do not retain an explicit repository-only base when serving at a custom-domain root.
 5. Enable HTTPS in Pages once DNS and certificate provisioning complete.
-
-The repository remote is configured at [krissutantio/PictureToDots](https://github.com/krissutantio/PictureToDots), and release `8ca9812` was deployed and verified on 2026-11-16. Later local changes require a separate release; see [HANDOFF](docs/HANDOFF.md).
 
 ## Source map
 
@@ -176,11 +183,11 @@ The repository remote is configured at [krissutantio/PictureToDots](https://gith
 
 Photos and projects are processed locally. Model/SDK/WASM files are bundled under `public/vision/`; no CDN or inference endpoint is contacted at runtime. A restrictive CSP and worker fetch guard block outbound SDK telemetry. Real-photo Chromium tests observe zero external HTTP requests. The optional `npm run models:fetch` setup command downloads missing model files; existing files are reused. A purchase-link click navigates to the external retailer. Clearing browser site data can delete projects; export backups regularly.
 
-## Future illustrated line art
+## Choosing a conversion and page size
 
-The supplied dog/pickup/flowers/pumpkins illustration is documented as a future contour-and-hatching mode in [LINE_ART_REFERENCE](docs/LINE_ART_REFERENCE.md) and [ROADMAP](docs/ROADMAP.md). The present segmented line-art algorithm remains in place.
+Illustrated contour/hatching Line Art remains deferred. The supplied dog/pickup/flowers/pumpkins illustration is documented as a future contour-and-hatching mode in [LINE_ART_REFERENCE](docs/LINE_ART_REFERENCE.md) and [ROADMAP](docs/ROADMAP.md). The present segmented line-art algorithm remains in place.
 
-In the local portrait prototype, choose **Style & detail → Conversion priority → Portrait Simplification**. It smooths minor tonal variation and preserves observed eye, glasses, nose and mouth contrast with reference spacing. Updated placement keeps nearby skin tones coherent, follows measured feature strokes and uses tighter spacing between supported detail dots. Older portrait projects offer **Review updated portrait detail → Use updated portrait**; Undo restores the previous artwork and edits. **Strategies** compares it against Color Accuracy and Maximum Recognizability at the same settings. See [PORTRAIT_SIMPLIFICATION](docs/PORTRAIT_SIMPLIFICATION.md) for matched proof results and remaining limitations; small faces and glasses can still lose detail.
+For the separate detail-preserving approach, choose **Style & detail → Conversion priority → Portrait Simplification**. It smooths minor tonal variation and preserves observed eye, glasses, nose and mouth contrast with reference spacing. Updated placement keeps nearby skin tones coherent, follows measured feature strokes and uses tighter spacing between supported detail dots. Older portrait projects offer **Review updated portrait detail → Use updated portrait**; Undo restores the previous artwork and edits. **Strategies** compares it against Color Accuracy and Maximum Recognizability at the same settings. See [PORTRAIT_SIMPLIFICATION](docs/PORTRAIT_SIMPLIFICATION.md) for matched proof results and remaining limitations; small faces and glasses can still lose detail.
 
 **Subject Silhouette** blurs fine face detail, retains broad dark shapes such as
 some glasses frames, and keeps the setting visible with
@@ -194,15 +201,20 @@ budget and physical sizes. Older saved subjects can access the current controls
 through **Review updated subject → Use updated subject**, with Undo. Sideways photos can
 benefit from local rotated detection without rotating the artwork. Small faces and
 white clothing remain challenging; review the Strategies proof.
+Use **Face treatments** to compare Original and Softened for each detected face
+before applying. Undo restores the previous artwork and manual coloring.
 [Behavior and limits](docs/SUBJECT_SIMPLIFICATION.md).
 [Research comparisons and findings](docs/RECOGNITION_RESEARCH.md).
 
-For more room around portrait shapes, try **Advanced settings → Page size →
-8 × 10 in**, then review the crop and proof. US Letter is also available. These
-presets change the sheet dimensions, not the sampling columns, ink budget or
-marker diameter limits; resizing regenerates artwork. The smaller facial features
-stay intentionally blurred. [Matched size comparisons](docs/PAGE_SIZE_RESEARCH.md)
-and [winter reference observations](docs/WINTER_REFERENCE.md).
+In Dot Art, open **Physical page → Compare page sizes** to see how the same
+photo reads at another size. The preview compares your current page with
+8 × 10 in, or with US Letter if you already use 8 × 10. Each view shows its
+source crop, colored artwork, dot count and a 2 × 2 in detail at the same
+scale. Download the two-page PDF and print at 100%. The scale line should
+measure one inch. Closing the comparison preserves your work. Choosing
+**Use** applies the new dimensions. The dialog explains when this clears
+manual coloring or restores edits saved for the target size. Your grid resolution, ink budget and dot limits carry over.
+[Page-size research](docs/PAGE_SIZE_RESEARCH.md)
 
 The [feature roadmap](docs/ROADMAP.md) tracks six follow-up proposals and
 acceptance checks. The [contour fill trial](docs/CONTOUR_RESEARCH.md) documents

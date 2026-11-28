@@ -43,6 +43,7 @@ export function artworkSVG(
   colored = false,
   outlinesOnly = false,
   pageNumber?: number,
+  viewport?: { x: number; y: number; width: number; height: number },
 ): string {
   const a = editedArt(p);
   if (!a) return "";
@@ -96,7 +97,8 @@ export function artworkSVG(
     });
   }
   body += `<text x="${g.width / 2}" y="${g.height - 12}" text-anchor="middle" font-size="5" fill="#91998f">PAPER &amp; PIGMENT · ${s.width} × ${s.height} in · Print at 100%</text>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${s.width}in" height="${s.height}in" viewBox="0 0 ${g.width} ${g.height}" font-family="Arial, sans-serif">${body}</svg>`;
+  const view = viewport ?? { x: 0, y: 0, width: g.width, height: g.height };
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${view.width / 72}in" height="${view.height / 72}in" viewBox="${view.x} ${view.y} ${view.width} ${view.height}" font-family="Arial, sans-serif">${body}</svg>`;
 }
 export function download(
   data: BlobPart | Uint8Array,

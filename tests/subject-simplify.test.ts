@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importanceMap } from "../src/features";
+import { matchOriginalFaceAnchors } from "../src/face-treatment";
 import { simplifySubject } from "../src/subject-simplify";
 import type {
   Box,
@@ -162,6 +163,43 @@ describe("subject preparation", () => {
     expect(pixel(result.data, w, 3, 4)).toEqual(low);
     expect(pixel(result.data, w, 6, 2)).toEqual(low);
     expect(data).toEqual(original);
+    const originalTreatment = simplifySubject(
+      data,
+      w,
+      h,
+      { ...settings, rotation: 90 },
+      detectedFace(w, h, box),
+      crop,
+      map(w * h),
+      undefined,
+      [box],
+    );
+    expect(originalTreatment.data).toEqual(data);
+  });
+
+  it("uses an anchor only for a unique source-space face match", () => {
+    const anchor = { x: 0.125, y: 0.125, width: 0.25, height: 0.25 };
+    const shifted = { ...anchor, x: anchor.x + 0.01 };
+    const faraway = { ...anchor, x: 0.65 };
+    const [target] = detectedFace(12, 12, shifted).faces;
+    const [other] = detectedFace(12, 12, faraway).faces;
+    const [exact] = detectedFace(12, 12, anchor).faces;
+    const third = { ...anchor, x: anchor.x - 0.01 };
+    const [ambiguous] = detectedFace(12, 12, third).faces;
+    expect(matchOriginalFaceAnchors([other, target], [anchor])).toEqual(
+      new Map([[target, anchor]]),
+    );
+    expect(matchOriginalFaceAnchors([target, other], [anchor])).toEqual(
+      new Map([[target, anchor]]),
+    );
+    expect(matchOriginalFaceAnchors([target, ambiguous], [anchor]).size).toBe(
+      0,
+    );
+    expect(matchOriginalFaceAnchors([target, exact], [anchor])).toEqual(
+      new Map([[exact, anchor]]),
+    );
+    expect(matchOriginalFaceAnchors([target], [anchor, third]).size).toBe(0);
+    expect(matchOriginalFaceAnchors([], [anchor]).size).toBe(0);
   });
 
   it("keeps an ignored portion of a dark structure unreserved and supports zero texture removal", () => {

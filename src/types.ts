@@ -1,4 +1,5 @@
 import type {
+  Box,
   CropFrame,
   SubjectAnalysis,
   ImportanceStroke,
@@ -113,6 +114,7 @@ export type Project = {
   framing?: CropFrame;
   analysis?: SubjectAnalysis;
   importanceStrokes?: ImportanceStroke[];
+  originalFaceAnchors?: Box[];
   cropReview?: boolean;
   settings: Settings;
   palette: Palette;

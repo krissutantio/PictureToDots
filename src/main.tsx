@@ -72,11 +72,14 @@ import {
 import { CropEditor } from "./CropEditor";
 import { ImportanceEditor } from "./ImportanceEditor";
 import { StrategyComparison } from "./StrategyComparison";
+import { PageSizeComparison } from "./PageSizeComparison";
+import { FaceTreatmentEditor } from "./FaceTreatmentEditor";
+import { convertArtwork } from "./convert";
 import { prepareInput, originalData } from "./input";
 import { analyzeSource } from "./analysis";
 import { comparisonPriorities, priorities, portraitPreset } from "./features";
 import { rotatePoint } from "./crop";
-import type { SubjectKind } from "./subject-types";
+import type { Box, SubjectKind } from "./subject-types";
 import type { Marker } from "./types";
 import { dotMarks, dotPlacementWarnings } from "./dots";
 import { MarkerGlyph } from "./MarkerGlyph";
@@ -123,6 +126,11 @@ const variantKey = (p: Project, settings = p.settings) =>
     p.framing,
     settings.priority === "Color Accuracy" ? undefined : p.analysis,
     settings.priority === "Color Accuracy" ? undefined : p.importanceStrokes,
+    ...(settings.mode === "dots" &&
+    settings.priority === "Subject Silhouette" &&
+    p.originalFaceAnchors?.length
+      ? [p.originalFaceAnchors]
+      : []),
   ]);
 const initialPalette: Palette = {
   name: paletteData.name,
@@ -161,6 +169,8 @@ const untitledNotebook: Notebook = {
 };
 function App() {
   const [cropOpen, setCropOpen] = useState(false);
+  const [pageComparisonOpen, setPageComparisonOpen] = useState(false);
+  const [faceTreatmentOpen, setFaceTreatmentOpen] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState("");
   const [analysisRequest, setAnalysisRequest] = useState(0);
   const lastAnalysisRequest = useRef(0);
@@ -197,6 +207,7 @@ function App() {
   const [firstRegion, setFirstRegion] = useState<number | null>(null);
   const [past, setPast] = useState<Project[]>([]);
   const [future, setFuture] = useState<Project[]>([]);
+  const readyHistory = useRef(new WeakSet<Project>());
   const [exporting, setExporting] = useState(false);
   const [ready, setReady] = useState(false);
   const [calibrationSheet, setCalibrationSheet] = useState(1);
@@ -209,6 +220,7 @@ function App() {
   const revision = useRef(0),
     dragging = useRef(false);
   const s = project.settings;
+  const processingKey = variantKey(project);
   const showBackgroundDotReduction =
     s.priority === "Subject Silhouette" &&
     s.mode === "dots" &&
@@ -404,7 +416,7 @@ function App() {
       setBusy(false);
       return;
     }
-    const key = variantKey(project);
+    const key = processingKey;
     const cached = project.variants?.[s.mode];
     const current = processedKey.current === key && project.art;
     if (current && preview !== "Strategies") {
@@ -418,8 +430,7 @@ function App() {
       setBusy(false);
       return;
     }
-    let disposed = false;
-    let worker: Worker | undefined;
+    const controller = new AbortController();
     const reductionBase = reductionSource.current;
     const job = ++revision.current;
     setBusy(true);
@@ -428,98 +439,105 @@ function App() {
     const timer = setTimeout(async () => {
       try {
         const input = await prepareInput(project);
-        if (disposed) return;
-        worker = new Worker(new URL("./processor.worker.ts", import.meta.url), {
-          type: "module",
-        });
-        worker.onmessage = (e) => {
-          if (disposed || job !== revision.current) return;
-          if (e.data.error) report(e.data.error);
-          else {
-            if (!current) {
-              const nextArt: Artwork =
-                cached?.key === key ? cached.art : e.data.art;
-              const reductionCheck =
-                project.art &&
-                reductionBase === project.art &&
-                Object.keys(project.edits).length > 0;
-              const geometryData = (art: Artwork) =>
-                JSON.stringify(art, (key, value) =>
-                  key === "backgroundQuietV1" || key === "diagnostics"
-                    ? undefined
-                    : value,
-                );
-              const clearEdits =
-                reductionCheck &&
-                geometryData(project.art!) !== geometryData(nextArt);
-              reductionSource.current = undefined;
-              processedKey.current = key;
-              setProject((p) => ({
-                ...p,
-                art: nextArt,
-                edits: clearEdits ? {} : p.edits,
-              }));
-              if (clearEdits)
-                setNotice(
-                  "Updated dot placement cleared earlier manual recoloring.",
-                );
-            }
-            if (e.data.comparisons) setComparisons(e.data.comparisons);
-          }
-          setBusy(false);
-          worker?.terminate();
-        };
-        worker.onerror = (e) => {
-          if (!disposed) {
-            report(e.message);
-            setBusy(false);
-          }
-        };
-        worker.postMessage(
-          {
-            ...input,
-            settings: s,
-            markers: project.palette.markers,
-            analysis: project.analysis,
-            strokes: project.importanceStrokes || [],
-            compare: preview === "Strategies",
-          },
-          [input.data.buffer, input.baselineData.buffer],
+        const result = await convertArtwork(
+          project,
+          input,
+          controller.signal,
+          preview === "Strategies",
         );
-      } catch (e) {
-        if (!disposed) {
-          report(e);
-          setBusy(false);
+        if (controller.signal.aborted || job !== revision.current) return;
+        if (!current) {
+          const nextArt: Artwork =
+            cached?.key === key ? cached.art : result.art;
+          const reductionCheck =
+            project.art &&
+            reductionBase === project.art &&
+            Object.keys(project.edits).length > 0;
+          const geometryData = (art: Artwork) =>
+            JSON.stringify(art, (key, value) =>
+              key === "backgroundQuietV1" || key === "diagnostics"
+                ? undefined
+                : value,
+            );
+          const clearEdits =
+            reductionCheck &&
+            geometryData(project.art!) !== geometryData(nextArt);
+          reductionSource.current = undefined;
+          processedKey.current = key;
+          setProject((p) => ({
+            ...p,
+            art: nextArt,
+            edits: clearEdits ? {} : p.edits,
+          }));
+          if (clearEdits)
+            setNotice(
+              "Updated dot placement cleared earlier manual recoloring.",
+            );
         }
+        if (result.comparisons) setComparisons(result.comparisons);
+      } catch (e) {
+        if (!controller.signal.aborted) report(e);
+      } finally {
+        if (!controller.signal.aborted) setBusy(false);
       }
     }, 180);
     return () => {
-      disposed = true;
+      controller.abort();
       clearTimeout(timer);
-      worker?.terminate();
     };
   }, [
-    variantKey(project),
+    processingKey,
     project.cropReview,
     preview === "Strategies",
     preview === "Strategies" ? project.analysis : undefined,
+    preview === "Strategies" ? project.originalFaceAnchors : undefined,
   ]);
+  function rememberReadyArtwork(snapshot: Project) {
+    if (snapshot.art && processedKey.current === variantKey(snapshot))
+      readyHistory.current.add(snapshot);
+  }
+  function restoreHistory(snapshot: Project) {
+    if (readyHistory.current.has(snapshot))
+      processedKey.current = variantKey(snapshot);
+    setProject(snapshot);
+  }
   function edit(change: (p: Project) => Project) {
-    setPast((v) => [...v.slice(-29), structuredClone(project)]);
+    const snapshot = structuredClone(project);
+    rememberReadyArtwork(snapshot);
+    setPast((v) => [...v.slice(-29), snapshot]);
     setFuture([]);
     setProject(change);
   }
   function undo() {
     if (!past.length) return;
+    rememberReadyArtwork(project);
     setFuture((v) => [project, ...v]);
-    setProject(past[past.length - 1]);
+    restoreHistory(past[past.length - 1]);
     setPast((v) => v.slice(0, -1));
   }
   function redo() {
     if (!future.length) return;
+    rememberReadyArtwork(project);
     setPast((v) => [...v, project]);
-    setProject(future[0]);
+    restoreHistory(future[0]);
     setFuture((v) => v.slice(1));
+  }
+  function applyFaceTreatments(anchors: Box[], art: Artwork) {
+    if (!canAdjustFaces) return;
+    const updated = {
+      ...project,
+      originalFaceAnchors: anchors.length ? anchors : undefined,
+      art,
+      edits: {},
+      variants: { ...project.variants, dots: undefined },
+    };
+    edit(() => updated);
+    processedKey.current = variantKey(updated);
+    setComparisons({});
+    setPaint(null);
+    setPreview("Colored");
+    setFaceTreatmentOpen(false);
+    setNotice("Face treatments applied. Undo restores the previous artwork.");
   }
   async function save() {
     await saveProject({ ...project, updated: Date.now() });
@@ -542,6 +560,7 @@ function App() {
         framing: undefined,
         analysis: undefined,
         importanceStrokes: [],
+        originalFaceAnchors: undefined,
         variants: undefined,
         cropReview: true,
         art: undefined,
@@ -680,11 +699,13 @@ function App() {
     const identity = paletteIdentity(project.palette.markers);
     if (identity === paletteIdentity(p.markers)) {
       const refresh = (items: Project[]) =>
-        items.map((item) =>
-          paletteIdentity(item.palette.markers) === identity
-            ? { ...item, palette: p }
-            : item,
-        );
+        items.map((item) => {
+          if (paletteIdentity(item.palette.markers) !== identity) return item;
+          const refreshed = { ...item, palette: p };
+          if (readyHistory.current.has(item))
+            readyHistory.current.add(refreshed);
+          return refreshed;
+        });
       setPast(refresh);
       setFuture(refresh);
     }
@@ -994,6 +1015,28 @@ function App() {
   const pageSize = pageSizes.find(
     ({ width, height }) => s.width === width && s.height === height,
   );
+  const comparisonSize =
+    pageSize === pageSizes[1] ? pageSizes[2] : pageSizes[1];
+  const currentDotArtReady =
+    s.mode === "dots" &&
+    !busy &&
+    !project.cropReview &&
+    !!project.art &&
+    processedKey.current === processingKey;
+  const showFaceTreatmentControls =
+    s.mode === "dots" && s.priority === "Subject Silhouette";
+  const canAdjustFaces = showFaceTreatmentControls && currentDotArtReady;
+  const dotVariant = project.variants?.dots;
+  const comparisonVariant =
+    pageComparisonOpen &&
+    dotVariant?.key ===
+      variantKey(project, {
+        ...s,
+        width: comparisonSize.width,
+        height: comparisonSize.height,
+      })
+      ? dotVariant
+      : undefined;
   return (
     <div className={`app-shell ${tab === "Create" ? "is-editor" : ""}`}>
       <header className="app-header">
@@ -1318,6 +1361,14 @@ function App() {
                     ))}
                   </select>
                 </label>
+                {showFaceTreatmentControls && (
+                  <button
+                    disabled={!canAdjustFaces}
+                    onClick={() => setFaceTreatmentOpen(true)}
+                  >
+                    Face treatments
+                  </button>
+                )}
                 {s.mode === "dots" &&
                   s.priority === portraitPriority &&
                   (project.art?.dotField?.portraitV1 ||
@@ -1767,6 +1818,14 @@ function App() {
                       <option disabled>Custom</option>
                     </select>
                   </label>
+                  {s.mode === "dots" && (
+                    <button
+                      disabled={!currentDotArtReady}
+                      onClick={() => setPageComparisonOpen(true)}
+                    >
+                      Compare page sizes
+                    </button>
+                  )}
                   <p className="hint">
                     Edit width and height for a custom size. A larger page can
                     fit more dots. Review the crop after changing page
@@ -3023,6 +3082,31 @@ function App() {
             </section>
           </div>
         </main>
+      )}
+      {faceTreatmentOpen && tab === "Create" && (
+        <FaceTreatmentEditor
+          project={project}
+          currentReady={canAdjustFaces}
+          onClose={() => setFaceTreatmentOpen(false)}
+          onApply={applyFaceTreatments}
+        />
+      )}
+      {pageComparisonOpen && tab === "Create" && (
+        <PageSizeComparison
+          project={project}
+          size={comparisonSize}
+          currentReady={currentDotArtReady}
+          cached={comparisonVariant}
+          reuseCachedEdits={preview !== "Strategies"}
+          onClose={() => setPageComparisonOpen(false)}
+          onApply={() => {
+            setPageComparisonOpen(false);
+            settings({
+              width: comparisonSize.width,
+              height: comparisonSize.height,
+            });
+          }}
+        />
       )}
       {(cropOpen || project.cropReview) && (
         <CropEditor

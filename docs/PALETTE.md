@@ -5,10 +5,10 @@
 The user supplied a Target retailer color-chart screenshot on 2026-11-16 showing
 60 numbered heart swatches. These numbers are transcribed in `src/palettes.json`.
 RGB values are channel medians of small center patches in that screenshot. They
-are **chart-image estimates, not calibrated ink measurements or official sRGB
-specifications**. No color names have been invented: entries are named Maui plus
-the printed marker number. Original reference images remain private and are not
-bundled into the site.
+are **uncalibrated chart-image estimates**. Manufacturer sRGB values and
+measured ink values remain unverified. Entries are named Maui plus the
+printed marker number. The original chart image is private and excluded from
+the site.
 
 All 60 entries are enabled and eligible by default. A color is keyed by its stable
 `ohuhu-maui-{number}` ID; each receives one permanent `symbol` property. Image
@@ -40,6 +40,25 @@ physical proofing at the smallest permitted size.
   explicitly to replace an older project's colors, or **Use single-character
   symbols** to add symbols to a smaller existing collection without changing ink
   colors. Replacing actual colors can require reprocessing; metadata edits do not.
+
+## Calibrate on your paper
+
+1. In **Marker Sets**, use **Blank calibration chart** under **Calibrate on
+   your paper**. The Letter PDF has 40 positions per sheet and two sheets for
+   Maui 60. Print at actual size on your intended stock.
+2. Fill each labeled box with its matching physical marker and leave unused
+   boxes and the white reference margin blank. Scan flat under even lighting
+   and crop exactly to the outer frame.
+3. Select the matching **Chart sheet** and upload via **Sample cropped scan**.
+   Repeat for each sheet. The local sampler uses box-center channel medians
+   corrected against the near-corner white patch. This method assumes a
+   straight, accurately cropped scan.
+4. Review and correct the sampled hex values, record the paper/profile, and
+   compare a physical proof with the intended markers. Sampling produces
+   approximate input for matching and does not mark the palette user-verified.
+
+The PDF layout is in `calibrationPDF` in `src/export.ts`. The scan sampler is
+`calibrate` in `src/main.tsx`.
 
 ## Vector symbol resources
 

@@ -1,11 +1,16 @@
 # Recognizable portraits through selective simplification
 
 In **Style & detail**, select **Conversion priority → Portrait Simplification**.
-With reference spacing, **Strategies** compares it with Color Accuracy and
-Maximum Recognizability under the same settings. The updated strategy improves
-some features in the closer private proofs. The latest ridge-placement/spacing feedback loop is recorded in [PORTRAIT_DETAIL_EXPERIMENTS](PORTRAIT_DETAIL_EXPERIMENTS.md). Visual acceptance is pending.
+In Dots mode, **Strategies** compares it with Color Accuracy and
+Maximum Recognizability under the same settings. This optional priority gives
+facial features more attention. For simpler faces
+with a recognizable subject outline, retained scene and broad measured glasses
+detail, choose Subject Silhouette. Private portrait proofs show partial
+improvement on closer crops. User visual acceptance remains pending.
+[Subject Silhouette](SUBJECT_SIMPLIFICATION.md),
+[Portrait V3 placement trials](PORTRAIT_DETAIL_EXPERIMENTS.md).
 
-## Goal and reported failure
+## Goal for the optional portrait strategy
 
 Keep observed facial structure readable at the chosen print size while simplifying
 small tonal variations and distracting background texture. Pixel-color similarity
@@ -86,22 +91,21 @@ fixtures can test mechanics but cannot establish success on these private photos
 
 ## Updating a saved portrait
 
-Open the saved portrait and choose **Style & detail → Review updated portrait
+Open an eligible saved V1 or V2 portrait and choose **Style & detail → Review updated portrait
 detail** to preview the new conversion in **Strategies**. Choose **Use updated
 portrait** on the Portrait Simplification card to apply the proof and open the
 template. Applying the update resets manual dot colors because centers can
 move. **Undo edit** restores the previous artwork and manual colors. The update
 uses the accepted crop, print settings and original image from the project.
 
-## Private proof results
+## Historical private proof results for V2
 
-Local Chromium compared Maximum Recognizability, the previous Portrait
-Simplification and the update on both private photos. Each comparison used the
+Local Chromium compared Maximum Recognizability, Portrait
+Simplification V1 and the V2 update on both private photos. Each comparison used the
 same accepted crop and sampled source, 5 × 7 in paper, 60 sampling columns,
 adaptive v3, 2–3.2 mm dots and the same enabled chart palette. The 60-color
 legend leaves less room for artwork. Centered and closer crops are separate
-proof settings. The counts below are Maximum Recognizability → previous portrait
-→ updated portrait.
+proof settings. The counts below are Maximum Recognizability → V1 portrait → V2 portrait.
 
 | Photo and crop        | 12-color limit  | 60-color limit  | Observed in the update                                                                      |
 | --------------------- | --------------- | --------------- | ------------------------------------------------------------------------------------------- |
@@ -189,12 +193,12 @@ Run relevant units, production build and affected browser checks during work;
 full browser suite before handoff. Record mechanical results separately from
 visual acceptance in [TESTING](TESTING.md) and [HANDOFF](HANDOFF.md).
 
-## Follow-up
+## Follow-up for this priority
 
-Review the private proofs with the user. If glasses/eye separation is still
-insufficient, isolate observed frame support and palette contrast in a matched
-proof before changing packer thresholds. Compare a user-approved tighter crop,
-larger page or different physically proven dot range as a separate experiment.
-Broader profile, occlusion, lighting and multiple-person validation remains
-open. Illustrated contour/hatching stays separate in
-[LINE_ART_REFERENCE](LINE_ART_REFERENCE.md).
+When eyewear separation is the reported issue, find where the observed frame
+loses support in a matched proof before changing packer thresholds. Compare
+a user-approved tighter crop, larger page or different physically proven dot
+range in a separate proof. Broader profile, occlusion, lighting and
+multiple-person validation remains open. Current Subject Silhouette research
+starts with final-ink Preserve and local background Simplify proofs.
+[Subject Silhouette](SUBJECT_SIMPLIFICATION.md).

@@ -85,6 +85,7 @@ export async function artworkPDF(
   colored = false,
   outlinesOnly = false,
   numbering = true,
+  scaleCheck = false,
 ) {
   const { doc, font } = await setup();
   for (const [index, p] of projects.entries()) {
@@ -197,6 +198,32 @@ export async function artworkPDF(
       y(g.height - 12),
       5,
     );
+    if (scaleCheck) {
+      const end = g.width - s.margin * 72;
+      const start = end - 72;
+      const ruleY = g.height - 23;
+      page.drawLine({
+        start: { x: x(start), y: y(ruleY) },
+        end: { x: x(end), y: y(ruleY) },
+        thickness: 0.5,
+        color: ink,
+      });
+      for (const tick of [start, end])
+        page.drawLine({
+          start: { x: x(tick), y: y(ruleY - 3) },
+          end: { x: x(tick), y: y(ruleY + 3) },
+          thickness: 0.5,
+          color: ink,
+        });
+      text(
+        page,
+        font,
+        "Scale check: 1 in / 25.4 mm",
+        x(start),
+        y(ruleY - 5),
+        5,
+      );
+    }
     if (bleed) {
       for (const [xx, yy] of [
         [bleed, bleed],

@@ -2,7 +2,7 @@
 
 ## Use the Home Screen web app
 
-After this version is deployed over HTTPS:
+To install the HTTPS-hosted app, follow these steps.
 
 1. Open [PictureToDots](https://krissutantio.github.io/PictureToDots/) in Safari.
 2. Tap Share, then **Add to Home Screen**. If the action is hidden, add it from
@@ -11,7 +11,7 @@ After this version is deployed over HTTPS:
 4. Open the new Paper & Pigment icon. It should launch as a standalone app, with
    its own Home page, instead of an ordinary Safari tab.
 
-See [Apple's current instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27).
+See [Apple's installation instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27).
 Older Safari standalone behavior is configured by the Apple metadata as well as
 `display: standalone` in the manifest; see [WebKit's description](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/).
 This is an installed web app, not an App Store binary. iOS controls installation;
@@ -48,7 +48,7 @@ there is no JavaScript button that can silently install it.
 
 Production Chromium tests verify manifest scope/standalone settings, Apple icon
 metadata/dimensions, subpath resources, offline shell/icon/manifest access and
-cached inference. They cannot exercise Safari's Share sheet or prove real-device
-iOS standalone behavior. Install and launch on a physical iPhone/iPad, then test
-upload, crop, save/reopen, export, offline relaunch and updating before claiming
-complete iOS verification.
+cached inference. The release baseline and Pages verification status are in
+[TESTING](TESTING.md). For iOS device verification, install and launch on a
+physical iPhone/iPad, then test
+upload, crop, save/reopen, export, offline relaunch and updating.

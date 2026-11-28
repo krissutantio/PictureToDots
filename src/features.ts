@@ -411,6 +411,7 @@ export function featurePrepare(
   analysis: SubjectAnalysis | undefined,
   strokes: ImportanceStroke[],
   rect: Box,
+  originalFaceAnchors?: Box[],
 ): {
   data: Uint8ClampedArray;
   features: FeatureData;
@@ -443,7 +444,17 @@ export function featurePrepare(
       : undefined;
   const subject =
     s.priority === subjectSilhouettePriority
-      ? simplifySubject(data, w, h, s, analysis, rect, map, portrait?.evidence)
+      ? simplifySubject(
+          data,
+          w,
+          h,
+          s,
+          analysis,
+          rect,
+          map,
+          portrait?.evidence,
+          originalFaceAnchors,
+        )
       : undefined;
   const effectiveEvidence = subject?.evidence ?? portrait?.evidence;
   const adjusted =

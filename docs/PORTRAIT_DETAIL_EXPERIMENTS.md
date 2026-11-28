@@ -1,5 +1,11 @@
 # Portrait detail feedback loop — 2026-11-17
 
+This records the November 17 iteration of the optional **Portrait
+Simplification** strategy. Subject Silhouette reuses supported ridge placement
+with evidence filtered by its later face blur. Its current goal is a recognizable
+subject outline, a retained scene and simpler face tones.
+[Current subject behavior](SUBJECT_SIMPLIFICATION.md).
+
 ## Selected method
 
 The director and three Sol agents compared placement alternatives against the
@@ -49,8 +55,9 @@ The 60-color legend leaves less artwork area, so compare within a row.
 Closer proofs improve eye/brow structure and glasses loops, with small lip gains.
 Nose detail remains weak; upper frames and eyelashes can still crowd together.
 The centered Photo Booth crop already clips one eye, and some eye-coverage metrics
-regress there. This is not a universal improvement or permission to complete
-cropped anatomy. User visual acceptance and physical ink proofs remain pending.
+regress there. The result depends on visible source detail and accepted framing. Leave
+cropped anatomy outside the artwork. User visual acceptance and physical ink
+proofs remain pending.
 
 The public astronaut adds useful eye detail but does not resolve every facial
 feature. The Chelsea cat control has exactly the same output: 584 dots at 12 colors
@@ -77,6 +84,18 @@ or outside the repo; originals and proofs are never deployed.
   imported evidence field, 0.5 mm dots and legacy two-character labels. Actual
   footprints/paper cutouts, source ink centers, stable IDs and backup edits passed.
   The largest imported-field case took about 394–413 ms for placement.
+
+## When to revisit placement
+
+Use the closer results as evidence for ridge alignment at a comparable mark
+count. For a new failure, first identify whether the target survives tone
+preparation and ink matching. Revisit candidate count, disk support or spacing
+only if the assigned contour remains visible, the corresponding placement
+diagnostic explains what is missing, and the final proof shows a clearer
+outline at print size. The later whole-image spacing and minimum-diameter
+trials added dots with little benefit to eyewear.
+[Recognition research](RECOGNITION_RESEARCH.md),
+[contour trial](CONTOUR_RESEARCH.md).
 
 ## Verification
 

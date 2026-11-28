@@ -1,3 +1,4 @@
+import { maxFaceAnchors } from "./face-treatment";
 import { isSymbol, markerLabel } from "./symbols";
 import { openDB } from "idb";
 import {
@@ -424,17 +425,24 @@ function validateProjectData(p: unknown): p is Project {
       ))
   )
     return false;
+  const box = (b: { x: number; y: number; width: number; height: number }) =>
+    b &&
+    point(b) &&
+    Number.isFinite(b.width) &&
+    Number.isFinite(b.height) &&
+    b.width > 0 &&
+    b.width < 3 &&
+    b.height > 0 &&
+    b.height < 3;
+  if (
+    x.originalFaceAnchors !== undefined &&
+    (!Array.isArray(x.originalFaceAnchors) ||
+      x.originalFaceAnchors.length > maxFaceAnchors ||
+      !x.originalFaceAnchors.every(box))
+  )
+    return false;
   if (x.analysis !== undefined) {
     const a = x.analysis;
-    const box = (b: { x: number; y: number; width: number; height: number }) =>
-      b &&
-      point(b) &&
-      Number.isFinite(b.width) &&
-      Number.isFinite(b.height) &&
-      b.width > 0 &&
-      b.width < 3 &&
-      b.height > 0 &&
-      b.height < 3;
     if (
       !Number.isInteger(a.width) ||
       !Number.isInteger(a.height) ||

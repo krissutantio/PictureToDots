@@ -1,96 +1,64 @@
 # Adaptive letter layout
 
-## Request and design
+## Current behavior
 
-Offer a reference-inspired dot layout with irregular positions and variable-size
-letters/marks. This is an explicit layout choice, independent of conversion
-priority and difficulty. Keep regular/staggered grids available and migrate old
-projects to regular layout. New projects default to v3 reference spacing; existing projects retain their saved layout until explicitly upgraded.
+New projects use **Letter placement → Reference · spaced symbols** with reference spacing (v3),
+2–3.2 mm dots and a 60-color budget. Regular and staggered placement are also
+available. Layout, grid resolution, conversion priority and physical dot limits
+are independent choices. Difficulty presets can change the color and
+simplification budgets. See [marker identity and matching](PALETTE.md).
 
-Use deterministic spatial packing on the accepted crop's measured color field:
-smaller marks near color boundaries and high-importance detail; larger marks in
-flat areas. Candidate centers do not form rows. Do not synthesize facial shapes.
-Each mark refers to one source processing cell so existing recoloring/undo and
-backups remain meaningful. Derive geometry from saved, unedited artwork so a
-recolor does not move the page. Identical input/settings reproduce the layout.
+Adaptive marks use deterministic continuous coordinates on the accepted crop's
+measured detail field. Larger candidates go first in low-detail areas. Smaller
+marks follow measured boundaries and high-importance detail. Candidate density
+and size respect the configured diameter range, footprint spacing and page-safe
+bounds. Print blockers report impossible geometry, and coverage advisories flag
+unrepresented regions of the high-resolution field. Grid resolution still
+bounds sampled detail, and several marks may reference the same raster cell.
 
-Share the same geometry across preview, SVG, PNG, PDF, comparisons and notebook
-exports. Respect explicit minimum/maximum mark diameters, label legibility,
-non-overlap and page-safe bounds. Warn/block impossible physical settings rather
-than silently shrinking marks or changing input resolution. Sampling resolution
-remains the underlying detail budget, not a promise of one mark per cell.
+The worker adds `Artwork.dotField` alongside regular artwork assignments. This
+bounded high-resolution field stores assignments in the same selected marker
+palette and may include measured importance, portrait evidence and estimated
+background coverage. Legacy backups may omit it. Import validates it when
+present, and storage failures must stay visible.
 
-## Palette follow-up
+`dotMarks` derives shared physical positions for preview, PDF, SVG, PNG,
+Strategies and notebook exports from unedited artwork. A continuous mark has a
+stable ID and a source-cell/color reference. Repainting one mark leaves its
+coordinates and neighboring marks alone. Size changes can change which
+candidates fit, and hidden edits return with the matching layout. Saved formats
+preserve the layout version and mark/region edits.
 
-New work defaults to a 60-color budget and all enabled swatches are eligible;
-less complex images need not use every color. The original implementation supported A–Z/AA–BH labels; current defaults use the permanent single-character symbols in [PALETTE](PALETTE.md), wrapped legends and paginated keys. Older projects keep their stored
-color limits and palettes. Difficulty presets remain explicit smaller limits.
+## Compatibility
 
-The selected product is Ohuhu Maui 60, water-based brush/fineliner. Marker numbers now come from the retailer chart supplied by the user; RGB values are sampled chart estimates rather than calibrated ink. Historical demo data is retained only for migration. See [PALETTE](PALETTE.md).
+| Saved layout                            | Placement and edit contract                                                                                                                              |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Regular or missing layout               | Grid placement. Optional stagger offsets alternating rows. Marks use source-cell IDs.                                                                    |
+| Adaptive v1 or missing adaptive version | One jittered mark per sampled cell at most. Existing coordinates and source-cell edits are preserved.                                                    |
+| Adaptive v2                             | Continuous placement with independently editable marks. Stable IDs and saved coordinates are preserved.                                                  |
+| Adaptive v3 (reference spacing)         | Continuous coarse-to-fine placement with more whitespace and shared symbol footprints. Upgrading explicitly preserves the selected physical size limits. |
 
-## Acceptance
+V1 and v2 were earlier adaptive revisions. **Use reference-style spacing**
+explicitly upgrades either to v3. Preserve the old placement rules and ID interpretation
+for saved files. V3 symbol keys pair each physical marker with one permanent
+character. Legacy multi-character keys still denote one color per mark.
+The private `IMG_3926.HEIC` close-up informed the whitespace and varied sizes.
+Public fixture photos and generated fields cover behavior in tests.
 
-- Deterministic irregular centers, multiple sizes, no overlapping mark/label
-  footprints, safe bounds and minimum/maximum physical size checks.
-- Smaller marks near measured detail; no invisible edits or changing positions
-  during recoloring, save/reopen, JSON round trips or presentation changes.
-- 60 valid enabled swatches; full-set matching excludes disabled entries; unique
-  permanent single-character keys (legacy two-letter keys remain supported); readable multipage keys and calibration charts.
-- Browser coverage for switching layouts, edits, backups, all exports and both
-  regular and adaptive print proofs; unit tests, build and full browser suite.
+## Optional detail rules
 
-## Implemented verification
+New portrait evidence can reserve small marks at supported measured ridges
+and use 0.45 mm whitespace between two supported detail marks. Ordinary
+reference dots and saved portrait V1/V2 evidence keep their own spacing rules.
+See [portrait detail experiments](PORTRAIT_DETAIL_EXPERIMENTS.md).
 
-Completed: shared deterministic packing, coverage advisories, 60-color eligibility,
-physical blockers, wrapped/paginated keys, backup/edit stability and safe legacy
-preference migration. See [TESTING](TESTING.md) for the 28-unit/14-browser results
-and print-proof review. Marker numbers now match the supplied chart; physical ink calibration remains unresolved.
+Subject Silhouette v3 can thin placed background marks using
+`dotField.backgroundQuietV1`. This happens after physical packing and keeps
+foreground positions and sizes. Projects that lack the field retain their old
+packing until the user applies updated artwork. See [Subject
+Silhouette](SUBJECT_SIMPLIFICATION.md).
 
-## Continuous placement revision (v2)
-
-The first adaptive algorithm jittered one candidate inside each processing cell.
-Version 2 removes that constraint: deterministic continuous coordinates sample the
-whole artwork area; variable-radius packing accepts multiple marks per raster
-cell. Each free mark gets a stable ID distinct from its underlying source cell,
-so repainting one letter does not repaint another letter in that same cell.
-
-Dot workers retain an additional high-resolution measured color/importance field
-(`Artwork.dotField`). The palette is the same enabled subset used by the artwork;
-feature preprocessing supplies measured fine detail, never synthesized anatomy.
-Size/density follow observed boundaries and importance. Physical diameter,
-letter footprint, non-overlap and safe-area constraints still apply. Coverage
-advisories count unrepresented regions in the high-resolution field.
-
-This revision originally defaulted `Settings.dotLayoutVersion` to 2; new work now defaults to v3 as described below. A saved adaptive project
-without that field migrates to version 1, preserving its previous coordinates and
-source-cell edits. The explicit Upgrade to free placement action opts into v2.
-Do not change v1 geometry or silently reinterpret v2 stable IDs in future edits.
-Regular-grid projects remain regular. Changing the minimum/maximum sizes can
-change which free candidates fit; edits remain stored and return with that layout.
-
-Preview, SVG, PNG, PDF, comparisons and notebook output consume the same marks.
-A `dotField` is optional for older backups and strictly validated on import.
-Higher-resolution fields add backup/storage cost, so quota failures must remain
-visible and buffers must stay bounded.
-
-## Reference-spacing correction (v3)
-
-The close-up supplied as IMG_3926.HEIC shows individually spaced, differently
-sized characters following color shapes; it is not a request to pack additional
-characters into every gap. Version 3 places larger candidates first, keeps small
-marks tied to observed detail and requires increased whitespace around label/mark
-footprints. It retains continuous coordinates, shared print geometry, physical
-limits and source edit compatibility. New pages use this layout by default with
-2–3.2 mm marks; upgrading an older page preserves its chosen size limits.
-
-The reference's one-character readability is addressed by the permanent
-60-character marker mapping in [PALETTE](PALETTE.md). Each symbol is one mark;
-size does not encode another color or multiple marks. Existing v1/v2 geometry and
-old projects stay intact until explicit upgrade. The supplied photographs and
-screenshots remain private; tests use generated fields and existing public fixtures.
-
-The optional `portraitV3` evidence revision adjusts this aesthetic spacing only
-between two supported detail marks (0.45 mm whitespace), and adds measured ridge
-centers. Ordinary reference dots and saved portrait V1/V2 retain their rules.
-See [PORTRAIT_DETAIL_EXPERIMENTS](PORTRAIT_DETAIL_EXPERIMENTS.md) for the matched
-comparisons and distinction between aesthetic whitespace and physical overlap.
+Determinism, spacing, legacy geometry, edit round trips and current browser
+coverage are documented in [TESTING](TESTING.md). Rendered print proofs validate
+geometry on the reviewed files. Actual minimum-size glyph readability and ink
+spread remain physical checks.

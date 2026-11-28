@@ -23,9 +23,10 @@ The screenshot is not bundled into the repository.
 
 ## Priority and guardrails
 
-Portrait recognizability remains the highest functional priority; see
-[PORTRAIT_SIMPLIFICATION](PORTRAIT_SIMPLIFICATION.md). These visual ideas must not
-delay matched portrait proofs or replace work on facial structure.
+Prioritize the end-to-end Dot Art proofs for recognizable subjects, readable
+outlines and preserved scene context. Keep the current correction and preview
+controls easy to find while evaluating the printed artwork. The theme work
+below can follow the visual acceptance checks. [Feature roadmap](ROADMAP.md)
 
 When UI polish is authorized, start with icon weight and nested radii, then panel
 separators. Treat viewport behavior as a usability requirement to preserve and

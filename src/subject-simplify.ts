@@ -1,5 +1,6 @@
 import { blurFace } from "./face-blur";
 import { cropPoint } from "./crop";
+import { matchOriginalFaceAnchors } from "./face-treatment";
 import type { Settings } from "./types";
 import type { Box, FeatureData, SubjectAnalysis } from "./subject-types";
 
@@ -15,6 +16,7 @@ export function simplifySubject(
   rect: Box,
   map: FeatureData,
   sourceEvidence?: Float32Array,
+  originalFaceAnchors?: Box[],
 ) {
   const out = new Uint8ClampedArray(data);
   const evidence = sourceEvidence?.slice();
@@ -121,7 +123,13 @@ export function simplifySubject(
       map.importance[i] *= 1 - mix * 0.65;
     }
   }
-  for (const face of analysis?.faces || []) {
+  const faces = analysis?.faces ?? [];
+  const originals =
+    s.mode === "dots" && originalFaceAnchors?.length
+      ? matchOriginalFaceAnchors(faces, originalFaceAnchors)
+      : undefined;
+  for (const face of faces) {
+    if (originals?.has(face)) continue;
     const a = cropPoint({ x: face.box.x, y: face.box.y }, rect, s.rotation),
       b = cropPoint(
         { x: face.box.x + face.box.width, y: face.box.y + face.box.height },
