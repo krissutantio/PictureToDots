@@ -1,3 +1,4 @@
+import { processShapeDots } from "./shape-dots";
 import { processPixels } from "./processing";
 import {
   featurePrepare,
@@ -72,6 +73,14 @@ self.onmessage = ({ data: job }) => {
       return art;
     };
     const run = (settings: Settings): Artwork => {
+      if (settings.mode === "dots" && settings.shapeDots)
+        return processShapeDots(
+          job.baselineData || job.data,
+          job.width,
+          job.height,
+          settings,
+          job.markers,
+        );
       if (settings.priority === "Color Accuracy" || !job.inputWidth)
         return detailField(
           processPixels(
@@ -128,7 +137,7 @@ self.onmessage = ({ data: job }) => {
     };
     const art = run(job.settings);
     let comparisons: Record<string, Artwork> | undefined;
-    if (job.compare) {
+    if (job.compare && !job.settings.shapeDots) {
       comparisons = {};
       for (const priority of comparisonPriorities(job.settings))
         comparisons[priority] =

@@ -164,14 +164,13 @@ export function regionsFor(a: number[], w: number, h: number): Region[] {
     };
   });
 }
-export function processPixels(
+export function tonePixels(
   data: Uint8ClampedArray,
   w: number,
   h: number,
   s: Settings,
-  markers: Marker[],
   features?: FeatureData,
-): Artwork {
+): number[][] {
   let pixels: number[][] = [];
   for (let i = 0; i < data.length; i += 4) {
     const alpha = data[i + 3] / 255;
@@ -203,6 +202,18 @@ export function processPixels(
     });
     pixels = next;
   }
+  return pixels;
+}
+
+export function processPixels(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  s: Settings,
+  markers: Marker[],
+  features?: FeatureData,
+): Artwork {
+  const pixels = tonePixels(data, w, h, s, features);
   const subjectSilhouette = s.priority === subjectSilhouettePriority;
   const silhouette = s.mode === "dots" && subjectSilhouette;
   const colorError = silhouette ? silhouetteInkError : distance;
@@ -392,7 +403,7 @@ export function printWarnings(s: Settings, a: Artwork): string[] {
   const marks = s.mode === "dots" ? dotMarks(a, s, g) : [];
   if (
     s.mode === "dots" &&
-    (s.dotLayout === "adaptive"
+    (a.shapeDots || s.dotLayout === "adaptive"
       ? s.diameter < s.minDot
       : (g.diameter * 25.4) / 72 < s.minDot)
   )
@@ -402,13 +413,20 @@ export function printWarnings(s: Settings, a: Artwork): string[] {
   if (
     s.mode === "dots" &&
     s.labels &&
-    (marks.length ? marks.some((m) => m.font < 3) : g.font < 3)
+    (a.shapeDots
+      ? [...a.shapeDots.contours, ...a.shapeDots.interiors].some(
+          (m) => m.font < 3,
+        )
+      : marks.length
+        ? marks.some((m) => m.font < 3)
+        : g.font < 3)
   )
     warnings.push(
       "Letters are smaller than 3 pt. Reduce resolution before printing.",
     );
   if (
     s.mode === "dots" &&
+    !a.shapeDots &&
     s.dotLayout === "adaptive" &&
     a.assignments.some((c) => c >= 0) &&
     !marks.length
@@ -541,19 +559,26 @@ export const labelFits = (r: Region, s: Settings, pitch: number) =>
   Math.max(3.2, letter(r.color).length * 1.7);
 export const legendCapacity = (width: number, margin: number) =>
   Math.max(1, Math.floor((width - 2 * margin - 25) / 22));
-export function topLegend(palette: Marker[], width: number, margin: number) {
+export function topLegend(
+  palette: Marker[],
+  width: number,
+  margin: number,
+  indexes = palette.map((_, index) => index),
+) {
   const capacity = legendCapacity(width, margin);
-  const rows = Math.ceil(palette.length / capacity);
+  const rows = Math.ceil(indexes.length / capacity);
   return Array.from({ length: rows }, (_, row) => {
-    const entries = palette.slice(row * capacity, (row + 1) * capacity);
-    const dark = entries.every((m) => lab(rgb(m.hex))[0] < 60);
-    const light = entries.every((m) => lab(rgb(m.hex))[0] >= 60);
+    const entries = indexes.slice(row * capacity, (row + 1) * capacity);
+    const dark = entries.every((index) => lab(rgb(palette[index].hex))[0] < 60);
+    const light = entries.every(
+      (index) => lab(rgb(palette[index].hex))[0] >= 60,
+    );
     return {
       label: dark ? "DARK" : light ? "LIGHT" : "INKS",
       x: margin,
       yOffset: row * 12,
-      entries: entries.map((_, j) => ({
-        index: row * capacity + j,
+      entries: entries.map((index, j) => ({
+        index,
         x: margin + 25 + j * 22,
       })),
     };

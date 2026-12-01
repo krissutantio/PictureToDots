@@ -1,5 +1,5 @@
 import { glyphSVG, contrastInk } from "./symbols";
-import { dotMarks } from "./dots";
+import { dotMarks, visibleInkIndices } from "./dots";
 import { geometry, labelFits, topLegend } from "./processing";
 import { letter, type Artwork, type Project } from "./types";
 export const escapeXML = (s: string) =>
@@ -50,7 +50,13 @@ export function artworkSVG(
   const s = p.settings,
     g = geometry(s, a.width, a.height);
   let body = `<rect width="${g.width}" height="${g.height}" fill="white"/><text x="${s.margin * 72}" y="${s.binding * 72 + 14}" font-size="8" fill="#49534c">${escapeXML(p.title.slice(0, 65))}${pageNumber ? ` · ${pageNumber}` : ""}</text>`;
-  const legend = topLegend(a.palette, g.width, s.margin * 72);
+  const marks = a.mode === "dots" ? dotMarks(p.art!, s, g, p) : [];
+  const legend = topLegend(
+    a.palette,
+    g.width,
+    s.margin * 72,
+    visibleInkIndices(a, marks),
+  );
   const keyY = (s.margin + s.binding) * 72 + 15;
   if (s.mode === "dots" || s.lineLabels) {
     legend.forEach((group) => {
@@ -65,11 +71,25 @@ export function artworkSVG(
     });
   }
   if (a.mode === "dots") {
-    dotMarks(p.art!, s, g).forEach(
-      ({ id: i, cell, color: measured, x, y, diameter, font }) => {
+    marks.forEach(
+      ({
+        id: i,
+        cell,
+        color: measured,
+        x,
+        y,
+        diameter,
+        font,
+        kind,
+        region,
+      }) => {
         const color =
-          p.edits[i] ?? p.edits[cell] ?? measured ?? a.assignments[cell];
-        body += `<g data-cell="${i}" data-mark-size="${diameter}"><circle cx="${x}" cy="${y}" r="${diameter / 2}" fill="${colored ? (color >= 0 ? a.palette[color].hex : "white") : "white"}" stroke="${colored || color < 0 ? "none" : s.guide === "circles" ? "#bcc1ba" : "none"}" stroke-width=".35"/>`;
+          (kind ? measured : (p.edits[i] ?? p.edits[cell] ?? measured)) ??
+          a.assignments[cell];
+        const shapeData = kind
+          ? ` data-shape-kind="${kind}"${region === undefined ? "" : ` data-shape-region="${region}"`}`
+          : "";
+        body += `<g data-cell="${i}" data-mark-size="${diameter}"${shapeData}><circle cx="${x}" cy="${y}" r="${diameter / 2}" fill="${colored ? (color >= 0 ? a.palette[color].hex : "white") : "white"}" stroke="${colored || color < 0 ? "none" : s.guide === "circles" ? "#bcc1ba" : "none"}" stroke-width=".35"/>`;
         if (!colored && s.labels && color >= 0)
           body += glyphSVG(a.palette[color], color, x, y, font, "#8b9189");
         body += "</g>";

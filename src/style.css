@@ -2141,3 +2141,142 @@ input[type="checkbox"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.calibration-capture-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.calibration-review-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+  max-height: min(46vh, 28rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.calibration-swatch-row {
+  min-width: 0;
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #dce3de;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.calibration-swatch-row legend {
+  padding-inline: 0.3rem;
+  font-weight: 600;
+}
+
+.calibration-swatch-row legend .marker-glyph {
+  vertical-align: middle;
+}
+
+.calibration-swatch-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+}
+
+.calibration-value,
+.calibration-reviewed-hex div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.calibration-value span,
+.calibration-reviewed-hex span {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: 0 0 auto;
+  border: 1px solid #c8d3cc;
+  border-radius: 4px;
+}
+
+.calibration-value code {
+  display: block;
+}
+
+.calibration-reviewed-hex input {
+  width: 7.5rem;
+}
+
+.calibration-swatch-fields .field,
+.calibration-swatch-fields .check,
+.calibration-swatch-row .hint {
+  margin: 0;
+}
+
+.calibration-history li + li {
+  margin-top: 0.5rem;
+}
+
+.calibration-history span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .calibration-capture-fields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.shape-dots-panels,
+.shape-dots-controls {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.shape-dots-panels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shape-dots-controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0.9rem;
+}
+
+.shape-dots-panels figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.shape-dots-panels svg {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: clamp(12rem, 40vh, 28rem);
+  border: 1px solid #dce3de;
+  background: white;
+}
+
+.shape-dots-panels [data-shape-region] {
+  cursor: pointer;
+}
+
+.shape-dots-panels [data-shape-region]:hover {
+  stroke: #23785e;
+  stroke-width: 2px;
+}
+
+.shape-dots-panels figcaption {
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 580px) {
+  .shape-dots-controls {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .shape-dots-panels svg {
+    height: clamp(8rem, 30vh, 16rem);
+  }
+}

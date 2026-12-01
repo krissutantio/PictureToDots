@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 660" width="600" height="660">
+  <title>Rainbow turtle drawn for the shape-first workflow test</title>
+  <rect width="600" height="660" fill="#ffffff"/>
+  <path d="M106 347 50 320Q55 357 105 367Z" fill="#469a88"/>
+  <path d="M136 369Q116 385 114 420L111 462Q110 473 135 473H176Q188 473 185 455L184 379Z" fill="#469a88"/>
+  <path d="M309 371 315 459Q318 476 341 476H376Q390 475 385 454L368 378Z" fill="#469a88"/>
+  <path d="M389 304Q422 318 441 286Q456 251 502 251Q551 251 567 292Q586 331 557 363Q536 389 488 383Q443 379 409 363Z" fill="#54a646"/>
+  <defs>
+    <clipPath id="shell">
+      <path d="M80 355Q87 234 180 200Q244 171 322 197Q405 222 434 319Q446 358 426 382Q403 416 328 421H163Q99 421 83 383Q78 369 80 355Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#shell)">
+    <rect x="79" y="180" width="361" height="246" fill="#7d6af2"/>
+    <path d="M76 180H391Q395 261 365 324Q345 377 315 426H76Z" fill="#2c6597"/>
+    <path d="M76 180H339Q333 259 304 322Q280 379 258 426H76Z" fill="#469a88"/>
+    <path d="M76 180H288Q277 261 249 324Q223 382 204 426H76Z" fill="#faea53"/>
+    <path d="M76 180H237Q224 264 198 325Q176 378 156 426H76Z" fill="#ea6a38"/>
+    <path d="M76 180H187Q177 264 151 324Q128 378 107 426H76Z" fill="#c22f2e"/>
+  </g>
+  <ellipse cx="516" cy="299" rx="23" ry="25" fill="#090c0f"/>
+</svg>

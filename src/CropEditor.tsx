@@ -28,7 +28,7 @@ export function CropEditor({
 }: {
   project: Project;
   status: string;
-  onApply: (frame: CropFrame) => void;
+  onApply: (frame: CropFrame, shapeFirst?: boolean) => void;
   onDismiss: () => void;
   onRetry: () => void;
 }) {
@@ -441,12 +441,23 @@ export function CropEditor({
             >
               <RotateCw size={13} /> Retry subject detection
             </button>
+            {project.settings.shapeDots && (
+              <p className="hint">
+                A new crop rebuilds the outline and resets region and outline
+                inks.
+              </p>
+            )}
             <button className="primary full" onClick={() => onApply(draft)}>
               <Check size={16} />{" "}
               {project.cropReview
                 ? "Accept crop & create artwork"
                 : "Apply crop"}
             </button>
+            {project.cropReview && project.settings.mode === "dots" && (
+              <button className="full" onClick={() => onApply(draft, true)}>
+                Continue to shape-first dots
+              </button>
+            )}
             <button className="full" onClick={onDismiss}>
               Keep current crop
             </button>

@@ -1,6 +1,6 @@
 import { labelLength, labelFootprint } from "./symbols";
 import { freeDotMarks } from "./free-dots";
-import type { Artwork, Settings } from "./types";
+import type { Artwork, Project, Settings } from "./types";
 import { letter } from "./types";
 
 export type DotMark = {
@@ -12,6 +12,8 @@ export type DotMark = {
   diameter: number;
   font: number;
   footprint: number;
+  kind?: "outline" | "fill";
+  region?: number;
 };
 export type DotGeometry = {
   left: number;
@@ -28,7 +30,24 @@ const hash = (n: number) => {
 };
 
 /** Physical positions in points, derived from unedited saved artwork. */
-export function dotMarks(a: Artwork, s: Settings, g: DotGeometry): DotMark[] {
+export function dotMarks(
+  a: Artwork,
+  s: Settings,
+  g: DotGeometry,
+  project?: Pick<Project, "shapeFills" | "shapeOutline">,
+): DotMark[] {
+  if (a.shapeDots) {
+    const { contours, interiors } = a.shapeDots;
+    const ink = project?.shapeOutline ?? 0;
+    const outline = contours.map((mark) => ({ ...mark, color: ink }));
+    if (!project?.shapeFills) return outline;
+    return outline.concat(
+      interiors.flatMap((mark) => {
+        const color = project.shapeFills?.[mark.region!];
+        return color === undefined ? [] : [{ ...mark, color }];
+      }),
+    );
+  }
   const key = JSON.stringify([
     s.dotLayout,
     s.dotLayoutVersion,
@@ -203,6 +222,14 @@ export function dotMarks(a: Artwork, s: Settings, g: DotGeometry): DotMark[] {
   return result;
 }
 
+export function visibleInkIndices(a: Artwork, marks: DotMark[]): number[] {
+  return a.shapeDots
+    ? [
+        ...new Set(marks.map((mark) => mark.color!).filter((ink) => ink >= 0)),
+      ].sort((a, b) => a - b)
+    : a.palette.map((_, index) => index);
+}
+
 const warningCache = new WeakMap<DotMark[], string[]>();
 /** Advisory coverage checks, separate from physical export blockers. */
 export function dotPlacementWarnings(
@@ -210,7 +237,7 @@ export function dotPlacementWarnings(
   s: Settings,
   g: DotGeometry,
 ): string[] {
-  if (s.dotLayout !== "adaptive") return [];
+  if (a.shapeDots || s.dotLayout !== "adaptive") return [];
   const marks = dotMarks(a, s, g),
     cached = warningCache.get(marks);
   if (cached) return cached;

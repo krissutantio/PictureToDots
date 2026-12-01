@@ -14,14 +14,23 @@ export type Marker = {
   symbol?: string;
   enabled: boolean;
 };
+export type CalibrationCapture = {
+  sheet: number;
+  paper: string;
+  lighting: string;
+  conditions: string;
+  markerIds: string[];
+};
 export type Palette = {
   name: string;
   verified: boolean;
   paper: string;
   markers: Marker[];
+  calibration?: { captures: CalibrationCapture[] };
 };
 export type Settings = {
   mode: "dots" | "lines";
+  shapeDots?: boolean;
   difficulty: string;
   colors: number;
   columns: number;
@@ -82,6 +91,18 @@ export type Region = {
   label: [number, number];
   clearance: number;
 };
+export type ShapeDotMark = {
+  id: number;
+  cell: number;
+  x: number;
+  y: number;
+  diameter: number;
+  font: number;
+  footprint: number;
+  color: number;
+  kind: "outline" | "fill";
+  region?: number;
+};
 export type Artwork = {
   width: number;
   height: number;
@@ -89,6 +110,11 @@ export type Artwork = {
   palette: Marker[];
   regions: Region[];
   mode: "dots" | "lines";
+  shapeDots?: {
+    version: 1;
+    contours: ShapeDotMark[];
+    interiors: ShapeDotMark[];
+  };
   dotField?: {
     width: number;
     height: number;
@@ -126,6 +152,8 @@ export type Project = {
     >
   >;
   edits: Record<number, number>;
+  shapeFills?: Record<number, number>;
+  shapeOutline?: number;
   updated: number;
 };
 export type Notebook = {

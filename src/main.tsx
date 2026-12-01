@@ -39,7 +39,7 @@ import {
   type Artwork,
 } from "./types";
 import paletteData from "./palettes.json";
-import { sampleImage, loadImage, normalizeFile } from "./samples";
+import { sampleImage, normalizeFile } from "./samples";
 import {
   saveProject,
   getProjects,
@@ -51,6 +51,7 @@ import {
   activateNotebook,
   deleteNotebookEntry,
   validateProject,
+  validateNativePalette,
 } from "./storage";
 import { artworkSVG, download, editedArt, pngExport } from "./render";
 import {
@@ -74,6 +75,7 @@ import { ImportanceEditor } from "./ImportanceEditor";
 import { StrategyComparison } from "./StrategyComparison";
 import { PageSizeComparison } from "./PageSizeComparison";
 import { FaceTreatmentEditor } from "./FaceTreatmentEditor";
+import { ShapeDotsEditor } from "./ShapeDotsEditor";
 import { convertArtwork } from "./convert";
 import { prepareInput, originalData } from "./input";
 import { analyzeSource } from "./analysis";
@@ -83,6 +85,13 @@ import type { Box, SubjectKind } from "./subject-types";
 import type { Marker } from "./types";
 import { dotMarks, dotPlacementWarnings } from "./dots";
 import { MarkerGlyph } from "./MarkerGlyph";
+import { CalibrationReview } from "./CalibrationReview";
+import {
+  isSwatchHex,
+  sampleCalibration,
+  swatchesPerSheet,
+  type SwatchSample,
+} from "./calibration";
 import {
   markerLabel,
   symbolDescription,
@@ -112,8 +121,33 @@ const presentationKeys = new Set([
   "tip",
   "bleed",
 ]);
-const variantKey = (p: Project, settings = p.settings) =>
-  JSON.stringify([
+const variantKey = (p: Project, settings = p.settings) => {
+  if (settings.mode === "dots" && settings.shapeDots)
+    return JSON.stringify([
+      p.id,
+      p.image,
+      "shape-dots",
+      settings.width,
+      settings.height,
+      settings.margin,
+      settings.binding,
+      settings.rotation,
+      settings.crop,
+      settings.cropX,
+      settings.cropY,
+      settings.columns,
+      settings.colors,
+      settings.minDot,
+      settings.diameter,
+      settings.brightness,
+      settings.contrast,
+      settings.saturation,
+      settings.smoothing,
+      settings.edgePreservation,
+      p.framing,
+      paletteIdentity(p.palette.markers),
+    ]);
+  return JSON.stringify([
     p.id,
     p.image,
     settings.mode === "dots" &&
@@ -132,6 +166,7 @@ const variantKey = (p: Project, settings = p.settings) =>
       ? [p.originalFaceAnchors]
       : []),
   ]);
+};
 const initialPalette: Palette = {
   name: paletteData.name,
   verified: false,
@@ -171,6 +206,7 @@ function App() {
   const [cropOpen, setCropOpen] = useState(false);
   const [pageComparisonOpen, setPageComparisonOpen] = useState(false);
   const [faceTreatmentOpen, setFaceTreatmentOpen] = useState(false);
+  const [shapeDotsOpen, setShapeDotsOpen] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState("");
   const [analysisRequest, setAnalysisRequest] = useState(0);
   const lastAnalysisRequest = useRef(0);
@@ -211,6 +247,35 @@ function App() {
   const [exporting, setExporting] = useState(false);
   const [ready, setReady] = useState(false);
   const [calibrationSheet, setCalibrationSheet] = useState(1);
+  const [calibrationBusy, setCalibrationBusy] = useState(false);
+  const [calibrationDraft, setCalibrationDraft] = useState<{
+    projectId: string;
+    palette: Palette;
+    sheet: number;
+    samples: SwatchSample[];
+  }>();
+  const calibrationJob = useRef(0);
+  const chartSheets = Math.ceil(
+    project.palette.markers.length / swatchesPerSheet,
+  );
+  const chartSheet = Math.max(1, Math.min(calibrationSheet, chartSheets));
+  const calibrationContext = useRef({
+    projectId: project.id,
+    palette: project.palette,
+    tab,
+  });
+  calibrationContext.current = {
+    projectId: project.id,
+    palette: project.palette,
+    tab,
+  };
+  const isCurrentCalibration = (draft: {
+    projectId: string;
+    palette: Palette;
+  }) =>
+    calibrationContext.current.tab === "Marker Sets" &&
+    calibrationContext.current.projectId === draft.projectId &&
+    calibrationContext.current.palette === draft.palette;
   const upload = useRef<HTMLInputElement>(null),
     importInput = useRef<HTMLInputElement>(null),
     paletteInput = useRef<HTMLInputElement>(null),
@@ -236,9 +301,26 @@ function App() {
           project.art,
           s,
           geometry(s, project.art.width, project.art.height),
+          project,
         )
       : [];
-  const fontRange = placedDots.reduce(
+  const visibleDots = placedDots.filter(
+    (mark) =>
+      (project.edits[mark.id] ??
+        project.edits[mark.cell] ??
+        mark.color ??
+        art?.assignments[mark.cell] ??
+        -1) >= 0,
+  );
+  const shapeInks = art?.shapeDots
+    ? new Set(
+        visibleDots.map(
+          (mark) =>
+            project.edits[mark.id] ?? project.edits[mark.cell] ?? mark.color,
+        ),
+      )
+    : undefined;
+  const fontRange = visibleDots.reduce(
     (range, mark) => [
       Math.min(range[0], mark.font),
       Math.max(range[1], mark.font),
@@ -249,7 +331,7 @@ function App() {
     s.mode === "dots"
       ? !s.labels
         ? "Off"
-        : placedDots.length
+        : visibleDots.length
           ? `${fontRange[0].toFixed(1)}${fontRange[1] - fontRange[0] > 0.05 ? `–${fontRange[1].toFixed(1)}` : ""} pt`
           : "—"
       : s.lineLabels
@@ -287,13 +369,28 @@ function App() {
     if (!presentationOnly)
       reductionSource.current = reductionOnly ? project.art : undefined;
     setPaint(null);
-    setPast([]);
+    if (project.settings.shapeDots) {
+      const snapshot = structuredClone(project);
+      rememberReadyArtwork(snapshot);
+      setPast((history) => [...history.slice(-29), snapshot]);
+    } else setPast([]);
     setFuture([]);
     setProject((p) => {
-      const next = { ...p.settings, ...patch };
+      const next = {
+        ...p.settings,
+        ...patch,
+        ...(patch.mode === "lines" ? { shapeDots: undefined } : {}),
+      };
+      const resetShape =
+        p.settings.shapeDots && variantKey(p, next) !== variantKey(p);
       const variants = { ...p.variants };
       if (reductionOnly) delete variants[next.mode];
-      if (patch.mode && p.art && processedKey.current === variantKey(p))
+      if (
+        patch.mode &&
+        !p.settings.shapeDots &&
+        p.art &&
+        processedKey.current === variantKey(p)
+      )
         variants[p.settings.mode] = {
           key: variantKey(p),
           art: p.art,
@@ -304,8 +401,12 @@ function App() {
         ...p,
         settings: next,
         variants,
+        ...(resetShape
+          ? { art: undefined, shapeFills: undefined, shapeOutline: undefined }
+          : {}),
         edits:
-          reductionOnly || presentationOnly
+          !resetShape &&
+          (p.settings.shapeDots || reductionOnly || presentationOnly)
             ? p.edits
             : cached?.key === variantKey(p, next)
               ? cached.edits
@@ -349,6 +450,7 @@ function App() {
             ].includes(p.name) &&
             p.paper === "Uncoated paper, not yet calibrated" &&
             !p.verified &&
+            !p.calibration &&
             [18, 60].includes(p.markers?.length) &&
             p.markers.every(
               (m: Marker, i: number) =>
@@ -412,7 +514,7 @@ function App() {
     preview === "Importance" || preview === "Strategies",
   ]);
   useEffect(() => {
-    if (project.cropReview) {
+    if (project.cropReview || shapeDotsOpen) {
       setBusy(false);
       return;
     }
@@ -467,7 +569,13 @@ function App() {
           setProject((p) => ({
             ...p,
             art: nextArt,
-            edits: clearEdits ? {} : p.edits,
+            ...(nextArt.shapeDots && p.art !== nextArt
+              ? { shapeFills: undefined, shapeOutline: undefined }
+              : {}),
+            edits:
+              clearEdits || (nextArt.shapeDots && p.art !== nextArt)
+                ? {}
+                : p.edits,
           }));
           if (clearEdits)
             setNotice(
@@ -488,6 +596,7 @@ function App() {
   }, [
     processingKey,
     project.cropReview,
+    shapeDotsOpen,
     preview === "Strategies",
     preview === "Strategies" ? project.analysis : undefined,
     preview === "Strategies" ? project.originalFaceAnchors : undefined,
@@ -539,6 +648,49 @@ function App() {
     setFaceTreatmentOpen(false);
     setNotice("Face treatments applied. Undo restores the previous artwork.");
   }
+  function generateShapeDots({
+    art,
+    fills,
+    outline,
+  }: {
+    art: Artwork;
+    fills: Record<number, number>;
+    outline?: number;
+  }) {
+    if (!canOpenShapeDots || !art.shapeDots) return;
+    const updated = {
+      ...project,
+      art,
+      settings: { ...s, shapeDots: true },
+      shapeFills: fills,
+      shapeOutline: outline,
+      variants: undefined,
+      edits: {},
+    };
+    edit(() => updated);
+    processedKey.current = variantKey(updated);
+    setPaint(null);
+    setComparisons({});
+    setPreview("Colored");
+    setShapeDotsOpen(false);
+    setNotice(
+      "Shape-first dots generated. Undo restores the previous artwork.",
+    );
+  }
+  function returnToPhotoDots() {
+    edit((p) => ({
+      ...p,
+      art: undefined,
+      settings: { ...p.settings, shapeDots: undefined },
+      shapeFills: undefined,
+      shapeOutline: undefined,
+      variants: undefined,
+      edits: {},
+    }));
+    setPaint(null);
+    setPreview("Colored");
+    setShapeDotsOpen(false);
+  }
   async function save() {
     await saveProject({ ...project, updated: Date.now() });
     setSaved(await getProjects());
@@ -561,11 +713,20 @@ function App() {
         analysis: undefined,
         importanceStrokes: [],
         originalFaceAnchors: undefined,
+        shapeFills: undefined,
+        shapeOutline: undefined,
         variants: undefined,
         cropReview: true,
         art: undefined,
         edits: {},
-        settings: { ...p.settings, rotation: 0, crop: 1, cropX: 50, cropY: 50 },
+        settings: {
+          ...p.settings,
+          shapeDots: undefined,
+          rotation: 0,
+          crop: 1,
+          cropX: 50,
+          cropY: 50,
+        },
       }));
       setPast([]);
       setFuture([]);
@@ -709,20 +870,36 @@ function App() {
       setPast(refresh);
       setFuture(refresh);
     }
-    setProject((v) => ({
-      ...v,
-      palette: p,
-      edits:
-        paletteIdentity(v.palette.markers) === paletteIdentity(p.markers)
-          ? v.edits
-          : {},
-    }));
+    setProject((v) => {
+      const colorsChanged =
+        paletteIdentity(v.palette.markers) !== paletteIdentity(p.markers);
+      return {
+        ...v,
+        palette: p,
+        ...(colorsChanged && v.settings.shapeDots
+          ? {
+              art: undefined,
+              shapeFills: undefined,
+              shapeOutline: undefined,
+              variants: undefined,
+            }
+          : {}),
+        edits: colorsChanged ? {} : v.edits,
+      };
+    });
     savePreference("palette", p).catch(report);
   };
   async function importPalette(file?: File) {
     if (!file) return;
     try {
       const p = JSON.parse(await file.text());
+      if (validateNativePalette(p)) {
+        updatePalette(p);
+        setNotice("Palette imported");
+        return;
+      }
+      if (p?.calibration !== undefined)
+        throw Error("The palette has invalid calibration or marker data.");
       if (
         typeof p.name !== "string" ||
         !Array.isArray(p.markers) ||
@@ -730,7 +907,7 @@ function App() {
         p.markers.length > 100 ||
         !p.markers.every((m: unknown) => {
           const v = m as { hex: string; name: string };
-          return typeof v.name === "string" && /^#[a-f0-9]{6}$/i.test(v.hex);
+          return v && typeof v.name === "string" && isSwatchHex(v.hex);
         })
       )
         throw Error(
@@ -755,56 +932,32 @@ function App() {
   }
   async function calibrate(file?: File) {
     if (!file) return;
+    const job = ++calibrationJob.current;
+    const draft = {
+      projectId: project.id,
+      palette: project.palette,
+      sheet: chartSheet,
+    };
+    setCalibrationBusy(true);
+    setCalibrationDraft(undefined);
+    setError("");
     try {
-      const src = await normalizeFile(file),
-        img = await loadImage(src);
-      const canvas = document.createElement("canvas");
-      canvas.width = 540;
-      canvas.height = 624;
-      const c = canvas.getContext("2d")!;
-      c.drawImage(img, 0, 0, 540, 624);
-      const white = c.getImageData(3, 3, 12, 12).data;
-      let ref = [0, 0, 0];
-      for (let i = 0; i < white.length; i += 4)
-        for (let k = 0; k < 3; k++) ref[k] += white[i + k] / (white.length / 4);
-      const offset = (calibrationSheet - 1) * 40;
-      const markers = project.palette.markers.map((m, i) => {
-        if (i < offset || i >= offset + 40) return m;
-        const j = i - offset,
-          data = c.getImageData(
-            (j % 5) * 108 + 41,
-            Math.floor(j / 5) * 78 + 26,
-            24,
-            16,
-          ).data;
-        const channels: number[][] = [[], [], []];
-        for (let n = 0; n < data.length; n += 4)
-          for (let k = 0; k < 3; k++) channels[k].push(data[n + k]);
-        const hex =
-          "#" +
-          channels
-            .map((a, k) =>
-              Math.round(
-                Math.min(
-                  255,
-                  (a.sort((x, y) => x - y)[Math.floor(a.length / 2)] * 255) /
-                    Math.max(80, ref[k]),
-                ),
-              )
-                .toString(16)
-                .padStart(2, "0"),
-            )
-            .join("");
-        return { ...m, hex };
-      });
-      updatePalette({ ...project.palette, markers });
-      setNotice("Swatches sampled. Review and correct each color before use.");
+      const samples = await sampleCalibration(
+        file,
+        draft.palette.markers,
+        draft.sheet,
+      );
+      if (job === calibrationJob.current && isCurrentCalibration(draft))
+        setCalibrationDraft({ ...draft, samples });
     } catch (e) {
-      report(e);
+      if (job === calibrationJob.current && isCurrentCalibration(draft))
+        report(e);
+    } finally {
+      if (job === calibrationJob.current) setCalibrationBusy(false);
     }
   }
   function clickArtwork(e: React.PointerEvent<HTMLDivElement>) {
-    if (preview === "Original" || busy) return;
+    if (preview === "Original" || busy || s.shapeDots) return;
     const target = (e.target as Element).closest("[data-cell],[data-region]");
     if (!target) return;
     const id = Number(
@@ -1024,8 +1177,9 @@ function App() {
     !!project.art &&
     processedKey.current === processingKey;
   const showFaceTreatmentControls =
-    s.mode === "dots" && s.priority === "Subject Silhouette";
+    s.mode === "dots" && !s.shapeDots && s.priority === "Subject Silhouette";
   const canAdjustFaces = showFaceTreatmentControls && currentDotArtReady;
+  const canOpenShapeDots = ready && s.mode === "dots" && !project.cropReview;
   const dotVariant = project.variants?.dots;
   const comparisonVariant =
     pageComparisonOpen &&
@@ -1340,15 +1494,33 @@ function App() {
                     <PenLine size={17} /> Line Art
                   </button>
                 </div>
+                {s.mode === "dots" && (
+                  <button
+                    disabled={!canOpenShapeDots}
+                    onClick={() => setShapeDotsOpen(true)}
+                  >
+                    {s.shapeDots ? "Edit shape-first dots" : "Shape-first dots"}
+                  </button>
+                )}
                 <p className="hint">
-                  {s.mode === "dots"
-                    ? "Little letters. Colorful dots. One lovely reveal."
-                    : "Enclosed shapes, ready for your brush-tip markers."}
+                  {s.shapeDots
+                    ? "Shape-first uses its own placement. Set region and outline inks in the shape editor."
+                    : s.mode === "dots"
+                      ? "Little letters. Colorful dots. One lovely reveal."
+                      : "Enclosed shapes, ready for your brush-tip markers."}
                 </p>
+                {s.shapeDots && (
+                  <p className="hint">
+                    Changing the crop, page size, active marker colors, sampling
+                    or dot sizes rebuilds the outline and resets its ink
+                    choices.
+                  </p>
+                )}
                 <label className="field">
                   Conversion priority
                   <select
                     aria-label="Conversion priority"
+                    disabled={!!s.shapeDots}
                     value={s.priority}
                     onChange={(e) =>
                       settings({
@@ -1876,8 +2048,7 @@ function App() {
                     "Template",
                     "Colored",
                     "Compare",
-                    "Importance",
-                    "Strategies",
+                    ...(s.shapeDots ? [] : ["Importance", "Strategies"]),
                   ].map((v) => (
                     <button
                       className={preview === v ? "active" : ""}
@@ -2104,7 +2275,7 @@ function App() {
                   <div className="section-title">
                     <h2>Your color story</h2>
                     <span className="count">
-                      {art?.palette.length || 0} INKS
+                      {shapeInks?.size ?? art?.palette.length ?? 0} INKS
                     </span>
                   </div>
                   <div className="palette-name">
@@ -2117,36 +2288,40 @@ function App() {
                       : "Chart color estimates — calibrate inks on your paper."}
                   </p>
                   <div className="legend">
-                    {art?.palette.map((m, i) => (
-                      <button
-                        className={paint === i ? "chosen" : ""}
-                        key={m.id}
-                        aria-label={`${markerLabel(m, i)} marker ${m.code || "code not entered"} ${symbolDescription(m, i)}`}
-                        title={`${markerLabel(m, i)} · marker ${m.code || "code not entered"} · ${m.name}`}
-                        onClick={() => {
-                          setPaint(paint === i ? null : i);
-                          setMerge(false);
-                        }}
-                      >
-                        <span
-                          className="swatch"
-                          style={{
-                            background: m.hex,
-                            color: contrastInk(m.hex),
-                          }}
-                        >
-                          <b className="swatch-number">{m.code || "?"}</b>
-                        </span>
-                        <strong>
-                          <MarkerGlyph marker={m} index={i} />
-                        </strong>
-                        <span>
-                          {m.name}
-                          <small>{m.code || "Custom / unverified"}</small>
-                        </span>
-                        {paint === i && <Check size={14} />}
-                      </button>
-                    ))}
+                    {art?.palette.map(
+                      (m, i) =>
+                        (!shapeInks || shapeInks.has(i)) && (
+                          <button
+                            className={paint === i ? "chosen" : ""}
+                            disabled={!!s.shapeDots}
+                            key={m.id}
+                            aria-label={`${markerLabel(m, i)} marker ${m.code || "code not entered"} ${symbolDescription(m, i)}`}
+                            title={`${markerLabel(m, i)} · marker ${m.code || "code not entered"} · ${m.name}`}
+                            onClick={() => {
+                              setPaint(paint === i ? null : i);
+                              setMerge(false);
+                            }}
+                          >
+                            <span
+                              className="swatch"
+                              style={{
+                                background: m.hex,
+                                color: contrastInk(m.hex),
+                              }}
+                            >
+                              <b className="swatch-number">{m.code || "?"}</b>
+                            </span>
+                            <strong>
+                              <MarkerGlyph marker={m} index={i} />
+                            </strong>
+                            <span>
+                              {m.name}
+                              <small>{m.code || "Custom / unverified"}</small>
+                            </span>
+                            {paint === i && <Check size={14} />}
+                          </button>
+                        ),
+                    )}
                   </div>
                   <p className="hint">
                     One symbol = one colored mark. Numbers inside swatches
@@ -2204,46 +2379,54 @@ function App() {
                 </section>
                 <section>
                   <h2>Finishing touches</h2>
-                  <p className="hint">
-                    Select a color above, then click{" "}
-                    {s.mode === "dots" ? "or drag across dots" : "a region"} to
-                    recolor.{" "}
-                    {paint !== null
-                      ? "Painting is on."
-                      : "Click artwork to inspect its color."}
-                  </p>
-                  <div className="button-row">
-                    <button
-                      className={paint === -1 ? "selected" : ""}
-                      onClick={() => {
-                        setPaint(paint === -1 ? null : -1);
-                        setMerge(false);
-                      }}
-                    >
-                      Leave blank
+                  {s.shapeDots ? (
+                    <button onClick={() => setShapeDotsOpen(true)}>
+                      Change region colors
                     </button>
-                    <button
-                      onClick={() => {
-                        setPaint(null);
-                        setMerge(false);
-                      }}
-                    >
-                      Inspect
-                    </button>
-                  </div>
-                  {s.mode === "lines" && (
-                    <button
-                      className={merge ? "selected full" : "full"}
-                      onClick={() => {
-                        setMerge(!merge);
-                        setFirstRegion(null);
-                        setPaint(null);
-                      }}
-                    >
-                      {merge
-                        ? "Select two adjacent regions"
-                        : "Merge regions / remove boundary"}
-                    </button>
+                  ) : (
+                    <>
+                      <p className="hint">
+                        Select a color above, then click{" "}
+                        {s.mode === "dots" ? "or drag across dots" : "a region"}{" "}
+                        to recolor.{" "}
+                        {paint !== null
+                          ? "Painting is on."
+                          : "Click artwork to inspect its color."}
+                      </p>
+                      <div className="button-row">
+                        <button
+                          className={paint === -1 ? "selected" : ""}
+                          onClick={() => {
+                            setPaint(paint === -1 ? null : -1);
+                            setMerge(false);
+                          }}
+                        >
+                          Leave blank
+                        </button>
+                        <button
+                          onClick={() => {
+                            setPaint(null);
+                            setMerge(false);
+                          }}
+                        >
+                          Inspect
+                        </button>
+                      </div>
+                      {s.mode === "lines" && (
+                        <button
+                          className={merge ? "selected full" : "full"}
+                          onClick={() => {
+                            setMerge(!merge);
+                            setFirstRegion(null);
+                            setPaint(null);
+                          }}
+                        >
+                          {merge
+                            ? "Select two adjacent regions"
+                            : "Merge regions / remove boundary"}
+                        </button>
+                      )}
+                    </>
                   )}
                 </section>
                 <section>
@@ -2256,17 +2439,7 @@ function App() {
                       <dd>
                         {art
                           ? (s.mode === "dots"
-                              ? dotMarks(
-                                  project.art!,
-                                  s,
-                                  geometry(s, art.width, art.height),
-                                ).filter(
-                                  (mark) =>
-                                    (project.edits[mark.id] ??
-                                      project.edits[mark.cell] ??
-                                      mark.color ??
-                                      art.assignments[mark.cell]) >= 0,
-                                ).length
+                              ? visibleDots.length
                               : art.regions.length
                             ).toLocaleString()
                           : "—"}
@@ -2493,6 +2666,12 @@ function App() {
             </section>
             <section className="card">
               <h2>Calibrate on your paper</h2>
+              {s.shapeDots && (
+                <p className="hint">
+                  Changing active marker colors rebuilds this shape-first page
+                  and resets its ink choices.
+                </p>
+              )}
               <ol className="instructions">
                 <li>Download the blank calibration chart and print at 100%.</li>
                 <li>
@@ -2523,29 +2702,56 @@ function App() {
               <label className="field">
                 Chart sheet
                 <select
-                  value={calibrationSheet}
+                  value={chartSheet}
+                  disabled={calibrationBusy}
                   onChange={(e) => setCalibrationSheet(Number(e.target.value))}
                 >
-                  {Array.from(
-                    { length: Math.ceil(project.palette.markers.length / 40) },
-                    (_, i) => (
-                      <option key={i} value={i + 1}>
-                        Sheet {i + 1}
-                      </option>
-                    ),
-                  )}
+                  {Array.from({ length: chartSheets }, (_, i) => (
+                    <option key={i} value={i + 1}>
+                      Sheet {i + 1}
+                    </option>
+                  ))}
                 </select>
               </label>
               <button
                 className="primary"
+                disabled={!ready || calibrationBusy}
                 onClick={() => calibrationInput.current?.click()}
               >
                 <Upload size={15} /> Sample cropped scan
               </button>
+              {calibrationBusy && (
+                <p role="status">Sampling chart sheet {chartSheet}…</p>
+              )}
               <p className="hint">
                 Median sampling with white-reference correction. Digital values
                 remain approximate; always compare a physical proof.
               </p>
+              {!!project.palette.calibration?.captures.length && (
+                <details className="calibration-history">
+                  <summary>Saved capture conditions</summary>
+                  <ul>
+                    {project.palette.calibration.captures.map(
+                      (capture, index) => (
+                        <li key={index}>
+                          <strong>
+                            Sheet {capture.sheet} · {capture.markerIds.length}{" "}
+                            swatches
+                          </strong>
+                          <span>Paper: {capture.paper || "Unspecified"}</span>
+                          <span>
+                            Lighting: {capture.lighting || "Unspecified"}
+                          </span>
+                          <span>
+                            Capture conditions:{" "}
+                            {capture.conditions || "Unspecified"}
+                          </span>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </details>
+              )}
             </section>
           </div>
           <div className="swatch-grid">
@@ -3083,6 +3289,31 @@ function App() {
           </div>
         </main>
       )}
+      {calibrationDraft && isCurrentCalibration(calibrationDraft) && (
+        <CalibrationReview
+          palette={calibrationDraft.palette}
+          samples={calibrationDraft.samples}
+          sheet={calibrationDraft.sheet}
+          onCancel={() => setCalibrationDraft(undefined)}
+          onApply={(palette) => {
+            if (!isCurrentCalibration(calibrationDraft)) return;
+            setCalibrationDraft(undefined);
+            updatePalette(palette);
+            setNotice(
+              `Reviewed swatches from sheet ${calibrationDraft.sheet} applied.`,
+            );
+          }}
+        />
+      )}
+      {shapeDotsOpen && tab === "Create" && (
+        <ShapeDotsEditor
+          key={project.id}
+          project={project}
+          onClose={() => setShapeDotsOpen(false)}
+          onGenerate={generateShapeDots}
+          onPhotoDots={returnToPhotoDots}
+        />
+      )}
       {faceTreatmentOpen && tab === "Create" && (
         <FaceTreatmentEditor
           project={project}
@@ -3113,17 +3344,27 @@ function App() {
           key={project.id}
           project={project}
           status={analysisStatus}
-          onApply={(framing) => {
-            setProject((p) => ({
+          onApply={(framing, shapeFirst) => {
+            const update = (p: Project) => ({
               ...p,
               framing,
               cropReview: false,
+              ...(p.settings.shapeDots
+                ? {
+                    art: undefined,
+                    shapeFills: undefined,
+                    shapeOutline: undefined,
+                  }
+                : {}),
               edits: {},
               variants: undefined,
-            }));
+            });
+            if (s.shapeDots) edit(update);
+            else setProject(update);
             setCropOpen(false);
             setActiveStep(2);
             setMobilePanel("steps");
+            if (shapeFirst) setShapeDotsOpen(true);
           }}
           onDismiss={() => {
             setProject((p) => ({ ...p, cropReview: false }));

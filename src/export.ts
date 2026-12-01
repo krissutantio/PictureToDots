@@ -1,3 +1,4 @@
+import { swatchesPerSheet } from "./calibration";
 import {
   PDFDocument,
   StandardFonts,
@@ -7,7 +8,7 @@ import {
 } from "pdf-lib";
 import { markerGlyph, markerLabel, contrastInk } from "./symbols";
 import type { Marker } from "./types";
-import { dotMarks } from "./dots";
+import { dotMarks, visibleInkIndices } from "./dots";
 import JSZip from "jszip";
 import {
   geometry,
@@ -107,6 +108,7 @@ export async function artworkPDF(
     page.setBleedBox(0, 0, g.width + bleed * 2, g.height + bleed * 2);
     const y = (v: number) => g.height + bleed - v;
     const x = (v: number) => v + bleed;
+    const marks = a.mode === "dots" ? dotMarks(p.art!, s, g, p) : [];
     text(
       page,
       font,
@@ -116,7 +118,12 @@ export async function artworkPDF(
       8,
     );
     if (s.mode === "dots" || s.lineLabels)
-      topLegend(a.palette, g.width, s.margin * 72).forEach((group) => {
+      topLegend(
+        a.palette,
+        g.width,
+        s.margin * 72,
+        visibleInkIndices(a, marks),
+      ).forEach((group) => {
         const rowY = (s.margin + s.binding) * 72 + 15 + group.yOffset;
         text(page, font, group.label, x(group.x), y(rowY), 4);
         group.entries.forEach(({ index: i, x: xx }) => {
@@ -141,10 +148,20 @@ export async function artworkPDF(
         });
       });
     if (a.mode === "dots") {
-      dotMarks(p.art!, s, g).forEach(
-        ({ id, cell, color: measured, x: xx, y: yy, diameter, font: size }) => {
+      marks.forEach(
+        ({
+          id,
+          cell,
+          color: measured,
+          x: xx,
+          y: yy,
+          diameter,
+          font: size,
+          kind,
+        }) => {
           const n =
-            p.edits[id] ?? p.edits[cell] ?? measured ?? a.assignments[cell];
+            (kind ? measured : (p.edits[id] ?? p.edits[cell] ?? measured)) ??
+            a.assignments[cell];
           if (n < 0) return;
           if (colored || s.guide === "circles")
             page.drawCircle({
@@ -249,13 +266,26 @@ export async function artworkPDF(
 }
 export async function keyPDF(projects: Project[]) {
   const { doc, font } = await setup();
+  const inksFor = (p: Project, a: NonNullable<Project["art"]>) =>
+    visibleInkIndices(
+      a,
+      p.art?.shapeDots
+        ? dotMarks(
+            p.art,
+            p.settings,
+            geometry(p.settings, a.width, a.height),
+            p,
+          )
+        : [],
+    );
   if (projects.length > 1) {
     let page: PDFPage | undefined,
       yy = 0;
     for (const [i, p] of projects.entries()) {
       const a = editedArt(p);
       if (!a) continue;
-      const height = Math.ceil(a.palette.length / 12) * 14 + 18;
+      const inks = inksFor(p, a);
+      const height = Math.ceil(inks.length / 12) * 14 + 18;
       if (!page || yy - height < 45) {
         page = doc.addPage([360, 504]);
         text(page, font, "YOUR NOTEBOOK COLOR STORY", 22, 450, 12);
@@ -270,7 +300,8 @@ export async function keyPDF(projects: Project[]) {
         yy = 410;
       }
       text(page, font, `pg. ${i + 1}`, 22, yy, 7);
-      a.palette.forEach((m, j) => {
+      inks.forEach((index, j) => {
+        const m = a.palette[index];
         const x = 78 + (j % 12) * 22,
           y = yy - Math.floor(j / 12) * 14;
         page!.drawCircle({ x, y: y + 2, size: 3.5, color: color(m.hex) });
@@ -282,7 +313,7 @@ export async function keyPDF(projects: Project[]) {
             size: 3.2,
             color: color(contrastInk(m.hex)),
           });
-        drawMarker(page!, font, m, j, x + 8, y + 2, 5);
+        drawMarker(page!, font, m, index, x + 8, y + 2, 5);
       });
       yy -= height;
     }
@@ -293,7 +324,8 @@ export async function keyPDF(projects: Project[]) {
     const height = p.settings.height * 72,
       width = p.settings.width * 72;
     const rows = Math.max(1, Math.floor((height - 145) / 20));
-    for (let offset = 0; offset < a.palette.length; offset += rows) {
+    const inks = inksFor(p, a);
+    for (let offset = 0; offset < Math.max(1, inks.length); offset += rows) {
       const page = doc.addPage([width, height]);
       text(
         page,
@@ -304,7 +336,10 @@ export async function keyPDF(projects: Project[]) {
         11,
       );
       text(page, font, p.title.slice(0, 55), 22, height - 78, 9);
-      a.palette.slice(offset, offset + rows).forEach((m, j) => {
+      if (!inks.length)
+        text(page, font, "No ink is used on this page.", 22, height - 103, 8);
+      inks.slice(offset, offset + rows).forEach((index, j) => {
+        const m = a.palette[index];
         const yy = height - 104 - j * 20;
         page.drawCircle({ x: 29, y: yy, size: 4, color: color(m.hex) });
         text(
@@ -316,7 +351,7 @@ export async function keyPDF(projects: Project[]) {
           7,
           width - 93,
         );
-        drawMarker(page, font, m, offset + j, 45, yy, 8);
+        drawMarker(page, font, m, index, 45, yy, 8);
         page.drawRectangle({
           x: width - 43,
           y: yy - 5,
@@ -341,7 +376,11 @@ export async function keyPDF(projects: Project[]) {
 export async function calibrationPDF(palette: Palette) {
   const { doc, font } = await setup();
   const columns = 5;
-  for (let offset = 0; offset < palette.markers.length; offset += 40) {
+  for (
+    let offset = 0;
+    offset < palette.markers.length;
+    offset += swatchesPerSheet
+  ) {
     const page = doc.addPage([612, 792]);
     text(page, font, "MARKER CALIBRATION", 36, 752, 18);
     text(
@@ -361,7 +400,7 @@ export async function calibrationPDF(palette: Palette) {
       borderColor: ink,
       borderWidth: 1,
     });
-    for (let j = 0; j < 40; j++) {
+    for (let j = 0; j < swatchesPerSheet; j++) {
       const m = palette.markers[offset + j];
       const x = 36 + (j % columns) * 108,
         y = 696 - Math.floor(j / columns) * 78;
@@ -387,7 +426,7 @@ export async function calibrationPDF(palette: Palette) {
     text(
       page,
       font,
-      `Sheet ${offset / 40 + 1}. Leave unused boxes white. White reference: outer-frame margin.`,
+      `Sheet ${offset / swatchesPerSheet + 1}. Leave unused boxes white. White reference: outer-frame margin.`,
       36,
       40,
       8,

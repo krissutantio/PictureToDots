@@ -1,3 +1,4 @@
+import { captureTextLimit, isSwatchHex, swatchesPerSheet } from "./calibration";
 import { maxFaceAnchors } from "./face-treatment";
 import { isSymbol, markerLabel } from "./symbols";
 import { openDB } from "idb";
@@ -6,6 +7,8 @@ import {
   type Notebook,
   type NotebookEntry,
   type Project,
+  type Marker,
+  type Palette,
 } from "./types";
 const db = () =>
   openDB("paper-pigment", 1, {
@@ -138,6 +141,74 @@ export async function deleteNotebookEntry(id: string) {
   return entries;
 }
 
+function validMarker(value: unknown): value is Marker {
+  const m = value as Marker;
+  return (
+    !!m &&
+    typeof m.id === "string" &&
+    typeof m.name === "string" &&
+    isSwatchHex(m.hex) &&
+    typeof m.enabled === "boolean" &&
+    (m.symbol === undefined || isSymbol(m.symbol)) &&
+    (m.code === undefined ||
+      (typeof m.code === "string" && m.code.length <= 64))
+  );
+}
+
+function validCalibration(palette: Palette) {
+  const value = palette.calibration;
+  const markerIds = new Set(palette.markers.map((marker) => marker.id));
+  const captured = new Set<string>();
+  return (
+    value === undefined ||
+    (!!value &&
+      Array.isArray(value.captures) &&
+      value.captures.length <= 100 &&
+      value.captures.every(
+        (capture) =>
+          !!capture &&
+          Number.isInteger(capture.sheet) &&
+          capture.sheet >= 1 &&
+          capture.sheet <= Math.ceil(100 / swatchesPerSheet) &&
+          typeof capture.paper === "string" &&
+          [capture.lighting, capture.conditions].every(
+            (text) =>
+              typeof text === "string" && text.length <= captureTextLimit,
+          ) &&
+          Array.isArray(capture.markerIds) &&
+          capture.markerIds.length > 0 &&
+          capture.markerIds.length <= swatchesPerSheet &&
+          capture.markerIds.every((id) => {
+            if (
+              typeof id !== "string" ||
+              !markerIds.has(id) ||
+              captured.has(id)
+            )
+              return false;
+            captured.add(id);
+            return true;
+          }),
+      ))
+  );
+}
+
+export function validateNativePalette(value: unknown): value is Palette {
+  const p = value as Palette;
+  return (
+    !!p &&
+    typeof p.name === "string" &&
+    typeof p.paper === "string" &&
+    typeof p.verified === "boolean" &&
+    Array.isArray(p.markers) &&
+    p.markers.length > 0 &&
+    p.markers.length <= 100 &&
+    p.markers.every(validMarker) &&
+    new Set(p.markers.map((marker) => marker.id)).size === p.markers.length &&
+    new Set(p.markers.map(markerLabel)).size === p.markers.length &&
+    validCalibration(p)
+  );
+}
+
 export function validateProject(p: unknown): p is Project {
   // Malformed nested JSON must be rejected without crashing the import UI.
   try {
@@ -164,16 +235,8 @@ function validateProjectData(p: unknown): p is Project {
     x.palette.markers.length > 100
   )
     return false;
-  const validMarker = (m: Project["palette"]["markers"][number]) =>
-    m &&
-    typeof m.id === "string" &&
-    typeof m.name === "string" &&
-    /^#[a-f0-9]{6}$/i.test(m.hex) &&
-    typeof m.enabled === "boolean" &&
-    (m.symbol === undefined || isSymbol(m.symbol)) &&
-    (m.code === undefined ||
-      (typeof m.code === "string" && m.code.length <= 64));
-  if (!x.palette.markers.every(validMarker)) return false;
+  if (!x.palette.markers.every(validMarker) || !validCalibration(x.palette))
+    return false;
   if (
     new Set(x.palette.markers.map(markerLabel)).size !==
     x.palette.markers.length
@@ -220,7 +283,7 @@ function validateProjectData(p: unknown): p is Project {
       a.height < 1 ||
       a.height > 2000 ||
       !Array.isArray(a.palette) ||
-      a.palette.length > 60 ||
+      a.palette.length > (a.shapeDots ? 100 : 60) ||
       !a.palette.length ||
       !a.palette.every(validMarker) ||
       !Array.isArray(a.assignments) ||
@@ -235,6 +298,52 @@ function validateProjectData(p: unknown): p is Project {
       a.regions.length > a.assignments.length
     )
       return false;
+    if (a.shapeDots !== undefined) {
+      const shape = a.shapeDots;
+      if (
+        !shape ||
+        a.mode !== "dots" ||
+        shape.version !== 1 ||
+        !Array.isArray(shape.contours) ||
+        !Array.isArray(shape.interiors) ||
+        shape.contours.length + shape.interiors.length > 80000
+      )
+        return false;
+      const ids = new Set<number>();
+      const regionIds = new Set(a.regions.map((region) => region.id));
+      for (const [kind, marks] of [
+        ["outline", shape.contours],
+        ["fill", shape.interiors],
+      ] as const)
+        for (const mark of marks) {
+          if (
+            !mark ||
+            !Number.isInteger(mark.id) ||
+            mark.id < a.assignments.length ||
+            ids.has(mark.id) ||
+            !Number.isInteger(mark.cell) ||
+            mark.cell < 0 ||
+            mark.cell >= a.assignments.length ||
+            mark.kind !== kind ||
+            (kind === "fill"
+              ? mark.region === undefined || !regionIds.has(mark.region)
+              : mark.region !== undefined) ||
+            [mark.x, mark.y, mark.diameter, mark.font, mark.footprint].some(
+              (n) => !Number.isFinite(n) || n < 0,
+            ) ||
+            mark.x > x.settings.width * 72 ||
+            mark.y > x.settings.height * 72 ||
+            mark.diameter < (x.settings.minDot * 72) / 25.4 - 1e-6 ||
+            mark.diameter > (x.settings.diameter * 72) / 25.4 + 1e-6 ||
+            mark.font <= 0 ||
+            mark.footprint < mark.diameter ||
+            mark.color < 0 ||
+            !validColor(mark.color)
+          )
+            return false;
+          ids.add(mark.id);
+        }
+    }
     if (a.dotField !== undefined) {
       const f = a.dotField;
       if (
@@ -322,6 +431,48 @@ function validateProjectData(p: unknown): p is Project {
   if (x.art && (x.art.mode !== x.settings.mode || !validArt(x.art)))
     return false;
   if (
+    (x.settings.shapeDots !== undefined &&
+      typeof x.settings.shapeDots !== "boolean") ||
+    (x.settings.shapeDots &&
+      (x.settings.mode !== "dots" || (x.art && !x.art.shapeDots))) ||
+    (x.art?.shapeDots && !x.settings.shapeDots)
+  )
+    return false;
+  const shapeArt = x.art?.shapeDots ? x.art : undefined;
+  const enabled = new Map(
+    x.palette.markers
+      .filter((marker) => marker.enabled)
+      .map((marker) => [marker.id, marker.hex]),
+  );
+  const paletteIndex = (index: number) =>
+    Number.isInteger(index) &&
+    index >= 0 &&
+    !!shapeArt?.palette[index]?.enabled &&
+    enabled.get(shapeArt.palette[index].id) === shapeArt.palette[index].hex;
+  if (
+    shapeArt &&
+    (!shapeArt.palette.every((_, index) => paletteIndex(index)) ||
+      new Set(shapeArt.palette.map(({ id }) => id)).size !==
+        shapeArt.palette.length)
+  )
+    return false;
+  if (x.shapeOutline !== undefined && !paletteIndex(x.shapeOutline))
+    return false;
+  if (
+    x.shapeFills !== undefined &&
+    (!shapeArt ||
+      !x.shapeFills ||
+      Array.isArray(x.shapeFills) ||
+      typeof x.shapeFills !== "object" ||
+      !Object.entries(x.shapeFills).every(
+        ([key, index]) =>
+          /^\d+$/.test(key) &&
+          shapeArt.regions.some(({ id }) => String(id) === key) &&
+          paletteIndex(index),
+      ))
+  )
+    return false;
+  if (
     !x.edits ||
     !Object.entries(x.edits).every(
       ([k, v]) =>
@@ -332,6 +483,23 @@ function validateProjectData(p: unknown): p is Project {
     )
   )
     return false;
+  const shape = shapeArt?.shapeDots;
+  if (shape) {
+    const used = new Set<number>();
+    for (const mark of [...shape.contours, ...shape.interiors]) {
+      const selected =
+        mark.kind === "outline"
+          ? (x.shapeOutline ?? 0)
+          : x.shapeFills?.[mark.region!];
+      if (selected === undefined) continue;
+      const ink = x.edits[mark.id] ?? x.edits[mark.cell] ?? selected;
+      if (ink >= 0) {
+        if (!paletteIndex(ink)) return false;
+        used.add(ink);
+      }
+    }
+    if (used.size > x.settings.colors) return false;
+  }
   const featureNumbers: Record<string, [number, number]> = {
     featureStrength: [0, 100],
     backgroundSimplification: [0, 100],

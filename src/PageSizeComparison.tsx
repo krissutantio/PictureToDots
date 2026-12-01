@@ -112,6 +112,8 @@ export function PageSizeComparison({
       ...project,
       settings: { ...project.settings, width: size.width, height: size.height },
       edits: reuseCachedEdits && cached ? cached.edits : {},
+      shapeFills: undefined,
+      shapeOutline: undefined,
       art: undefined,
     };
     async function prepare() {
@@ -246,7 +248,7 @@ export function PageSizeComparison({
             {pages.map(({ project, image, rect, name, id }) => {
               const { art, settings } = project;
               const g = geometry(settings, art.width, art.height);
-              const dots = dotMarks(art, settings, g).filter(
+              const dots = dotMarks(art, settings, g, project).filter(
                 (mark) =>
                   (project.edits[mark.id] ??
                     project.edits[mark.cell] ??
@@ -323,9 +325,11 @@ export function PageSizeComparison({
             </p>
           )}
           <p className="hint">
-            {reuseCachedEdits && cached && Object.keys(cached.edits).length
-              ? "Applying this size can reframe the photo and restores the previous dot colors saved for that size."
-              : "Applying a new size can reframe the photo and clears manual dot recoloring."}
+            {project.settings.shapeDots
+              ? "A new size rebuilds the outline. Choose region and outline inks again in the shape editor."
+              : reuseCachedEdits && cached && Object.keys(cached.edits).length
+                ? "Applying this size can reframe the photo and restores the previous dot colors saved for that size."
+                : "Applying a new size can reframe the photo and clears manual dot recoloring."}
           </p>
         </>
       )}
