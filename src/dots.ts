@@ -48,6 +48,7 @@ export function dotMarks(
       }),
     );
   }
+  const masked = a.shapeMaskVersion === 1;
   const key = JSON.stringify([
     s.dotLayout,
     s.dotLayoutVersion,
@@ -63,8 +64,9 @@ export function dotMarks(
     s.dotLayoutVersion === 3
       ? labelLength(a.palette)
       : Math.max(1, letter(a.palette.length - 1).length);
-  if (s.dotLayout !== "adaptive") {
+  if (s.dotLayout !== "adaptive" || masked) {
     a.assignments.forEach((color, cell) => {
+      if (masked && color < 0) return;
       const font = Math.min(g.font, (g.pitch * 0.75) / (0.67 * labels));
       result.push({
         id: cell,
@@ -73,7 +75,9 @@ export function dotMarks(
           g.left +
           ((cell % a.width) +
             0.5 +
-            (s.stagger && Math.floor(cell / a.width) % 2 ? 0.5 : 0)) *
+            (!masked && s.stagger && Math.floor(cell / a.width) % 2
+              ? 0.5
+              : 0)) *
             g.pitch,
         y: g.top + (Math.floor(cell / a.width) + 0.5) * g.pitch,
         diameter: g.diameter,
@@ -237,7 +241,8 @@ export function dotPlacementWarnings(
   s: Settings,
   g: DotGeometry,
 ): string[] {
-  if (a.shapeDots || s.dotLayout !== "adaptive") return [];
+  if (a.shapeDots || a.shapeMaskVersion === 1 || s.dotLayout !== "adaptive")
+    return [];
   const marks = dotMarks(a, s, g),
     cached = warningCache.get(marks);
   if (cached) return cached;

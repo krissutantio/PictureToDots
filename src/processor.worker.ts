@@ -1,3 +1,4 @@
+import { averageMaskColors, shapeMask } from "./shape-mask";
 import { processShapeDots } from "./shape-dots";
 import { processPixels } from "./processing";
 import {
@@ -73,6 +74,32 @@ self.onmessage = ({ data: job }) => {
       return art;
     };
     const run = (settings: Settings): Artwork => {
+      if (settings.mode === "dots" && settings.shapeMask) {
+        if (settings.shapeDots)
+          throw Error("Choose either Shape mask or Shape-first dots.");
+        const w = job.inputWidth ?? job.width;
+        const h = job.inputHeight ?? job.height;
+        const source = job.data as Uint8ClampedArray;
+        const occupancy = shapeMask(
+          source,
+          w,
+          h,
+          job.width,
+          job.height,
+          settings.shapeMask,
+        );
+        const colors = averageMaskColors(source, w, h, job.width, job.height);
+        const art = processPixels(
+          source,
+          job.width,
+          job.height,
+          settings,
+          job.markers,
+          undefined,
+          { occupancy, colors },
+        );
+        return art;
+      }
       if (settings.mode === "dots" && settings.shapeDots)
         return processShapeDots(
           job.baselineData || job.data,
@@ -137,7 +164,11 @@ self.onmessage = ({ data: job }) => {
     };
     const art = run(job.settings);
     let comparisons: Record<string, Artwork> | undefined;
-    if (job.compare && !job.settings.shapeDots) {
+    if (
+      job.compare &&
+      !job.settings.shapeDots &&
+      !(job.settings.mode === "dots" && job.settings.shapeMask)
+    ) {
       comparisons = {};
       for (const priority of comparisonPriorities(job.settings))
         comparisons[priority] =

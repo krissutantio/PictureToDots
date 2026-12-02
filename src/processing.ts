@@ -205,6 +205,57 @@ export function tonePixels(
   return pixels;
 }
 
+type MaskSamples = {
+  occupancy: Uint8Array;
+  colors: Float64Array;
+};
+
+function processMaskSamples(
+  w: number,
+  h: number,
+  s: Settings,
+  markers: Marker[],
+  { occupancy, colors }: MaskSamples,
+): Artwork {
+  const samples: number[][] = [];
+  const labs = Array.from(occupancy, (value, i) => {
+    if (!value) return -1;
+    samples.push(lab(Array.from(colors.subarray(i * 3, i * 3 + 3))));
+    return samples.length - 1;
+  });
+  const error =
+    s.priority === subjectSilhouettePriority ? silhouetteInkError : distance;
+  const stride = Math.max(1, Math.ceil(samples.length / 1800));
+  const palette = selectPalette(
+    samples.filter((_, i) => i % stride === 0),
+    markers,
+    samples.length ? s.colors : 1,
+    undefined,
+    error,
+  );
+  const markerLabs = palette.map((marker) => lab(rgb(marker.hex)));
+  return {
+    width: w,
+    height: h,
+    mode: "dots",
+    shapeMaskVersion: 1,
+    palette,
+    regions: [],
+    assignments: labs.map((sample) =>
+      sample < 0
+        ? -1
+        : markerLabs.reduce(
+            (best, ink, i) =>
+              error(samples[sample], ink) <
+              error(samples[sample], markerLabs[best])
+                ? i
+                : best,
+            0,
+          ),
+    ),
+  };
+}
+
 export function processPixels(
   data: Uint8ClampedArray,
   w: number,
@@ -212,7 +263,10 @@ export function processPixels(
   s: Settings,
   markers: Marker[],
   features?: FeatureData,
+  mask?: MaskSamples,
 ): Artwork {
+  if (s.mode === "dots" && mask)
+    return processMaskSamples(w, h, s, markers, mask);
   const pixels = tonePixels(data, w, h, s, features);
   const subjectSilhouette = s.priority === subjectSilhouettePriority;
   const silhouette = s.mode === "dots" && subjectSilhouette;
@@ -401,9 +455,10 @@ export function printWarnings(s: Settings, a: Artwork): string[] {
   const warnings: string[] = [];
   if (g.pitch <= 0) warnings.push("Margins leave no printable area.");
   const marks = s.mode === "dots" ? dotMarks(a, s, g) : [];
+  const adaptive = a.shapeMaskVersion !== 1 && s.dotLayout === "adaptive";
   if (
     s.mode === "dots" &&
-    (a.shapeDots || s.dotLayout === "adaptive"
+    (a.shapeDots || adaptive
       ? s.diameter < s.minDot
       : (g.diameter * 25.4) / 72 < s.minDot)
   )
@@ -427,7 +482,7 @@ export function printWarnings(s: Settings, a: Artwork): string[] {
   if (
     s.mode === "dots" &&
     !a.shapeDots &&
-    s.dotLayout === "adaptive" &&
+    adaptive &&
     a.assignments.some((c) => c >= 0) &&
     !marks.length
   )

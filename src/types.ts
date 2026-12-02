@@ -28,9 +28,20 @@ export type Palette = {
   markers: Marker[];
   calibration?: { captures: CalibrationCapture[] };
 };
+export type ShapeMaskSettings = {
+  version: 1;
+  mode: "threshold" | "dither";
+  threshold: number;
+  contrast: number;
+  local: number;
+  coverage: number;
+  minSpeck: number;
+};
+
 export type Settings = {
   mode: "dots" | "lines";
   shapeDots?: boolean;
+  shapeMask?: ShapeMaskSettings;
   difficulty: string;
   colors: number;
   columns: number;
@@ -115,6 +126,7 @@ export type Artwork = {
     contours: ShapeDotMark[];
     interiors: ShapeDotMark[];
   };
+  shapeMaskVersion?: 1;
   dotField?: {
     width: number;
     height: number;
