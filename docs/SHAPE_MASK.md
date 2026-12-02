@@ -68,6 +68,9 @@ After generating the close proof fields below, reproduce the figure with
 `python3 scripts/research/render-shape-mask-rim.py /tmp/mask-close /tmp/rim.png`
 using the existing Pillow research environment.
 
+The [fixed-palette sampling trial](research/RIM_SAMPLING.md) compares the whole-cell
+mean, majority-cluster color and darkest edge sample. None produced a continuous rim.
+
 ## Matched photo proofs
 
 The [regular proof booklet](research/shape-mask-regular.pdf) contains seven

@@ -1,5 +1,14 @@
 # Handoff
 
+## Eyeglass sampling review
+
+The [fixed-palette experiment](research/RIM_SAMPLING.md) held regular dot
+geometry and Threshold occupancy fixed. Majority sampling changed 5 of 13
+traced cells and darkest sampling changed 9. Neither resolved the glasses.
+Lower coverage added one near-temple dot and introduced marks on bare skin
+and fabric. Production behavior remains at the previous checkpoint. Review
+the comparisons before further Shape mask work.
+
 ## Eyeglass diagnostic checkpoint
 
 The [thin-feature diagnostic](SHAPE_MASK.md#thin-feature-diagnostic) found

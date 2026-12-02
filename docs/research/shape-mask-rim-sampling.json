@@ -1,0 +1,4438 @@
+{
+  "fixture": "situation-room",
+  "sourceHashes": {
+    "baseline": "d639e93370fc6247f1d347e97921eb6c912ade5ca583beedaeddb610e8a0052b",
+    "detail": "6604364a0a7aae6c9d736305656bc7b0ebdd69c7e4a1be71aeaa9a3a7b1fa924"
+  },
+  "rect": {
+    "x": 0.59,
+    "y": 0.07417910447761192,
+    "width": 0.4,
+    "height": 0.39164179104477614
+  },
+  "settings": {
+    "mode": "dots",
+    "difficulty": "Easy",
+    "colors": 12,
+    "columns": 60,
+    "stagger": false,
+    "dotLayout": "regular",
+    "dotLayoutVersion": 3,
+    "diameter": 2.6,
+    "minDot": 2,
+    "labels": true,
+    "lineLabels": true,
+    "lineDetail": 96,
+    "minRegion": 22,
+    "regionMm2": 9,
+    "edgePreservation": 60,
+    "simplification": 0.65,
+    "background": "keep",
+    "smoothing": 2,
+    "thickness": 0.7,
+    "brightness": 0,
+    "contrast": 1,
+    "saturation": 1,
+    "dither": false,
+    "white": true,
+    "rotation": 0,
+    "crop": 1,
+    "cropX": 50,
+    "cropY": 50,
+    "width": 8,
+    "height": 10,
+    "margin": 0.25,
+    "binding": 0.6,
+    "bleed": 0,
+    "guide": "letters",
+    "tip": "Fine tip",
+    "priority": "Subject Silhouette",
+    "featureStrength": 70,
+    "backgroundSimplification": 55,
+    "edgeEmphasis": 45,
+    "localContrast": 45,
+    "textureRemoval": 65,
+    "facialDetail": "High",
+    "minFeatureSize": 1.2,
+    "preserveHair": true,
+    "subjectKind": "Auto",
+    "shapeMask": {
+      "version": 1,
+      "mode": "threshold",
+      "threshold": 0.42,
+      "contrast": 1,
+      "local": 0,
+      "coverage": 0.4,
+      "minSpeck": 2,
+      "adaptive": 1
+    }
+  },
+  "grid": [60, 66],
+  "sourceSize": [240, 264],
+  "detailCrop": [55, 67, 165, 111],
+  "productionMetric": "Subject Silhouette neutral-aware Lab",
+  "edgeFlag": {
+    "channelDifferenceCutoff": 18,
+    "minimumSupportingSamples": 2,
+    "requireThresholdInk": true
+  },
+  "palette": [
+    {
+      "id": "ohuhu-maui-93",
+      "code": "93",
+      "hex": "#090c0f",
+      "lightness": 3.2112090153625665
+    },
+    {
+      "id": "ohuhu-maui-48",
+      "code": "48",
+      "hex": "#331b15",
+      "lightness": 12.87253014663678
+    },
+    {
+      "id": "ohuhu-maui-46",
+      "code": "46",
+      "hex": "#47231c",
+      "lightness": 18.478454319890517
+    },
+    {
+      "id": "ohuhu-maui-35",
+      "code": "35",
+      "hex": "#44331e",
+      "lightness": 22.62088822706685
+    },
+    {
+      "id": "ohuhu-maui-45",
+      "code": "45",
+      "hex": "#453539",
+      "lightness": 24.022019107108996
+    },
+    {
+      "id": "ohuhu-maui-17",
+      "code": "17",
+      "hex": "#6c1b35",
+      "lightness": 24.4176998410369
+    },
+    {
+      "id": "ohuhu-maui-18",
+      "code": "18",
+      "hex": "#4b5f71",
+      "lightness": 39.36418150847979
+    },
+    {
+      "id": "ohuhu-maui-8",
+      "code": "8",
+      "hex": "#efa2af",
+      "lightness": 74.37489979300767
+    },
+    {
+      "id": "ohuhu-maui-27",
+      "code": "27",
+      "hex": "#eea878",
+      "lightness": 74.53536295677384
+    }
+  ],
+  "occupiedCells": 1839,
+  "countedRimCells": 4,
+  "counts": {
+    "mean": {
+      "changedMainRimCells": 0,
+      "changedTracedRimCells": 0,
+      "changedOccupiedPageCells": 0,
+      "rawLabDisagreementsPage": 39
+    },
+    "majority": {
+      "changedMainRimCells": 1,
+      "changedTracedRimCells": 5,
+      "changedOccupiedPageCells": 206,
+      "rawLabDisagreementsPage": 37
+    },
+    "darkest": {
+      "changedMainRimCells": 3,
+      "changedTracedRimCells": 9,
+      "changedOccupiedPageCells": 267,
+      "rawLabDisagreementsPage": 31
+    }
+  },
+  "table": [
+    {
+      "label": "A",
+      "feature": "Faint left temple",
+      "source": [69, 86],
+      "cell": [17, 21],
+      "occupied": false,
+      "edgeFlag": false,
+      "supportingEdgeSamples": 0,
+      "arms": {
+        "mean": {
+          "sampledRgb": [201.25, 198.8125, 193.5625],
+          "sampledLightness": 80.22929758886953,
+          "marker": null,
+          "rawLabMarker": null,
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": null
+        },
+        "majority": {
+          "sampledRgb": [201.25, 198.8125, 193.5625],
+          "sampledLightness": 80.22929758886953,
+          "marker": null,
+          "rawLabMarker": null,
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": null
+        },
+        "darkest": {
+          "sampledRgb": [201.25, 198.8125, 193.5625],
+          "sampledLightness": 80.22929758886953,
+          "marker": null,
+          "rawLabMarker": null,
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": null
+        }
+      },
+      "neighbors": [
+        {
+          "offset": [-1, -1],
+          "cell": [16, 20],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [215.25, 220.0625, 213.6875],
+              "sampledLightness": 87.26255659789646,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 7.033259009026935,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [215.25, 220.0625, 213.6875],
+              "sampledLightness": 87.26255659789646,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 7.033259009026935,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [215.25, 220.0625, 213.6875],
+              "sampledLightness": 87.26255659789646,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 7.033259009026935,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [0, -1],
+          "cell": [17, 20],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [217.3125, 220.8125, 215.625],
+              "sampledLightness": 87.65574389503992,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 7.426446306170391,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [217.3125, 220.8125, 215.625],
+              "sampledLightness": 87.65574389503992,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 7.426446306170391,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [217.3125, 220.8125, 215.625],
+              "sampledLightness": 87.65574389503992,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 7.426446306170391,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [1, -1],
+          "cell": [18, 20],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [197.5625, 190, 183.6875],
+              "sampledLightness": 77.41300670192528,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -2.8162908869442447,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [197.5625, 190, 183.6875],
+              "sampledLightness": 77.41300670192528,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -2.8162908869442447,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [197.5625, 190, 183.6875],
+              "sampledLightness": 77.41300670192528,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -2.8162908869442447,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [-1, 0],
+          "cell": [16, 21],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [206.375, 205.625, 199.5625],
+              "sampledLightness": 82.5331428119696,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 2.303845223100069,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [206.375, 205.625, 199.5625],
+              "sampledLightness": 82.5331428119696,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 2.303845223100069,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [206.375, 205.625, 199.5625],
+              "sampledLightness": 82.5331428119696,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 2.303845223100069,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [1, 0],
+          "cell": [18, 21],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [181.5, 170.875, 163.3125],
+              "sampledLightness": 70.60745167332183,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -9.621845915547695,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [181.5, 170.875, 163.3125],
+              "sampledLightness": 70.60745167332183,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -9.621845915547695,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [181.5, 170.875, 163.3125],
+              "sampledLightness": 70.60745167332183,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -9.621845915547695,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [-1, 1],
+          "cell": [16, 22],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [218.875, 216.4375, 210.5],
+              "sampledLightness": 86.53139982910324,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 6.302102240233708,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [218.875, 216.4375, 210.5],
+              "sampledLightness": 86.53139982910324,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 6.302102240233708,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [218.875, 216.4375, 210.5],
+              "sampledLightness": 86.53139982910324,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 6.302102240233708,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [0, 1],
+          "cell": [17, 22],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [217.1875, 213.125, 207.4375],
+              "sampledLightness": 85.48304157639393,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 5.253743987524402,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [217.1875, 213.125, 207.4375],
+              "sampledLightness": 85.48304157639393,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 5.253743987524402,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [217.1875, 213.125, 207.4375],
+              "sampledLightness": 85.48304157639393,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 5.253743987524402,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [1, 1],
+          "cell": [18, 22],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [187.625, 174.25, 165.4375],
+              "sampledLightness": 72.05828889162302,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -8.171008697246506,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [187.625, 174.25, 165.4375],
+              "sampledLightness": 72.05828889162302,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -8.171008697246506,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [187.625, 174.25, 165.4375],
+              "sampledLightness": 72.05828889162302,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": -8.171008697246506,
+              "markerLightnessMinusRim": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "feature": "Near left temple",
+      "source": [76, 87],
+      "cell": [19, 21],
+      "occupied": false,
+      "edgeFlag": true,
+      "supportingEdgeSamples": 2,
+      "arms": {
+        "mean": {
+          "sampledRgb": [186.75, 165.375, 153.0625],
+          "sampledLightness": 69.38541768195037,
+          "marker": null,
+          "rawLabMarker": null,
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": null
+        },
+        "majority": {
+          "sampledRgb": [186.75, 165.375, 153.0625],
+          "sampledLightness": 69.38541768195037,
+          "marker": null,
+          "rawLabMarker": null,
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": null
+        },
+        "darkest": {
+          "sampledRgb": [186.75, 165.375, 153.0625],
+          "sampledLightness": 69.38541768195037,
+          "marker": null,
+          "rawLabMarker": null,
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": null
+        }
+      },
+      "neighbors": [
+        {
+          "offset": [-1, -1],
+          "cell": [18, 20],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [197.5625, 190, 183.6875],
+              "sampledLightness": 77.41300670192528,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 8.027589019974911,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [197.5625, 190, 183.6875],
+              "sampledLightness": 77.41300670192528,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 8.027589019974911,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [197.5625, 190, 183.6875],
+              "sampledLightness": 77.41300670192528,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 8.027589019974911,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [0, -1],
+          "cell": [19, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [178.6875, 158.25, 147.25],
+              "sampledLightness": 66.67318147687295,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -2.712236205077417,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [
+                172.63636363636363, 153.45454545454547, 143.27272727272728
+              ],
+              "sampledLightness": 64.77691959122001,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -4.6084980907303645,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [166, 144, 132],
+              "sampledLightness": 61.41215513722811,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -7.97326254472226,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [1, -1],
+          "cell": [20, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [185.0625, 159.875, 146.5],
+              "sampledLightness": 67.65970337653165,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -1.7257143054187196,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [190.25, 165.25, 151.875],
+              "sampledLightness": 69.6429640463927,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 0.2575463644423337,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [175, 149, 134],
+              "sampledLightness": 63.6156575149037,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -5.76976016704667,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [-1, 0],
+          "cell": [18, 21],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [181.5, 170.875, 163.3125],
+              "sampledLightness": 70.60745167332183,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 1.222033991371461,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [181.5, 170.875, 163.3125],
+              "sampledLightness": 70.60745167332183,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 1.222033991371461,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [181.5, 170.875, 163.3125],
+              "sampledLightness": 70.60745167332183,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 1.222033991371461,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [1, 0],
+          "cell": [20, 21],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [140.875, 121.3125, 113.875],
+              "sampledLightness": 52.525813869044185,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-18",
+                "code": "18",
+                "hex": "#4b5f71",
+                "lightness": 39.36418150847979
+              },
+              "sourceLightnessMinusRim": -16.859603812906187,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [160.4, 138.1, 128.6],
+              "sampledLightness": 59.247055153747965,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -10.138362528202407,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [84, 73, 71],
+              "sampledLightness": 32.04477567729739,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -37.340642004652985,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [-1, 1],
+          "cell": [18, 22],
+          "occupied": false,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [187.625, 174.25, 165.4375],
+              "sampledLightness": 72.05828889162302,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 2.6728712096726497,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [187.625, 174.25, 165.4375],
+              "sampledLightness": 72.05828889162302,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 2.6728712096726497,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [187.625, 174.25, 165.4375],
+              "sampledLightness": 72.05828889162302,
+              "marker": null,
+              "rawLabMarker": null,
+              "sourceLightnessMinusRim": 2.6728712096726497,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [0, 1],
+          "cell": [19, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [182.8125, 159.4375, 146.3125],
+              "sampledLightness": 67.33508548696854,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -2.0503321949818343,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [194.4, 172.3, 159.8],
+              "sampledLightness": 72.00997446162266,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 2.6245567796722895,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [151, 124, 110],
+              "sampledLightness": 54.15547454177599,
+              "marker": {
+                "id": "ohuhu-maui-18",
+                "code": "18",
+                "hex": "#4b5f71",
+                "lightness": 39.36418150847979
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-18",
+                "code": "18",
+                "hex": "#4b5f71",
+                "lightness": 39.36418150847979
+              },
+              "sourceLightnessMinusRim": -15.229943140174385,
+              "markerLightnessMinusRim": null
+            }
+          }
+        },
+        {
+          "offset": [1, 1],
+          "cell": [20, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [108.6875, 85.5625, 76.9375],
+              "sampledLightness": 38.46826392689468,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -30.917153755055693,
+              "markerLightnessMinusRim": null
+            },
+            "majority": {
+              "sampledRgb": [95.875, 75.625, 69.875],
+              "sampledLightness": 34.0626367960683,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -35.322780885882075,
+              "markerLightnessMinusRim": null
+            },
+            "darkest": {
+              "sampledRgb": [83, 69, 68],
+              "sampledLightness": 30.671014914318732,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -38.71440276763164,
+              "markerLightnessMinusRim": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "C",
+      "feature": "Bridge",
+      "source": [104, 87],
+      "cell": [26, 21],
+      "occupied": true,
+      "edgeFlag": true,
+      "supportingEdgeSamples": 16,
+      "arms": {
+        "mean": {
+          "sampledRgb": [184.0625, 131.875, 117],
+          "sampledLightness": 59.84626999916152,
+          "marker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        },
+        "majority": {
+          "sampledRgb": [198, 146.3, 130.6],
+          "sampledLightness": 65.18910266421543,
+          "marker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        },
+        "darkest": {
+          "sampledRgb": [143, 90, 79],
+          "sampledLightness": 43.8254732422678,
+          "marker": {
+            "id": "ohuhu-maui-46",
+            "code": "46",
+            "hex": "#47231c",
+            "lightness": 18.478454319890517
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-46",
+            "code": "46",
+            "hex": "#47231c",
+            "lightness": 18.478454319890517
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        }
+      },
+      "neighbors": [
+        {
+          "offset": [-1, -1],
+          "cell": [25, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [187.5625, 138, 119.375],
+              "sampledLightness": 61.788373002756074,
+              "marker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "sourceLightnessMinusRim": 1.9421030035945535,
+              "markerLightnessMinusRim": 0.16046316376616687
+            },
+            "majority": {
+              "sampledRgb": [179.66666666666666, 130.44444444444446, 112],
+              "sampledLightness": 58.89907682551406,
+              "marker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "sourceLightnessMinusRim": -6.290025838701368,
+              "markerLightnessMinusRim": 0.16046316376616687
+            },
+            "darkest": {
+              "sampledRgb": [173, 123, 105],
+              "sampledLightness": 56.159631858412084,
+              "marker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "sourceLightnessMinusRim": 12.334158616144286,
+              "markerLightnessMinusRim": 56.05690863688332
+            }
+          }
+        },
+        {
+          "offset": [0, -1],
+          "cell": [26, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [204.0625, 153.75, 136.1875],
+              "sampledLightness": 67.76936637361975,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 7.9230963744582255,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [198, 147.22222222222223, 130],
+              "sampledLightness": 65.4017100774565,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 0.21260741324107357,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [191, 140, 123],
+              "sampledLightness": 62.73040387083003,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 18.904930628562234,
+              "markerLightnessMinusRim": 55.896445473117154
+            }
+          }
+        },
+        {
+          "offset": [1, -1],
+          "cell": [27, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [150.875, 102.5625, 85.3125],
+              "sampledLightness": 48.061955436541936,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -11.784314562619585,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "majority": {
+              "sampledRgb": [164.75, 116.25, 99.125],
+              "sampledLightness": 53.412472777474775,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -11.77662988674065,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [128, 82, 66],
+              "sampledLightness": 39.6110439710124,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -4.214429271255398,
+              "markerLightnessMinusRim": 4.142433907176333
+            }
+          }
+        },
+        {
+          "offset": [-1, 0],
+          "cell": [25, 21],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [174.75, 124.125, 105.0625],
+              "sampledLightness": 56.63896101816252,
+              "marker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "sourceLightnessMinusRim": -3.2073089809990023,
+              "markerLightnessMinusRim": 0.16046316376616687
+            },
+            "majority": {
+              "sampledRgb": [166, 115.7, 96.1],
+              "sampledLightness": 53.35937855857921,
+              "marker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "sourceLightnessMinusRim": -11.829724105636217,
+              "markerLightnessMinusRim": 0.16046316376616687
+            },
+            "darkest": {
+              "sampledRgb": [156, 107, 86],
+              "sampledLightness": 49.80596855958005,
+              "marker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "sourceLightnessMinusRim": 5.980495317312254,
+              "markerLightnessMinusRim": 56.05690863688332
+            }
+          }
+        },
+        {
+          "offset": [1, 0],
+          "cell": [27, 21],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [141.6875, 92.5625, 81.25],
+              "sampledLightness": 44.33939884601672,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -15.5068711531448,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "majority": {
+              "sampledRgb": [
+                132.27272727272728, 83.72727272727273, 72.72727272727273
+              ],
+              "sampledLightness": 40.74252163989858,
+              "marker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "sourceLightnessMinusRim": -24.44658102431685,
+              "markerLightnessMinusRim": -55.896445473117154
+            },
+            "darkest": {
+              "sampledRgb": [123, 75, 64],
+              "sampledLightness": 37.14101356368236,
+              "marker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "sourceLightnessMinusRim": -6.684459678585441,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [-1, 1],
+          "cell": [25, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [192, 141.1875, 123.5],
+              "sampledLightness": 63.14091089107305,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 3.294640891911527,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [178.375, 127.25, 109],
+              "sampledLightness": 57.902769701883685,
+              "marker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "sourceLightnessMinusRim": -7.286332962331741,
+              "markerLightnessMinusRim": 0.16046316376616687
+            },
+            "darkest": {
+              "sampledRgb": [166, 117, 97],
+              "sampledLightness": 53.70110460230458,
+              "marker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-27",
+                "code": "27",
+                "hex": "#eea878",
+                "lightness": 74.53536295677384
+              },
+              "sourceLightnessMinusRim": 9.875631360036785,
+              "markerLightnessMinusRim": 56.05690863688332
+            }
+          }
+        },
+        {
+          "offset": [0, 1],
+          "cell": [26, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [162.125, 111.4375, 96.9375],
+              "sampledLightness": 51.86269524372943,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -7.9835747554320875,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [172.3, 121.9, 106.3],
+              "sampledLightness": 55.83434730896933,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -9.354755355246098,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [135, 83, 72],
+              "sampledLightness": 40.90688343599507,
+              "marker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "sourceLightnessMinusRim": -2.9185898062727276,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [1, 1],
+          "cell": [27, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [117.3125, 72.875, 60.25],
+              "sampledLightness": 35.756175876771984,
+              "marker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "sourceLightnessMinusRim": -24.090094122389537,
+              "markerLightnessMinusRim": -55.896445473117154
+            },
+            "majority": {
+              "sampledRgb": [
+                113.76923076923077, 69.53846153846153, 57.15384615384615
+              ],
+              "sampledLightness": 34.3601512772783,
+              "marker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "sourceLightnessMinusRim": -30.828951386937128,
+              "markerLightnessMinusRim": -55.896445473117154
+            },
+            "darkest": {
+              "sampledRgb": [102, 66, 50],
+              "sampledLightness": 31.697677866632297,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -12.1277953756355,
+              "markerLightnessMinusRim": 4.142433907176333
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "D",
+      "feature": "Upper rim",
+      "source": [116, 86],
+      "cell": [29, 21],
+      "occupied": true,
+      "edgeFlag": true,
+      "supportingEdgeSamples": 13,
+      "arms": {
+        "mean": {
+          "sampledRgb": [157.4375, 133.25, 127.5],
+          "sampledLightness": 57.65729987558093,
+          "marker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        },
+        "majority": {
+          "sampledRgb": [
+            168.77777777777777, 145.11111111111111, 140.66666666666666
+          ],
+          "sampledLightness": 62.17640004366345,
+          "marker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        },
+        "darkest": {
+          "sampledRgb": [137, 106, 95],
+          "sampledLightness": 47.56393895710717,
+          "marker": {
+            "id": "ohuhu-maui-45",
+            "code": "45",
+            "hex": "#453539",
+            "lightness": 24.022019107108996
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-45",
+            "code": "45",
+            "hex": "#453539",
+            "lightness": 24.022019107108996
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        }
+      },
+      "neighbors": [
+        {
+          "offset": [-1, -1],
+          "cell": [28, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [136.25, 92.0625, 75.75],
+              "sampledLightness": 43.41852827847486,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -14.238771597106073,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "majority": {
+              "sampledRgb": [127.6, 84.3, 68.3],
+              "sampledLightness": 40.192787900999434,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -21.983612142664015,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [121, 78, 63],
+              "sampledLightness": 37.61445446797357,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -9.949484489133596,
+              "markerLightnessMinusRim": -1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [0, -1],
+          "cell": [29, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [125.375, 86.5, 71.3125],
+              "sampledLightness": 40.54685126698864,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -17.110448608592293,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "majority": {
+              "sampledRgb": [
+                121.08333333333333, 83.58333333333333, 68.66666666666667
+              ],
+              "sampledLightness": 39.1963358064363,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -22.980064237227147,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [113, 73, 57],
+              "sampledLightness": 35.146805443081014,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -12.417133514026155,
+              "markerLightnessMinusRim": -1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [1, -1],
+          "cell": [30, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [112.5625, 74.9375, 59.1875],
+              "sampledLightness": 35.64301467913721,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -22.014285196443723,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "majority": {
+              "sampledRgb": [106.18181818181819, 69.72727272727273, 54],
+              "sampledLightness": 33.325776732413416,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -28.850623311250033,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [96, 63, 48],
+              "sampledLightness": 30.04874731175336,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -17.51519164535381,
+              "markerLightnessMinusRim": -1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [-1, 0],
+          "cell": [28, 21],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [141.8125, 107, 99.0625],
+              "sampledLightness": 48.451740172707986,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -9.205559702872947,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "majority": {
+              "sampledRgb": [
+                132.33333333333334, 92.66666666666667, 82.55555555555556
+              ],
+              "sampledLightness": 43.243591723754925,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -18.932808319908524,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [125, 81, 68],
+              "sampledLightness": 39.0072290703342,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -8.556709886772971,
+              "markerLightnessMinusRim": -1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [1, 0],
+          "cell": [30, 21],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [146.3125, 120.5625, 114.375],
+              "sampledLightness": 52.87560252346012,
+              "marker": {
+                "id": "ohuhu-maui-18",
+                "code": "18",
+                "hex": "#4b5f71",
+                "lightness": 39.36418150847979
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-18",
+                "code": "18",
+                "hex": "#4b5f71",
+                "lightness": 39.36418150847979
+              },
+              "sourceLightnessMinusRim": -4.7816973521208155,
+              "markerLightnessMinusRim": -35.01071828452788
+            },
+            "majority": {
+              "sampledRgb": [160.125, 135.375, 130.75],
+              "sampledLightness": 58.5573492533056,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": -3.6190507903578464,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [113, 83, 71],
+              "sampledLightness": 38.11526269432822,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -9.448676262778946,
+              "markerLightnessMinusRim": -1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [-1, 1],
+          "cell": [28, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [122.25, 98.0625, 90.5625],
+              "sampledLightness": 43.72864212634258,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -13.928657749238354,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "majority": {
+              "sampledRgb": [130.625, 109.375, 104.375],
+              "sampledLightness": 48.03311503060456,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-18",
+                "code": "18",
+                "hex": "#4b5f71",
+                "lightness": 39.36418150847979
+              },
+              "sourceLightnessMinusRim": -14.143285013058886,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "darkest": {
+              "sampledRgb": [104, 74, 59],
+              "sampledLightness": 34.30764622364656,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -13.256292733460612,
+              "markerLightnessMinusRim": -1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [0, 1],
+          "cell": [29, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [103.25, 94.125, 90.1875],
+              "sampledLightness": 40.682889080707916,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-18",
+                "code": "18",
+                "hex": "#4b5f71",
+                "lightness": 39.36418150847979
+              },
+              "sourceLightnessMinusRim": -16.974410794873016,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "majority": {
+              "sampledRgb": [
+                95.18181818181819, 87.9090909090909, 83.45454545454545
+              ],
+              "sampledLightness": 37.91216908566323,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -24.26423095800022,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "darkest": {
+              "sampledRgb": [90, 82, 78],
+              "sampledLightness": 35.51501594484832,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -12.048923012258847,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [1, 1],
+          "cell": [30, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [100.5, 88.3125, 83.6875],
+              "sampledLightness": 38.55838658178742,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -19.098913293793515,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "majority": {
+              "sampledRgb": [95.08333333333333, 84.75, 79.5],
+              "sampledLightness": 36.86848599924438,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -25.30791404441907,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "darkest": {
+              "sampledRgb": [89, 78, 72],
+              "sampledLightness": 34.06751888865728,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -13.496420068449886,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "E",
+      "feature": "Upper rim",
+      "source": [122, 86],
+      "cell": [30, 21],
+      "occupied": true,
+      "edgeFlag": true,
+      "supportingEdgeSamples": 15,
+      "arms": {
+        "mean": {
+          "sampledRgb": [146.3125, 120.5625, 114.375],
+          "sampledLightness": 52.87560252346012,
+          "marker": {
+            "id": "ohuhu-maui-18",
+            "code": "18",
+            "hex": "#4b5f71",
+            "lightness": 39.36418150847979
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-18",
+            "code": "18",
+            "hex": "#4b5f71",
+            "lightness": 39.36418150847979
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        },
+        "majority": {
+          "sampledRgb": [160.125, 135.375, 130.75],
+          "sampledLightness": 58.5573492533056,
+          "marker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-8",
+            "code": "8",
+            "hex": "#efa2af",
+            "lightness": 74.37489979300767
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        },
+        "darkest": {
+          "sampledRgb": [113, 83, 71],
+          "sampledLightness": 38.11526269432822,
+          "marker": {
+            "id": "ohuhu-maui-35",
+            "code": "35",
+            "hex": "#44331e",
+            "lightness": 22.62088822706685
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-35",
+            "code": "35",
+            "hex": "#44331e",
+            "lightness": 22.62088822706685
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        }
+      },
+      "neighbors": [
+        {
+          "offset": [-1, -1],
+          "cell": [29, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [125.375, 86.5, 71.3125],
+              "sampledLightness": 40.54685126698864,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -12.328751256471477,
+              "markerLightnessMinusRim": -16.74329328141294
+            },
+            "majority": {
+              "sampledRgb": [
+                121.08333333333333, 83.58333333333333, 68.66666666666667
+              ],
+              "sampledLightness": 39.1963358064363,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -19.3610134468693,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [113, 73, 57],
+              "sampledLightness": 35.146805443081014,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -2.9684572512472087,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [0, -1],
+          "cell": [30, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [112.5625, 74.9375, 59.1875],
+              "sampledLightness": 35.64301467913721,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -17.232587844322907,
+              "markerLightnessMinusRim": -16.74329328141294
+            },
+            "majority": {
+              "sampledRgb": [106.18181818181819, 69.72727272727273, 54],
+              "sampledLightness": 33.325776732413416,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -25.231572520892186,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [96, 63, 48],
+              "sampledLightness": 30.04874731175336,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -8.066515382574863,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [1, -1],
+          "cell": [31, 20],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [112.125, 75.6875, 59.25],
+              "sampledLightness": 35.78711371620271,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -17.088488807257406,
+              "markerLightnessMinusRim": -16.74329328141294
+            },
+            "majority": {
+              "sampledRgb": [95.77777777777777, 60.888888888888886, 45],
+              "sampledLightness": 29.388276997730628,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -29.169072255574974,
+              "markerLightnessMinusRim": -51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [84, 50, 35],
+              "sampledLightness": 24.601019892147406,
+              "marker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-46",
+                "code": "46",
+                "hex": "#47231c",
+                "lightness": 18.478454319890517
+              },
+              "sourceLightnessMinusRim": -13.514242802180817,
+              "markerLightnessMinusRim": -4.142433907176333
+            }
+          }
+        },
+        {
+          "offset": [-1, 0],
+          "cell": [29, 21],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [157.4375, 133.25, 127.5],
+              "sampledLightness": 57.65729987558093,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 4.7816973521208155,
+              "markerLightnessMinusRim": 35.01071828452788
+            },
+            "majority": {
+              "sampledRgb": [
+                168.77777777777777, 145.11111111111111, 140.66666666666666
+              ],
+              "sampledLightness": 62.17640004366345,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 3.6190507903578464,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [137, 106, 95],
+              "sampledLightness": 47.56393895710717,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": 9.448676262778946,
+              "markerLightnessMinusRim": 1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [1, 0],
+          "cell": [31, 21],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [126.6875, 97.25, 89.875],
+              "sampledLightness": 43.97439765076651,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -8.901204872693604,
+              "markerLightnessMinusRim": -15.342162401370793
+            },
+            "majority": {
+              "sampledRgb": [135.75, 107.16666666666667, 101.33333333333333],
+              "sampledLightness": 47.8930445889869,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -10.6643046643187,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "darkest": {
+              "sampledRgb": [97, 65, 53],
+              "sampledLightness": 30.829920871351177,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -7.2853418229770455,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [-1, 1],
+          "cell": [29, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [103.25, 94.125, 90.1875],
+              "sampledLightness": 40.682889080707916,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-18",
+                "code": "18",
+                "hex": "#4b5f71",
+                "lightness": 39.36418150847979
+              },
+              "sourceLightnessMinusRim": -12.1927134427522,
+              "markerLightnessMinusRim": -15.342162401370793
+            },
+            "majority": {
+              "sampledRgb": [
+                95.18181818181819, 87.9090909090909, 83.45454545454545
+              ],
+              "sampledLightness": 37.91216908566323,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -20.645180167642373,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "darkest": {
+              "sampledRgb": [90, 82, 78],
+              "sampledLightness": 35.51501594484832,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -2.6002467494799006,
+              "markerLightnessMinusRim": 1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [0, 1],
+          "cell": [30, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [100.5, 88.3125, 83.6875],
+              "sampledLightness": 38.55838658178742,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -14.3172159416727,
+              "markerLightnessMinusRim": -15.342162401370793
+            },
+            "majority": {
+              "sampledRgb": [95.08333333333333, 84.75, 79.5],
+              "sampledLightness": 36.86848599924438,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -21.688863254061225,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "darkest": {
+              "sampledRgb": [89, 78, 72],
+              "sampledLightness": 34.06751888865728,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -4.04774380567094,
+              "markerLightnessMinusRim": 1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [1, 1],
+          "cell": [31, 22],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [82.8125, 66.5625, 59.875],
+              "sampledLightness": 29.70858923319947,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -23.16701329026065,
+              "markerLightnessMinusRim": -15.342162401370793
+            },
+            "majority": {
+              "sampledRgb": [
+                69.54545454545455, 55.27272727272727, 47.72727272727273
+              ],
+              "sampledLightness": 24.4969868435506,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -34.060362409755,
+              "markerLightnessMinusRim": -50.352880685898675
+            },
+            "darkest": {
+              "sampledRgb": [48, 34, 25],
+              "sampledLightness": 14.63930841347138,
+              "marker": {
+                "id": "ohuhu-maui-48",
+                "code": "48",
+                "hex": "#331b15",
+                "lightness": 12.87253014663678
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-48",
+                "code": "48",
+                "hex": "#331b15",
+                "lightness": 12.87253014663678
+              },
+              "sourceLightnessMinusRim": -23.475954280856843,
+              "markerLightnessMinusRim": -9.74835808043007
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "F",
+      "feature": "Outer rim",
+      "source": [144, 94],
+      "cell": [36, 23],
+      "occupied": true,
+      "edgeFlag": true,
+      "supportingEdgeSamples": 5,
+      "arms": {
+        "mean": {
+          "sampledRgb": [139.4375, 104.375, 89.5625],
+          "sampledLightness": 47.28095578836908,
+          "marker": {
+            "id": "ohuhu-maui-35",
+            "code": "35",
+            "hex": "#44331e",
+            "lightness": 22.62088822706685
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-35",
+            "code": "35",
+            "hex": "#44331e",
+            "lightness": 22.62088822706685
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        },
+        "majority": {
+          "sampledRgb": [
+            145.11111111111111, 112.22222222222223, 98.55555555555556
+          ],
+          "sampledLightness": 50.169162014973324,
+          "marker": {
+            "id": "ohuhu-maui-35",
+            "code": "35",
+            "hex": "#44331e",
+            "lightness": 22.62088822706685
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-35",
+            "code": "35",
+            "hex": "#44331e",
+            "lightness": 22.62088822706685
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        },
+        "darkest": {
+          "sampledRgb": [125, 86, 70],
+          "sampledLightness": 40.34245137434521,
+          "marker": {
+            "id": "ohuhu-maui-35",
+            "code": "35",
+            "hex": "#44331e",
+            "lightness": 22.62088822706685
+          },
+          "rawLabMarker": {
+            "id": "ohuhu-maui-35",
+            "code": "35",
+            "hex": "#44331e",
+            "lightness": 22.62088822706685
+          },
+          "sourceLightnessMinusRim": 0,
+          "markerLightnessMinusRim": 0
+        }
+      },
+      "neighbors": [
+        {
+          "offset": [-1, -1],
+          "cell": [35, 22],
+          "occupied": true,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [144, 108.3125, 97.625],
+              "sampledLightness": 49.002679079686914,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": 1.7217232913178364,
+              "markerLightnessMinusRim": 1.401130880042146
+            },
+            "majority": {
+              "sampledRgb": [149.625, 109.125, 99.25],
+              "sampledLightness": 49.88109774938904,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -0.288064265584282,
+              "markerLightnessMinusRim": 1.401130880042146
+            },
+            "darkest": {
+              "sampledRgb": [144, 108.3125, 97.625],
+              "sampledLightness": 49.002679079686914,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": 8.660227705341704,
+              "markerLightnessMinusRim": 1.401130880042146
+            }
+          }
+        },
+        {
+          "offset": [0, -1],
+          "cell": [36, 22],
+          "occupied": true,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [146.8125, 107.375, 93.9375],
+              "sampledLightness": 48.992096716951366,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 1.7111409285822887,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [151.375, 112.625, 100.625],
+              "sampledLightness": 51.007877297034184,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 0.8387152820608605,
+              "markerLightnessMinusRim": 51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [146.8125, 107.375, 93.9375],
+              "sampledLightness": 48.992096716951366,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 8.649645342606156,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [1, -1],
+          "cell": [37, 22],
+          "occupied": true,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [152.75, 111.1875, 94.4375],
+              "sampledLightness": 50.65811082416195,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 3.3771550357928746,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [158.2, 116.1, 99.5],
+              "sampledLightness": 52.636207994169624,
+              "marker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-8",
+                "code": "8",
+                "hex": "#efa2af",
+                "lightness": 74.37489979300767
+              },
+              "sourceLightnessMinusRim": 2.4670459791962998,
+              "markerLightnessMinusRim": 51.75401156594082
+            },
+            "darkest": {
+              "sampledRgb": [152.75, 111.1875, 94.4375],
+              "sampledLightness": 50.65811082416195,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 10.315659449816742,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [-1, 0],
+          "cell": [35, 23],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [126.375, 99.3125, 87.9375],
+              "sampledLightness": 44.44931426457991,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -2.831641523789166,
+              "markerLightnessMinusRim": 1.401130880042146
+            },
+            "majority": {
+              "sampledRgb": [
+                135.1818181818182, 107.81818181818181, 96.54545454545455
+              ],
+              "sampledLightness": 47.89021252307969,
+              "marker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-45",
+                "code": "45",
+                "hex": "#453539",
+                "lightness": 24.022019107108996
+              },
+              "sourceLightnessMinusRim": -2.278949491893634,
+              "markerLightnessMinusRim": 1.401130880042146
+            },
+            "darkest": {
+              "sampledRgb": [94, 67, 55],
+              "sampledLightness": 31.04419348866802,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -9.298257885677188,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [1, 0],
+          "cell": [37, 23],
+          "occupied": true,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [136.6875, 95.1875, 77.3125],
+              "sampledLightness": 44.306780566929156,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -2.9741752214399213,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [129.625, 89.25, 70.75],
+              "sampledLightness": 41.77543848777965,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -8.393723527193671,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [136.6875, 95.1875, 77.3125],
+              "sampledLightness": 44.306780566929156,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 3.9643291925839463,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [-1, 1],
+          "cell": [35, 24],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [129.5, 90.3125, 79.5625],
+              "sampledLightness": 42.223718659762774,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -5.057237128606303,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [139.5, 98.2, 88.2],
+              "sampledLightness": 45.653251012443114,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -4.51591100253021,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [96, 65, 53],
+              "sampledLightness": 30.70000030366797,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": -9.64245107067724,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [0, 1],
+          "cell": [36, 24],
+          "occupied": true,
+          "edgeFlag": true,
+          "arms": {
+            "mean": {
+              "sampledRgb": [144.75, 104.4375, 89.4375],
+              "sampledLightness": 47.89989215197604,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 0.6189363636069629,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [151, 112.33333333333333, 98.44444444444444],
+              "sampledLightness": 50.842190440112134,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 0.6730284251388099,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [129, 86, 69],
+              "sampledLightness": 40.821444756873376,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 0.4789933825281665,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        },
+        {
+          "offset": [1, 1],
+          "cell": [37, 24],
+          "occupied": true,
+          "edgeFlag": false,
+          "arms": {
+            "mean": {
+              "sampledRgb": [149.875, 108.6875, 89.6875],
+              "sampledLightness": 49.589379998489264,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 2.3084242101201866,
+              "markerLightnessMinusRim": 0
+            },
+            "majority": {
+              "sampledRgb": [153.8, 112.1, 93.1],
+              "sampledLightness": 50.9833175823742,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 0.8141555674008742,
+              "markerLightnessMinusRim": 0
+            },
+            "darkest": {
+              "sampledRgb": [149.875, 108.6875, 89.6875],
+              "sampledLightness": 49.589379998489264,
+              "marker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "rawLabMarker": {
+                "id": "ohuhu-maui-35",
+                "code": "35",
+                "hex": "#44331e",
+                "lightness": 22.62088822706685
+              },
+              "sourceLightnessMinusRim": 9.246928624144054,
+              "markerLightnessMinusRim": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "trace": {
+    "description": "Manually observed upper/outer band only, not full lens circumference. Coordinates are zero-based target cells.",
+    "tracedCells": 13,
+    "occupiedCells": 13,
+    "table": [
+      {
+        "rim": [26, 21],
+        "eye": [27, 22],
+        "skin": [26, 19],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-46",
+              "code": "46",
+              "hex": "#47231c",
+              "lightness": 18.478454319890517
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 24.090094122389537,
+            "rimMinusSkinSourceLightness": -4.90401592190922,
+            "rimMinusEyeMarkerLightness": 55.896445473117154,
+            "rimMinusSkinMarkerLightness": 0
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-46",
+              "code": "46",
+              "hex": "#47231c",
+              "lightness": 18.478454319890517
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 30.828951386937128,
+            "rimMinusSkinSourceLightness": 2.1516025604560127,
+            "rimMinusEyeMarkerLightness": 55.896445473117154,
+            "rimMinusSkinMarkerLightness": 0
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-46",
+              "code": "46",
+              "hex": "#47231c",
+              "lightness": 18.478454319890517
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 12.1277953756355,
+            "rimMinusSkinSourceLightness": -17.09313959062785,
+            "rimMinusEyeMarkerLightness": -4.142433907176333,
+            "rimMinusSkinMarkerLightness": -55.896445473117154
+          }
+        }
+      },
+      {
+        "rim": [27, 21],
+        "eye": [28, 22],
+        "skin": [27, 19],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 0.6107567196741428,
+            "rimMinusSkinSourceLightness": -10.870027637149974,
+            "rimMinusEyeMarkerLightness": -1.401130880042146,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-46",
+              "code": "46",
+              "hex": "#47231c",
+              "lightness": 18.478454319890517
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": -7.290593390705986,
+            "rimMinusSkinSourceLightness": -18.338154620162804,
+            "rimMinusEyeMarkerLightness": -5.543564787218479,
+            "rimMinusSkinMarkerLightness": -55.896445473117154
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-46",
+              "code": "46",
+              "hex": "#47231c",
+              "lightness": 18.478454319890517
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 2.8333673400357995,
+            "rimMinusSkinSourceLightness": -10.10645574181465,
+            "rimMinusEyeMarkerLightness": -4.142433907176333,
+            "rimMinusSkinMarkerLightness": -4.142433907176333
+          }
+        }
+      },
+      {
+        "rim": [28, 21],
+        "eye": [28, 22],
+        "skin": [28, 19],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 4.723098046365408,
+            "rimMinusSkinSourceLightness": -9.7064432828396,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -50.352880685898675
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": -4.789523306849638,
+            "rimMinusSkinSourceLightness": -17.199046109172947,
+            "rimMinusEyeMarkerLightness": -1.401130880042146,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 4.69958284668764,
+            "rimMinusSkinSourceLightness": -11.776291394964794,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          }
+        }
+      },
+      {
+        "rim": [29, 21],
+        "eye": [29, 22],
+        "skin": [29, 19],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 16.974410794873016,
+            "rimMinusSkinSourceLightness": 6.467605376115358,
+            "rimMinusEyeMarkerLightness": 50.352880685898675,
+            "rimMinusSkinMarkerLightness": 0
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 24.26423095800022,
+            "rimMinusSkinSourceLightness": 13.55683202461961,
+            "rimMinusEyeMarkerLightness": 50.352880685898675,
+            "rimMinusSkinMarkerLightness": 51.75401156594082
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 12.048923012258847,
+            "rimMinusSkinSourceLightness": 3.1421518208885217,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": 1.401130880042146
+          }
+        }
+      },
+      {
+        "rim": [30, 21],
+        "eye": [30, 22],
+        "skin": [30, 19],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-18",
+              "code": "18",
+              "hex": "#4b5f71",
+              "lightness": 39.36418150847979
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 14.3172159416727,
+            "rimMinusSkinSourceLightness": 2.4007260004776043,
+            "rimMinusEyeMarkerLightness": 15.342162401370793,
+            "rimMinusSkinMarkerLightness": -35.01071828452788
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 21.688863254061225,
+            "rimMinusSkinSourceLightness": 6.338757699466015,
+            "rimMinusEyeMarkerLightness": 50.352880685898675,
+            "rimMinusSkinMarkerLightness": 0
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 4.04774380567094,
+            "rimMinusSkinSourceLightness": -6.580972205537307,
+            "rimMinusEyeMarkerLightness": -1.401130880042146,
+            "rimMinusSkinMarkerLightness": 0
+          }
+        }
+      },
+      {
+        "rim": [31, 21],
+        "eye": [31, 22],
+        "skin": [31, 19],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 14.265808417567044,
+            "rimMinusSkinSourceLightness": -8.82032379428076,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -50.352880685898675
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 23.396057745436302,
+            "rimMinusSkinSourceLightness": -4.601528290312594,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -50.352880685898675
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-48",
+              "code": "48",
+              "hex": "#331b15",
+              "lightness": 12.87253014663678
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 16.190612457879798,
+            "rimMinusSkinSourceLightness": -20.554696390658066,
+            "rimMinusEyeMarkerLightness": 9.74835808043007,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          }
+        }
+      },
+      {
+        "rim": [32, 21],
+        "eye": [32, 22],
+        "skin": [32, 19],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 15.64581001341383,
+            "rimMinusSkinSourceLightness": -6.737724271746252,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -50.352880685898675
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-48",
+              "code": "48",
+              "hex": "#331b15",
+              "lightness": 12.87253014663678
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 29.50659685447652,
+            "rimMinusSkinSourceLightness": -0.3148414459386686,
+            "rimMinusEyeMarkerLightness": 11.149488960472215,
+            "rimMinusSkinMarkerLightness": 1.401130880042146
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-48",
+              "code": "48",
+              "hex": "#331b15",
+              "lightness": 12.87253014663678
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 19.94806287109174,
+            "rimMinusSkinSourceLightness": -17.96522080251068,
+            "rimMinusEyeMarkerLightness": 9.74835808043007,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          }
+        }
+      },
+      {
+        "rim": [33, 21],
+        "eye": [33, 22],
+        "skin": [33, 19],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 9.596920063559075,
+            "rimMinusSkinSourceLightness": -0.7196370473845946,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -50.352880685898675
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": -5.883619733811273,
+            "rimMinusSkinSourceLightness": -6.050266825808862,
+            "rimMinusEyeMarkerLightness": -1.401130880042146,
+            "rimMinusSkinMarkerLightness": 0
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-48",
+              "code": "48",
+              "hex": "#331b15",
+              "lightness": 12.87253014663678
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 22.198195151315325,
+            "rimMinusSkinSourceLightness": -10.457734475481708,
+            "rimMinusEyeMarkerLightness": 9.74835808043007,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          }
+        }
+      },
+      {
+        "rim": [34, 22],
+        "eye": [34, 23],
+        "skin": [34, 20],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 19.139350244568824,
+            "rimMinusSkinSourceLightness": 2.0216100876216245,
+            "rimMinusEyeMarkerLightness": 1.401130880042146,
+            "rimMinusSkinMarkerLightness": 1.401130880042146
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 26.247291149454348,
+            "rimMinusSkinSourceLightness": 5.964744192378774,
+            "rimMinusEyeMarkerLightness": 51.75401156594082,
+            "rimMinusSkinMarkerLightness": 51.75401156594082
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 9.690710189495597,
+            "rimMinusSkinSourceLightness": -2.8341644793008953,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": 0
+          }
+        }
+      },
+      {
+        "rim": [35, 22],
+        "eye": [35, 23],
+        "skin": [36, 20],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 4.5533648151070025,
+            "rimMinusSkinSourceLightness": -11.268814192069783,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -50.352880685898675
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 1.9908852263093522,
+            "rimMinusSkinSourceLightness": -7.61994670793311,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -50.352880685898675
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 17.958485591018892,
+            "rimMinusSkinSourceLightness": -5.49994922847894,
+            "rimMinusEyeMarkerLightness": 1.401130880042146,
+            "rimMinusSkinMarkerLightness": -50.352880685898675
+          }
+        }
+      },
+      {
+        "rim": [36, 23],
+        "eye": [35, 23],
+        "skin": [37, 22],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 2.831641523789166,
+            "rimMinusSkinSourceLightness": -3.3771550357928746,
+            "rimMinusEyeMarkerLightness": -1.401130880042146,
+            "rimMinusSkinMarkerLightness": 0
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-45",
+              "code": "45",
+              "hex": "#453539",
+              "lightness": 24.022019107108996
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 2.278949491893634,
+            "rimMinusSkinSourceLightness": -2.4670459791962998,
+            "rimMinusEyeMarkerLightness": -1.401130880042146,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "rimMinusEyeSourceLightness": 9.298257885677188,
+            "rimMinusSkinSourceLightness": -10.315659449816742,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": 0
+          }
+        }
+      },
+      {
+        "rim": [37, 23],
+        "eye": [36, 24],
+        "skin": [38, 22],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": -3.593111585046884,
+            "rimMinusSkinSourceLightness": -10.801464626266743,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": -9.066751952332481,
+            "rimMinusSkinSourceLightness": -12.548904690518569,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 3.48533581005578,
+            "rimMinusSkinSourceLightness": -10.801464626266743,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          }
+        }
+      },
+      {
+        "rim": [37, 24],
+        "eye": [36, 24],
+        "skin": [38, 24],
+        "occupied": [true, true, true],
+        "arms": {
+          "mean": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-27",
+              "code": "27",
+              "hex": "#eea878",
+              "lightness": 74.53536295677384
+            },
+            "rimMinusEyeSourceLightness": 1.6894878465132237,
+            "rimMinusSkinSourceLightness": -5.9695511663390874,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -51.91447472970699
+          },
+          "majority": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-8",
+              "code": "8",
+              "hex": "#efa2af",
+              "lightness": 74.37489979300767
+            },
+            "rimMinusEyeSourceLightness": 0.14112714226206435,
+            "rimMinusSkinSourceLightness": -5.382586713742242,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -51.75401156594082
+          },
+          "darkest": {
+            "rimMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "eyeMarker": {
+              "id": "ohuhu-maui-35",
+              "code": "35",
+              "hex": "#44331e",
+              "lightness": 22.62088822706685
+            },
+            "skinMarker": {
+              "id": "ohuhu-maui-27",
+              "code": "27",
+              "hex": "#eea878",
+              "lightness": 74.53536295677384
+            },
+            "rimMinusEyeSourceLightness": 8.767935241615888,
+            "rimMinusSkinSourceLightness": -5.9695511663390874,
+            "rimMinusEyeMarkerLightness": 0,
+            "rimMinusSkinMarkerLightness": -51.91447472970699
+          }
+        }
+      }
+    ]
+  },
+  "paletteCheck": {
+    "existingSeparatedNeighborPairs": 16,
+    "totalNeighborPairs": 26,
+    "weightedSampledRimCells": 13,
+    "rimCellsAddedBeyondProductionStride": 7,
+    "lockedArmsSeparatedNeighborPairs": {
+      "mean": 16,
+      "majority": 19,
+      "darkest": 17
+    },
+    "weighting": "8× on sampled occupied rim cells",
+    "weightedPalette": [
+      {
+        "id": "ohuhu-maui-93",
+        "code": "93",
+        "hex": "#090c0f",
+        "lightness": 3.2112090153625665
+      },
+      {
+        "id": "ohuhu-maui-48",
+        "code": "48",
+        "hex": "#331b15",
+        "lightness": 12.87253014663678
+      },
+      {
+        "id": "ohuhu-maui-46",
+        "code": "46",
+        "hex": "#47231c",
+        "lightness": 18.478454319890517
+      },
+      {
+        "id": "ohuhu-maui-35",
+        "code": "35",
+        "hex": "#44331e",
+        "lightness": 22.62088822706685
+      },
+      {
+        "id": "ohuhu-maui-45",
+        "code": "45",
+        "hex": "#453539",
+        "lightness": 24.022019107108996
+      },
+      {
+        "id": "ohuhu-maui-17",
+        "code": "17",
+        "hex": "#6c1b35",
+        "lightness": 24.4176998410369
+      },
+      {
+        "id": "ohuhu-maui-18",
+        "code": "18",
+        "hex": "#4b5f71",
+        "lightness": 39.36418150847979
+      },
+      {
+        "id": "ohuhu-maui-8",
+        "code": "8",
+        "hex": "#efa2af",
+        "lightness": 74.37489979300767
+      },
+      {
+        "id": "ohuhu-maui-27",
+        "code": "27",
+        "hex": "#eea878",
+        "lightness": 74.53536295677384
+      }
+    ],
+    "weightedPairsSeparated": 16,
+    "weightedChangedOccupiedCells": 0,
+    "lockedArmsLightnessPolarity": {
+      "mean": {
+        "eye": {
+          "agrees": 4,
+          "reversed": 2,
+          "sameInkLightness": 7,
+          "sameSourceLightness": 0
+        },
+        "skin": {
+          "agrees": 9,
+          "reversed": 1,
+          "sameInkLightness": 3,
+          "sameSourceLightness": 0
+        }
+      },
+      "majority": {
+        "eye": {
+          "agrees": 8,
+          "reversed": 1,
+          "sameInkLightness": 4,
+          "sameSourceLightness": 0
+        },
+        "skin": {
+          "agrees": 9,
+          "reversed": 1,
+          "sameInkLightness": 3,
+          "sameSourceLightness": 0
+        }
+      },
+      "darkest": {
+        "eye": {
+          "agrees": 4,
+          "reversed": 3,
+          "sameInkLightness": 6,
+          "sameSourceLightness": 0
+        },
+        "skin": {
+          "agrees": 10,
+          "reversed": 0,
+          "sameInkLightness": 3,
+          "sameSourceLightness": 0
+        }
+      }
+    },
+    "additionalInkBySamplingArm": {
+      "mean": {
+        "additionsTested": 51,
+        "additionsThatChangeReferenceCells": 0,
+        "additionsThatSeparateACollision": 0,
+        "hypothetical": {
+          "ink": {
+            "id": "ohuhu-maui-20",
+            "code": "20",
+            "hex": "#3e4759",
+            "lightness": 30.03875116191619
+          },
+          "recovered": 0,
+          "separatedPairs": 16,
+          "nearestCostMargin": 212.94523898536465,
+          "changedReferenceCells": 0,
+          "budget": 12,
+          "candidatePaletteSize": 10,
+          "changedOccupiedCells": 0,
+          "lightnessPolarity": {
+            "eye": {
+              "agrees": 4,
+              "reversed": 2,
+              "sameInkLightness": 7,
+              "sameSourceLightness": 0
+            },
+            "skin": {
+              "agrees": 9,
+              "reversed": 1,
+              "sameInkLightness": 3,
+              "sameSourceLightness": 0
+            }
+          }
+        }
+      },
+      "majority": {
+        "additionsTested": 51,
+        "additionsThatChangeReferenceCells": 0,
+        "additionsThatSeparateACollision": 0,
+        "hypothetical": {
+          "ink": {
+            "id": "ohuhu-maui-20",
+            "code": "20",
+            "hex": "#3e4759",
+            "lightness": 30.03875116191619
+          },
+          "recovered": 0,
+          "separatedPairs": 19,
+          "nearestCostMargin": 153.50990113254375,
+          "changedReferenceCells": 0,
+          "budget": 12,
+          "candidatePaletteSize": 10,
+          "changedOccupiedCells": 0,
+          "lightnessPolarity": {
+            "eye": {
+              "agrees": 8,
+              "reversed": 1,
+              "sameInkLightness": 4,
+              "sameSourceLightness": 0
+            },
+            "skin": {
+              "agrees": 9,
+              "reversed": 1,
+              "sameInkLightness": 3,
+              "sameSourceLightness": 0
+            }
+          }
+        }
+      },
+      "darkest": {
+        "additionsTested": 51,
+        "additionsThatChangeReferenceCells": 0,
+        "additionsThatSeparateACollision": 0,
+        "hypothetical": {
+          "ink": {
+            "id": "ohuhu-maui-20",
+            "code": "20",
+            "hex": "#3e4759",
+            "lightness": 30.03875116191619
+          },
+          "recovered": 0,
+          "separatedPairs": 17,
+          "nearestCostMargin": 241.2533757119479,
+          "changedReferenceCells": 0,
+          "budget": 12,
+          "candidatePaletteSize": 10,
+          "changedOccupiedCells": 0,
+          "lightnessPolarity": {
+            "eye": {
+              "agrees": 4,
+              "reversed": 3,
+              "sameInkLightness": 6,
+              "sameSourceLightness": 0
+            },
+            "skin": {
+              "agrees": 10,
+              "reversed": 0,
+              "sameInkLightness": 3,
+              "sameSourceLightness": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

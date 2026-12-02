@@ -1,0 +1,74 @@
+{
+  "situation-room": {
+    "dotLayout": "regular",
+    "maskOn": [1839, 1887],
+    "addedCenters": 48,
+    "marks": [1839, 1887],
+    "fixedInks": ["93", "48", "46", "35", "45", "17", "18", "8", "27"],
+    "roi": {
+      "sourceBox": [64, 76, 84, 96],
+      "marks": [9, 10]
+    },
+    "templeAdded": [
+      {
+        "x": 19,
+        "y": 21,
+        "support": 2
+      }
+    ],
+    "templeCenters": [
+      {
+        "cell": 1279,
+        "code": "8"
+      }
+    ]
+  },
+  "astronaut-full": {
+    "dotLayout": "regular",
+    "maskOn": [2699, 2897],
+    "addedCenters": 198,
+    "marks": [2699, 2897],
+    "fixedInks": [
+      "93",
+      "48",
+      "35",
+      "45",
+      "17",
+      "1",
+      "18",
+      "81",
+      "39",
+      "24",
+      "8",
+      "27"
+    ],
+    "roi": {
+      "sourceBox": [88, 44, 124, 88],
+      "marks": [52, 72]
+    }
+  },
+  "quest-pale-suit": {
+    "dotLayout": "regular",
+    "maskOn": [3016, 3383],
+    "addedCenters": 367,
+    "marks": [3016, 3383],
+    "fixedInks": [
+      "93",
+      "48",
+      "46",
+      "35",
+      "45",
+      "20",
+      "1",
+      "18",
+      "39",
+      "82",
+      "8",
+      "27"
+    ],
+    "roi": {
+      "sourceBox": [36, 180, 92, 244],
+      "marks": [130, 170]
+    }
+  }
+}
