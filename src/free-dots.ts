@@ -47,6 +47,7 @@ export function freeDotMarks(
   a: Artwork,
   s: Settings,
   g: DotGeometry,
+  shapeMask?: number[],
 ): DotMark[] {
   const field = a.dotField || {
     width: a.width,
@@ -61,20 +62,21 @@ export function freeDotMarks(
   const min = (s.minDot * 72) / 25.4,
     max = (s.diameter * 72) / 25.4;
   if (g.pitch <= 0 || min > max) return [];
+  const occupancy = shapeMask ?? field.assignments;
   const clearance = new Float32Array(w * h).fill(w + h);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = y * w + x,
-        color = field.assignments[i];
+        color = occupancy[i];
       if (
         !x ||
         !y ||
         x === w - 1 ||
         y === h - 1 ||
-        field.assignments[i - 1] !== color ||
-        field.assignments[i + 1] !== color ||
-        field.assignments[i - w] !== color ||
-        field.assignments[i + w] !== color
+        occupancy[i - 1] !== color ||
+        occupancy[i + 1] !== color ||
+        occupancy[i - w] !== color ||
+        occupancy[i + w] !== color
       )
         clearance[i] = 0.5;
     }
@@ -110,7 +112,7 @@ export function freeDotMarks(
       portraitDetail?.evidence ??
       (reference ? a.dotField?.portraitV1 : undefined),
     spacing = reference ? 1.35 : 1,
-    gap = reference ? 1.2 : 0.6;
+    gap = reference ? 1.2 : shapeMask ? detailGap : 0.6;
   const labels = reference
       ? labelLength(a.palette)
       : Math.max(1, letter(a.palette.length - 1).length),
@@ -121,6 +123,14 @@ export function freeDotMarks(
     bucketSize = Math.max(
       max * (reference ? 2.3 : 1.7),
       portraitV3 ? maxFootprint * spacing + gap : 1,
+      shapeMask
+        ? Math.max(
+            maxFootprint,
+            fontFor(max) * Math.hypot(0.67 * labels, 0.75),
+          ) *
+            spacing +
+            gap
+        : 1,
     ),
     bucketColumns = Math.ceil(width / bucketSize),
     bucketRows = Math.ceil(height / bucketSize),
@@ -164,15 +174,16 @@ export function freeDotMarks(
         const dx = Math.max(x - fx, 0, fx - x - 1) / rx,
           dy = Math.max(y - fy, 0, fy - y - 1) / ry;
         if (dx * dx + dy * dy >= 1) continue;
-        if (ink < 0) return 0;
-        if (!matches[ink]) fullySupported = false;
+        if (ink < 0 && !shapeMask) return 0;
+        const agrees = shapeMask ? shapeMask[y * w + x] === 1 : matches[ink];
+        if (!agrees) fullySupported = false;
         let weight = 0;
         for (const oy of [0.25, 0.75])
           for (const ox of [0.25, 0.75])
             if (((x + ox - fx) / rx) ** 2 + ((y + oy - fy) / ry) ** 2 < 1)
               weight++;
         covered += weight;
-        if (matches[ink]) supported += weight;
+        if (agrees) supported += weight;
       }
     // A subcell-sized disk can fall between all four sample points.
     const coverage = covered ? supported / covered : Number(fullySupported);
@@ -230,7 +241,11 @@ export function freeDotMarks(
       }
   }
   const ordered = candidates
-    .filter((c) => field.assignments[c.fieldCell] >= 0)
+    .filter((c) =>
+      shapeMask
+        ? shapeMask[c.fieldCell] === 1 && a.assignments[c.cell] >= 0
+        : field.assignments[c.fieldCell] >= 0,
+    )
     .sort(
       (a, b) =>
         b.priority - a.priority ||
@@ -238,7 +253,9 @@ export function freeDotMarks(
         a.i - b.i,
     );
   for (const c of ordered) {
-    const color = field.assignments[c.fieldCell];
+    const color = shapeMask
+      ? a.assignments[c.cell]
+      : field.assignments[c.fieldCell];
     const reserved = c.priority > 0;
     const diameter = reserved
       ? min
@@ -284,9 +301,11 @@ export function freeDotMarks(
     // Reserved centers have already passed the minimum-size disk check.
     // For their neighboring facial tones, nearby inks can support a single mark.
     if (!(portraitDetail && reserved)) {
-      const fits = portraitDetail?.toneArea[c.cell]
-        ? diskCoverage(c.u * w, c.v * h, diameter, color, 0.78) > 0
-        : legacyDiskFits(c.u * w, c.v * h, diameter, color, reserved);
+      const fits = shapeMask
+        ? diskCoverage(c.u * w, c.v * h, diameter, color, 0.4) > 0
+        : portraitDetail?.toneArea[c.cell]
+          ? diskCoverage(c.u * w, c.v * h, diameter, color, 0.78) > 0
+          : legacyDiskFits(c.u * w, c.v * h, diameter, color, reserved);
       if (!fits) continue;
     }
     const mark = {

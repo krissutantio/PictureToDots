@@ -36,6 +36,7 @@ export type ShapeMaskSettings = {
   local: number;
   coverage: number;
   minSpeck: number;
+  adaptive?: 1;
 };
 
 export type Settings = {
@@ -135,6 +136,7 @@ export type Artwork = {
     portraitV1?: number[];
     portraitV2?: { evidence: number[]; toneArea: number[] };
     backgroundQuietV1?: number[];
+    shapeMaskV1?: number[];
     portraitV3?: { evidence: number[]; toneArea: number[] };
   };
   diagnostics?: {

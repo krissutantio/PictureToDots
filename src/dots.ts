@@ -29,6 +29,16 @@ const hash = (n: number) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 
+export function usesAdaptiveShapeMask(a: Artwork, s: Settings): boolean {
+  return (
+    a.shapeMaskVersion === 1 &&
+    s.shapeMask?.adaptive === 1 &&
+    s.dotLayout === "adaptive" &&
+    s.dotLayoutVersion >= 2 &&
+    !!a.dotField?.shapeMaskV1
+  );
+}
+
 /** Physical positions in points, derived from unedited saved artwork. */
 export function dotMarks(
   a: Artwork,
@@ -49,6 +59,7 @@ export function dotMarks(
     );
   }
   const masked = a.shapeMaskVersion === 1;
+  const adaptiveMask = usesAdaptiveShapeMask(a, s);
   const key = JSON.stringify([
     s.dotLayout,
     s.dotLayoutVersion,
@@ -56,6 +67,7 @@ export function dotMarks(
     s.minDot,
     s.stagger,
     g,
+    adaptiveMask,
   ]);
   const existing = cache.get(a)?.get(key);
   if (existing) return existing;
@@ -64,7 +76,7 @@ export function dotMarks(
     s.dotLayoutVersion === 3
       ? labelLength(a.palette)
       : Math.max(1, letter(a.palette.length - 1).length);
-  if (s.dotLayout !== "adaptive" || masked) {
+  if (s.dotLayout !== "adaptive" || (masked && !adaptiveMask)) {
     a.assignments.forEach((color, cell) => {
       if (masked && color < 0) return;
       const font = Math.min(g.font, (g.pitch * 0.75) / (0.67 * labels));
@@ -91,7 +103,14 @@ export function dotMarks(
       });
     });
   } else if (s.dotLayoutVersion >= 2) {
-    result.push(...freeDotMarks(a, s, g));
+    result.push(
+      ...freeDotMarks(
+        a,
+        s,
+        g,
+        adaptiveMask ? a.dotField?.shapeMaskV1 : undefined,
+      ),
+    );
   } else {
     const minDiameter = (s.minDot * 72) / 25.4,
       maxDiameter = (s.diameter * 72) / 25.4;
@@ -241,12 +260,22 @@ export function dotPlacementWarnings(
   s: Settings,
   g: DotGeometry,
 ): string[] {
-  if (a.shapeDots || a.shapeMaskVersion === 1 || s.dotLayout !== "adaptive")
+  const mask = usesAdaptiveShapeMask(a, s)
+    ? a.dotField?.shapeMaskV1
+    : undefined;
+  if (
+    a.shapeDots ||
+    s.dotLayout !== "adaptive" ||
+    (a.shapeMaskVersion === 1 && !mask)
+  )
     return [];
   const marks = dotMarks(a, s, g),
     cached = warningCache.get(marks);
   if (cached) return cached;
   const field = s.dotLayoutVersion >= 2 && a.dotField ? a.dotField : a;
+  const groups = mask
+    ? mask.map((value) => (value ? 0 : -1))
+    : field.assignments;
   const represented = new Set(
       marks.map(
         (m) =>
@@ -261,10 +290,10 @@ export function dotPlacementWarnings(
           ),
       ),
     ),
-    seen = new Uint8Array(field.assignments.length);
+    seen = new Uint8Array(groups.length);
   let missing = 0;
-  for (let start = 0; start < field.assignments.length; start++) {
-    if (seen[start] || field.assignments[start] < 0) continue;
+  for (let start = 0; start < groups.length; start++) {
+    if (seen[start] || groups[start] < 0) continue;
     seen[start] = 1;
     const queue = [start];
     let covered = false;
@@ -279,10 +308,7 @@ export function dotPlacementWarnings(
         ...(y ? [cell - field.width] : []),
         ...(y < field.height - 1 ? [cell + field.width] : []),
       ]) {
-        if (
-          !seen[next] &&
-          field.assignments[next] === field.assignments[start]
-        ) {
+        if (!seen[next] && groups[next] === groups[start]) {
           seen[next] = 1;
           queue.push(next);
         }
@@ -292,7 +318,7 @@ export function dotPlacementWarnings(
   }
   const warnings = missing
     ? [
-        `${missing} color regions have no adaptive mark at these physical sizes. Increase page size, adjust dot sizes, or use Regular grid to review small details.`,
+        `${missing} ${mask ? "mask" : "color"} regions have no adaptive mark at these physical sizes. Increase page size, adjust dot sizes, or use Regular grid to review small details.`,
       ]
     : [];
   warningCache.set(marks, warnings);

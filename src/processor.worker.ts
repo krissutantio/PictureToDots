@@ -98,6 +98,32 @@ self.onmessage = ({ data: job }) => {
           undefined,
           { occupancy, colors },
         );
+        if (
+          settings.shapeMask.adaptive === 1 &&
+          settings.dotLayout === "adaptive" &&
+          settings.dotLayoutVersion >= 2
+        ) {
+          const coarseCell = (index: number) => {
+            const x = index % w;
+            const y = Math.floor(index / w);
+            return (
+              Math.floor(((y + 0.5) * job.height) / h) * job.width +
+              Math.floor(((x + 0.5) * job.width) / w)
+            );
+          };
+          art.dotField = {
+            width: w,
+            height: h,
+            assignments: Array.from(
+              { length: w * h },
+              (_, i) => art.assignments[coarseCell(i)],
+            ),
+            shapeMaskV1: Array.from(
+              { length: w * h },
+              (_, i) => occupancy[coarseCell(i)],
+            ),
+          };
+        }
         return art;
       }
       if (settings.mode === "dots" && settings.shapeDots)

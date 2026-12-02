@@ -220,6 +220,52 @@ describe("shape mask integration", () => {
     ).toEqual([85, 85, 85, 255, 255, 255]);
   });
 
+  it("allows a supported adaptive dot to straddle paper only behind the version gate", async () => {
+    const w = 40,
+      h = 16;
+    const data = image(4 * w, 4 * h, (x) =>
+      gray(Math.floor(x / 4) === 20 ? 0 : 255),
+    );
+    const s: Settings = {
+      ...defaults,
+      width: 3,
+      height: 7,
+      columns: w,
+      colors: 1,
+      shapeMask: { ...options, adaptive: 1 },
+    };
+    const art = await workerArt(data, w, h, s);
+    const g = geometry(s, w, h);
+    expect(art.dotField?.shapeMaskV1).toBeDefined();
+    const marks = dotMarks(art, s, g);
+    expect(marks.length).toBeGreaterThan(0);
+    expect(marks.every((m) => m.cell % w === 20 && m.color === 0)).toBe(true);
+    expect(marks.some((m) => m.diameter > g.pitch)).toBe(true);
+    expect(marks.every((mark) => mark.diameter >= (s.minDot * 72) / 25.4)).toBe(
+      true,
+    );
+    for (const [i, mark] of marks.entries())
+      for (const other of marks.slice(0, i))
+        expect(
+          Math.hypot(mark.x - other.x, mark.y - other.y) + 1e-8,
+        ).toBeGreaterThanOrEqual(
+          (1.35 * (mark.footprint + other.footprint)) / 2 + 1.2,
+        );
+    const gated = dotMarks({ ...art, shapeMaskVersion: undefined }, s, g);
+    expect(gated).toEqual(
+      dotMarks(
+        {
+          ...art,
+          dotField: { ...art.dotField!, shapeMaskV1: undefined },
+          shapeMaskVersion: undefined,
+        },
+        s,
+        g,
+      ),
+    );
+    expect(gated).toHaveLength(0);
+  });
+
   it("keeps a legacy unmasked conversion free of the new fields", () => {
     const pixels = image(2, 2, (x, y) => gray(x === y ? 0 : 255));
     const s = { ...defaults, colors: 1, smoothing: 0 };

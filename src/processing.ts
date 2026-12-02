@@ -1,4 +1,4 @@
-import { dotMarks } from "./dots";
+import { dotMarks, usesAdaptiveShapeMask } from "./dots";
 import { letter } from "./types";
 import type { FeatureData } from "./subject-types";
 import type { Artwork, Marker, Region, Settings } from "./types";
@@ -455,7 +455,10 @@ export function printWarnings(s: Settings, a: Artwork): string[] {
   const warnings: string[] = [];
   if (g.pitch <= 0) warnings.push("Margins leave no printable area.");
   const marks = s.mode === "dots" ? dotMarks(a, s, g) : [];
-  const adaptive = a.shapeMaskVersion !== 1 && s.dotLayout === "adaptive";
+  const adaptive =
+    a.shapeMaskVersion === 1
+      ? usesAdaptiveShapeMask(a, s)
+      : s.dotLayout === "adaptive";
   if (
     s.mode === "dots" &&
     (a.shapeDots || adaptive
