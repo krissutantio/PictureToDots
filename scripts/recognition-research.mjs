@@ -29,6 +29,9 @@ const { values } = parseArgs({
     fields: { type: "boolean" },
     print: { type: "boolean" },
     "per-face": { type: "boolean" },
+    "eyewear-preserve": { type: "boolean" },
+    "eyewear-close-crop": { type: "boolean" },
+    "shape-mask": { type: "string" },
     brush: { type: "boolean" },
   },
 });
@@ -48,6 +51,25 @@ const parsePage = (option) => {
 };
 const cropPage = parsePage("crop-page");
 const proofPage = parsePage("page");
+const maskLayout = values["shape-mask"];
+if (maskLayout)
+  assert(
+    ["regular", "adaptive"].includes(maskLayout) &&
+      !values.brush &&
+      !values["per-face"] &&
+      !values.arms &&
+      values.baseline === "src",
+    "Use --shape-mask regular|adaptive without brush, per-face or overlay arms",
+  );
+const maskFixtures = new Set([
+  "astronaut-full",
+  "cat",
+  "rocket",
+  "coffee-wood",
+  "quest-pale-suit",
+  "situation-room",
+  "apollo11-crew",
+]);
 const fixtures = [
   ["astronaut-close", "astronaut.png", { cx: 0.435, cy: 0.28, zoom: 1.86 }],
   ["astronaut-full", "astronaut.png"],
@@ -67,6 +89,9 @@ const fixtures = [
     "astronaut.png",
     { cx: 0.5, cy: 0.5, zoom: 0.8, allowOutside: true },
   ],
+  ["situation-room", "situation-room.jpg"],
+  ["apollo11-crew", "apollo11-crew.jpg", { cx: 0.5, cy: 0.47, zoom: 1 }],
+  ["quest-pale-suit", "quest-pale-suit.jpg", { cx: 0.43, cy: 0.5, zoom: 1 }],
   ["cat", "chelsea.png"],
   ["coffee-wood", "coffee.png"],
   ["rocket", "rocket.jpg"],
@@ -93,19 +118,38 @@ const brushOnlyFixtures = new Set([
 const selected = fixtures.filter(
   ([id]) =>
     values.only?.includes(id) ??
-    (values.brush
-      ? !explicitBrushFixtures.has(id) && brushFixtures.has(id)
-      : !brushOnlyFixtures.has(id)),
+    (maskLayout
+      ? maskFixtures.has(id)
+      : values.brush
+        ? !explicitBrushFixtures.has(id) && brushFixtures.has(id)
+        : !["apollo11-crew", "situation-room"].includes(id) &&
+          id !== "quest-pale-suit" &&
+          !brushOnlyFixtures.has(id)),
 );
 assert(selected.length, "No matching fixtures");
 if (values["per-face"])
   assert(
     selected.length === 1 &&
-      selected[0][0] === "sideways-pair" &&
+      ["sideways-pair", "apollo11-crew", "situation-room"].includes(
+        selected[0][0],
+      ) &&
       !values.brush &&
       !values.arms &&
       values.baseline === "src",
-    "Use --per-face with --only sideways-pair and without brush or overlay arms",
+    "Use --per-face with exactly one per-face fixture and without brush or overlay arms",
+  );
+if (values["eyewear-preserve"])
+  assert(
+    values["per-face"] && selected[0][0] === "situation-room",
+    "Use --eyewear-preserve with --per-face --only situation-room",
+  );
+if (values["eyewear-close-crop"])
+  assert(
+    values["eyewear-preserve"] ||
+      (maskLayout &&
+        selected.length === 1 &&
+        selected[0][0] === "situation-room"),
+    "Use --eyewear-close-crop with a Situation Room Preserve or Shape mask proof",
   );
 if (values.brush) {
   for (const id of values.only ?? []) {
@@ -120,25 +164,44 @@ for (const name of reservedNames) {
   assert(!Object.hasOwn(arms, name), `The ${name} arm name is reserved`);
 }
 const variants = Object.entries({ baseline: {}, ...arms });
-const proofArms = values["per-face"]
-  ? [
-      ["baseline", "baseline"],
-      ["upper-original", "baseline"],
-      ["lower-original", "baseline"],
-    ]
-  : values.brush
+const proofArms = maskLayout
+  ? ["baseline", "threshold", "dither"].map((arm) => [arm, "baseline"])
+  : values["per-face"]
     ? [
-        ["control", "baseline"],
-        ["correction", "baseline"],
-        ...Object.keys(arms).map((arm) => [arm, arm]),
+        ["baseline", "baseline"],
+        ...(selected[0][0] === "sideways-pair"
+          ? [
+              ["upper-original", "baseline"],
+              ["lower-original", "baseline"],
+            ]
+          : selected[0][0] === "situation-room"
+            ? [
+                [
+                  values["eyewear-preserve"]
+                    ? "glasses-preserve"
+                    : "unframed-original",
+                  "baseline",
+                ],
+                ["glasses-original", "baseline"],
+              ]
+            : [
+                ["left-original", "baseline"],
+                ["right-original", "baseline"],
+              ]),
       ]
-    : variants.map(([arm]) => [arm, arm]);
+    : values.brush
+      ? [
+          ["control", "baseline"],
+          ["correction", "baseline"],
+          ...Object.keys(arms).map((arm) => [arm, arm]),
+        ]
+      : variants.map(([arm]) => [arm, arm]);
 const palette = JSON.parse(await readFile("src/palettes.json", "utf8"));
 const output = resolve(values.output);
 const origin = "http://127.0.0.1:5173";
 await mkdir(output, { recursive: true });
 let sandbox;
-if (!values["per-face"]) {
+if (!values["per-face"] && !maskLayout) {
   await mkdir("test-results", { recursive: true });
   sandbox = await mkdtemp("test-results/recognition-modules-");
 }
@@ -176,7 +239,13 @@ try {
   await page.goto(`${origin}/recognition-proof`);
   const baseline = moduleRoot("baseline");
   const summary = {
-    settings: { ...proofPage, columns: 60, minDot: 2, diameter: 3.2 },
+    settings: {
+      ...proofPage,
+      columns: 60,
+      minDot: 2,
+      diameter: maskLayout ? 2.6 : 3.2,
+    },
+    maskLayout,
     cropPage,
     baseline: resolve(values.baseline),
     arms,
@@ -186,8 +255,11 @@ try {
   for (const [
     id,
     filename,
-    framing = { cx: 0.5, cy: 0.5, zoom: 1 },
+    defaultFraming = { cx: 0.5, cy: 0.5, zoom: 1 },
   ] of selected) {
+    const framing = values["eyewear-close-crop"]
+      ? { cx: 0.79, cy: 0.27, zoom: 2.5 }
+      : defaultFraming;
     const mime = filename.endsWith(".jpg") ? "image/jpeg" : "image/png";
     const source = `data:${mime};base64,${(await readFile(join("tests/fixtures", filename))).toString("base64")}`;
     const detection = await page.evaluate(prepareFixture, {
@@ -199,21 +271,42 @@ try {
       cropPage,
     });
     const expectedFaces =
-      id === "sideways-pair" ? 2 : id.startsWith("astronaut") ? 1 : 0;
+      id === "sideways-pair"
+        ? 2
+        : id === "apollo11-crew"
+          ? 3
+          : id.startsWith("astronaut")
+            ? 1
+            : 0;
     assert.equal(detection.status, "ready", detection.message);
-    assert.equal(detection.faces.length, expectedFaces, `${id} face count`);
+    if (id === "situation-room")
+      assert(
+        detection.faces.length >= 2,
+        `${id} requires at least two detected faces`,
+      );
+    else
+      assert.equal(detection.faces.length, expectedFaces, `${id} face count`);
     for (const budget of budgets) {
       const proof = `${id}-${budget}`;
-      await page.evaluate(startProof, { proof, budget, proofPage });
+      await page.evaluate(startProof, {
+        proof,
+        budget,
+        proofPage,
+        showPreserveStroke: values["eyewear-preserve"],
+        maskLayout,
+      });
       const result = { id, filename, framing, budget, detection, results: {} };
       for (const [arm, modules] of proofArms) {
         const { measurements, fields, pdf } = await page.evaluate(runArm, {
           moduleRoot: moduleRoot(modules),
           arm,
-          brush: values.brush && arm !== "control",
-          perFace: values["per-face"],
-          exportPrint: values.brush || values.print || values["per-face"],
+          brush:
+            (values.brush && arm !== "control") || arm === "glasses-preserve",
+          perFace: values["per-face"] && arm.endsWith("-original"),
+          exportPrint:
+            values.brush || values.print || values["per-face"] || !!maskLayout,
           includeFields: values.fields,
+          maskLayout,
         });
         result.results[arm] = measurements;
         if (pdf)
@@ -283,6 +376,20 @@ async function prepareFixture({
     s.rotate(Math.PI / 2);
     s.drawImage(pair, 0, 0);
     image = sideways.toDataURL();
+  }
+  if (id === "apollo11-crew" || id === "situation-room") {
+    const photo = new Image();
+    photo.src = source;
+    await photo.decode();
+    const crop = document.createElement("canvas");
+    const [left, top, width, height] =
+      id === "apollo11-crew" ? [170, 100, 926, 590] : [390, 45, 300, 335];
+    crop.width = width;
+    crop.height = height;
+    crop
+      .getContext("2d")
+      .drawImage(photo, left, top, width, height, 0, 0, width, height);
+    image = crop.toDataURL();
   }
   let analysis = await analyzeSource(
     image,
@@ -487,6 +594,20 @@ async function prepareFixture({
         ].map(([x, y]) => ({ x: x / 600, y: y / 400 })),
       },
     ];
+  if (id === "situation-room")
+    strokes = [
+      {
+        value: 1,
+        radius: 0.025,
+        points: [
+          [604, 114],
+          [641, 117],
+        ].map(([x, y]) => ({
+          x: (x - 390) / 300,
+          y: (y - 45) / 335,
+        })),
+      },
+    ];
   if (id === "cat")
     strokes = [
       stroke(-1, 0.105, [
@@ -551,16 +672,28 @@ async function prepareFixture({
   };
 }
 
-function startProof({ proof, budget, proofPage }) {
+function startProof({
+  proof,
+  budget,
+  proofPage,
+  showPreserveStroke,
+  maskLayout,
+}) {
   const { project, input, strokes } = window.researchFixture;
   Object.assign(project.settings, proofPage, { colors: budget });
+  if (maskLayout)
+    Object.assign(project.settings, {
+      dotLayout: maskLayout,
+      stagger: false,
+      diameter: 2.6,
+    });
   const main = document.querySelector("main");
-  main.className = "";
+  main.className = maskLayout ? "mask-proof" : "";
   main.replaceChildren(
     Object.assign(document.createElement("h1"), { textContent: proof }),
   );
   const context = document.createElement("div");
-  context.className = "row";
+  context.className = "row context";
   window.panel(
     context,
     "Accepted crop",
@@ -568,7 +701,7 @@ function startProof({ proof, budget, proofPage }) {
     input.inputWidth,
     input.inputHeight,
   );
-  if (project.id === "coffee-wood") {
+  if (!maskLayout && (project.id === "coffee-wood" || showPreserveStroke)) {
     const { inputWidth: w, inputHeight: h, rect, data } = input;
     const canvas = document.createElement("canvas");
     canvas.width = w;
@@ -587,17 +720,25 @@ function startProof({ proof, budget, proofPage }) {
       ctx.lineJoin = "round";
       ctx.lineWidth =
         2 * stroke.radius * Math.min(w / rect.width, h / rect.height);
-      ctx.strokeStyle = "rgba(0, 183, 208, 0.42)";
+      ctx.strokeStyle = showPreserveStroke
+        ? "rgba(255, 195, 45, 0.43)"
+        : "rgba(0, 183, 208, 0.42)";
       ctx.stroke();
       ctx.lineWidth = 1.3;
-      ctx.strokeStyle = "#064758";
+      ctx.strokeStyle = showPreserveStroke ? "#684300" : "#064758";
       ctx.stroke();
     }
-    window.panel(context, "Simplify stroke footprint", canvas);
+    window.panel(
+      context,
+      showPreserveStroke
+        ? "Preserve stroke footprint"
+        : "Simplify stroke footprint",
+      canvas,
+    );
   }
   main.append(context);
   const caption = document.createElement("p");
-  caption.textContent = `${proofPage.width} × ${proofPage.height} in · 60 columns · 2–3.2 mm dots · enabled Maui chart-estimate palette`;
+  caption.textContent = `${proofPage.width} × ${proofPage.height} in · 60 columns · 2–${project.settings.diameter} mm dots · enabled Maui chart-estimate palette`;
   main.append(caption);
   const rows = document.createElement("div");
   rows.className = "arms";
@@ -611,6 +752,7 @@ async function runArm({
   perFace,
   exportPrint,
   includeFields,
+  maskLayout,
 }) {
   const { project, input, strokes: fixtureStrokes } = window.researchFixture;
   if (brush && !fixtureStrokes.length)
@@ -622,11 +764,53 @@ async function runArm({
   const { validateProject } = await import(`${moduleRoot}/storage.ts`);
   const { rgb } = await import(`${moduleRoot}/color.ts`);
   const { width, height, inputWidth: w, inputHeight: h, rect, data } = input;
-  const { analysis, settings, palette } = project;
-  const orderedFaces = [...analysis.faces].sort((a, b) => a.box.y - b.box.y);
-  const originalFaceAnchors =
-    perFace && arm !== "baseline"
-      ? [orderedFaces[arm === "upper-original" ? 0 : 1].box]
+  const { analysis, palette } = project;
+  const activeMask = !!maskLayout && arm !== "baseline";
+  const regular = maskLayout === "regular";
+  const settings = activeMask
+    ? {
+        ...project.settings,
+        shapeMask: {
+          ...(await import(`${moduleRoot}/shape-mask.ts`)).shapeMaskDefaults,
+          mode: arm,
+          ...(regular ? {} : { adaptive: 1 }),
+        },
+      }
+    : project.settings;
+  const faceAxis = project.id === "sideways-pair" ? "y" : "x";
+  const orderedFaces = [...analysis.faces].sort(
+    (a, b) => a.box[faceAxis] - b.box[faceAxis],
+  );
+  const controlTarget =
+    project.id === "situation-room" && perFace && arm !== "baseline"
+      ? {
+          x: arm === "glasses-original" ? (630 - 390) / 300 : (435 - 390) / 300,
+          y: arm === "glasses-original" ? (120 - 45) / 335 : (325 - 45) / 335,
+        }
+      : undefined;
+  const targetFaces = controlTarget
+    ? orderedFaces.filter(
+        ({ box }) =>
+          controlTarget.x >= box.x &&
+          controlTarget.x <= box.x + box.width &&
+          controlTarget.y >= box.y &&
+          controlTarget.y <= box.y + box.height,
+      )
+    : [];
+  if (controlTarget && targetFaces.length !== 1)
+    throw Error(
+      `${arm}: expected one measured face at the target, found ${targetFaces.length}`,
+    );
+  const originalFaceAnchors = controlTarget
+    ? [targetFaces[0].box]
+    : perFace && arm !== "baseline"
+      ? [
+          orderedFaces[
+            arm === "upper-original" || arm === "left-original"
+              ? 0
+              : orderedFaces.length - 1
+          ].box,
+        ]
       : undefined;
   const ensure = (condition, summary) => {
     if (!condition)
@@ -667,10 +851,17 @@ async function runArm({
     });
   });
   const workerMs = performance.now() - start;
-  const field = art.dotField;
+  const detailed = !!art.dotField;
+  const field = art.dotField ?? art;
   const g = geometry(settings, art.width, art.height);
   const packStart = performance.now();
-  const marks = dotMarks(art, settings, g);
+  const placements = dotMarks(art, settings, g);
+  const marks = regular
+    ? placements.flatMap((mark) => {
+        const color = mark.color ?? art.assignments[mark.cell];
+        return color < 0 ? [] : [{ ...mark, color }];
+      })
+    : placements;
   const packingMs = performance.now() - packStart;
   const conversion = 72 / 25.4;
   const pageWidth = art.width * g.pitch;
@@ -678,8 +869,7 @@ async function runArm({
   ensure(
     art.width === width &&
       art.height === height &&
-      field.width === w &&
-      field.height === h,
+      (!detailed || (field.width === w && field.height === h)),
     "sampling dimensions changed",
   );
   ensure(
@@ -695,6 +885,30 @@ async function runArm({
     new Set(marks.map((m) => m.id)).size === marks.length,
     "duplicate mark IDs",
   );
+  if (activeMask) {
+    const { shapeMask } = await import(`${moduleRoot}/shape-mask.ts`);
+    const mask = shapeMask(data, w, h, width, height, settings.shapeMask);
+    ensure(
+      art.shapeMaskVersion === 1 &&
+        art.assignments.every(
+          (color, cell) => Number(color >= 0) === mask[cell],
+        ),
+      "worker assignments differ from the target mask",
+    );
+    if (regular)
+      ensure(
+        marks.length === mask.reduce((total, value) => total + value, 0),
+        "regular mask differs from one visible mark per assigned cell",
+      );
+    else
+      ensure(
+        field.shapeMaskV1?.length === w * h &&
+          field.assignments.every(
+            (color, cell) => Number(color >= 0) === field.shapeMaskV1[cell],
+          ),
+        "adaptive field disagrees with the mask",
+      );
+  }
   let gap = Infinity;
   let inkArea = 0;
   for (const [i, mark] of marks.entries()) {
@@ -713,7 +927,10 @@ async function runArm({
     ensure(
       mark.color >= 0 &&
         mark.color < art.palette.length &&
-        mark.color === field.assignments[Math.floor(v) * w + Math.floor(u)],
+        mark.color ===
+          (regular
+            ? art.assignments[mark.cell]
+            : field.assignments[Math.floor(v) * w + Math.floor(u)]),
       "mark ink differs from field center",
     );
     ensure(
@@ -728,20 +945,22 @@ async function runArm({
         y + footprint <= pageHeight,
       "artwork overflow",
     );
-    for (
-      let py = Math.max(0, Math.floor(v - ry));
-      py <= Math.min(h - 1, Math.floor(v + ry));
-      py++
-    ) {
+    if (!regular && !activeMask) {
       for (
-        let px = Math.max(0, Math.floor(u - rx));
-        px <= Math.min(w - 1, Math.floor(u + rx));
-        px++
+        let py = Math.max(0, Math.floor(v - ry));
+        py <= Math.min(h - 1, Math.floor(v + ry));
+        py++
       ) {
-        const dx = Math.max(px - u, 0, u - px - 1) / rx;
-        const dy = Math.max(py - v, 0, v - py - 1) / ry;
-        if (dx * dx + dy * dy < 1)
-          ensure(field.assignments[py * w + px] >= 0, "ink crosses paper");
+        for (
+          let px = Math.max(0, Math.floor(u - rx));
+          px <= Math.min(w - 1, Math.floor(u + rx));
+          px++
+        ) {
+          const dx = Math.max(px - u, 0, u - px - 1) / rx;
+          const dy = Math.max(py - v, 0, v - py - 1) / ry;
+          if (dx * dx + dy * dy < 1)
+            ensure(field.assignments[py * w + px] >= 0, "ink crosses paper");
+        }
       }
     }
     for (let j = 0; j < i; j++) {
@@ -761,6 +980,7 @@ async function runArm({
   const backup = JSON.parse(
     JSON.stringify({
       ...project,
+      settings,
       importanceStrokes: strokes,
       originalFaceAnchors,
       art,
@@ -774,7 +994,7 @@ async function runArm({
   );
   ensure(
     JSON.stringify(dotMarks(backup.art, backup.settings, g)) ===
-      JSON.stringify(marks),
+      JSON.stringify(placements),
     "backup changed placement",
   );
 
@@ -804,7 +1024,13 @@ async function runArm({
   const row = document.createElement("section");
   row.className = "row arm";
   row.append(Object.assign(document.createElement("h2"), { textContent: arm }));
-  window.panel(row, "Prepared tones", prepared.detailData, w, h);
+  window.panel(
+    row,
+    activeMask ? "Mask input" : "Prepared tones",
+    activeMask ? data : prepared.detailData,
+    w,
+    h,
+  );
   window.panel(
     row,
     "60-column assignments",
@@ -812,7 +1038,13 @@ async function runArm({
     width,
     height,
   );
-  window.panel(row, "Detailed assignments", filled, w, h);
+  window.panel(
+    row,
+    detailed ? "Detailed assignments" : "Mask paper and ink",
+    filled,
+    field.width,
+    field.height,
+  );
   window.panel(row, "Packed dots", dots);
   document.querySelector(".arms").append(row);
 
@@ -834,12 +1066,16 @@ async function runArm({
         const cell = y * w + x;
         const offset = cell * 4;
         count++;
-        if (field.assignments[cell] < 0) paper++;
+        const fieldCell = detailed
+          ? cell
+          : Math.floor((y * height) / h) * width + Math.floor((x * width) / w);
+        if (field.assignments[fieldCell] < 0) paper++;
         preparedShift += Math.abs(
           luma(data, offset) - luma(prepared.detailData, offset),
         );
         assignmentShift += Math.abs(
-          luma(prepared.detailData, offset) - luma(filled, offset),
+          luma(activeMask ? data : prepared.detailData, offset) -
+            luma(filled, fieldCell * 4),
         );
       }
     }
@@ -859,6 +1095,7 @@ async function runArm({
         ).artworkPDF([
           {
             ...project,
+            settings,
             title: `${project.id} - ${arm}`,
             importanceStrokes: strokes,
             originalFaceAnchors,
@@ -871,6 +1108,8 @@ async function runArm({
     pdf,
     measurements: {
       strokes,
+      originalFaceAnchors,
+      ...(maskLayout ? { shapeMask: settings.shapeMask } : {}),
       marks: marks.length,
       face,
       artworkInches: [pageWidth / 72, pageHeight / 72],
@@ -917,6 +1156,12 @@ figcaption { padding-bottom: 4px; } canvas { width: 100%; display: block; }
 .dots-only .arms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .dots-only .arm { display: block; } .dots-only h2 { margin-bottom: 6px; }
 .dots-only .arm figure:not(:last-child) { display: none; }
+.dots-only.mask-proof { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 16px; align-items: start; }
+.dots-only.mask-proof h1, .dots-only.mask-proof > p { grid-column: 1 / -1; margin: 0; }
+.dots-only.mask-proof > p { grid-row: 2; }
+.dots-only.mask-proof .context, .dots-only.mask-proof .arm { display: block; grid-row: 3; border: 0; padding: 0; }
+.dots-only.mask-proof .context { padding-top: 28px; }
+.dots-only.mask-proof .arms { display: contents; }
 </style></head><body><main></main><script>
 window.panel = (parent, title, data, w, h) => {
   const figure = document.createElement('figure');

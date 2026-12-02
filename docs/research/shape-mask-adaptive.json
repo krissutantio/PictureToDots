@@ -1,0 +1,324 @@
+{
+  "settings": {
+    "width": 8,
+    "height": 10,
+    "columns": 60,
+    "minDot": 2,
+    "diameter": 2.6
+  },
+  "maskLayout": "adaptive",
+  "cropPage": { "width": 8, "height": 10 },
+  "arms": {},
+  "cases": [
+    {
+      "id": "situation-room",
+      "filename": "situation-room.jpg",
+      "framing": { "cx": 0.5, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "face landmarks",
+        "message": "3 faces detected. Landmarks are estimates; inspect occlusions and small features.",
+        "faces": [
+          {
+            "x": 0.7089332938194275,
+            "y": 0.15435858070850372,
+            "width": 0.17212265729904175,
+            "height": 0.18991278111934662
+          },
+          {
+            "x": 0.031186819076538086,
+            "y": 0.7767742872238159,
+            "width": 0.18343669176101685,
+            "height": 0.1944131851196289
+          },
+          {
+            "x": 0.6057207584381104,
+            "y": 0.7284942865371704,
+            "width": 0.21279960870742798,
+            "height": 0.20027774572372437
+          }
+        ],
+        "rect": {
+          "x": 0,
+          "y": 0.010447761194029851,
+          "width": 1,
+          "height": 0.9791044776119403
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "6880952d58431dc46690bb75842a3ea7a62a0b6f60f9f5812fe628cd82a92499",
+          "detail": "9cb158b1c2bf8a8691335f36546fbaea17d124acb0ed59281772215cc4e3a37d"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 1223,
+          "face": [
+            {
+              "marks": 76,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 9.323478240076506,
+              "meanAssignmentLumaShift": 45.16639942611193
+            },
+            {
+              "marks": 84,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 12.734755384615346,
+              "meanAssignmentLumaShift": 30.319920256410278
+            },
+            {
+              "marks": 100,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 11.944203413217156,
+              "meanAssignmentLumaShift": 42.59537225853306
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2, 2.491819801995239],
+          "gapMm": 0.45183651658487234,
+          "inkCoverage": 0.12159307030947279,
+          "paperFraction": 0,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "adaptive": 1
+          },
+          "marks": 898,
+          "face": [
+            {
+              "marks": 59,
+              "assignedPaper": 0.07747489239598278,
+              "meanPreparedLumaShift": 9.323478240076506,
+              "meanAssignmentLumaShift": 46.40351429937818
+            },
+            {
+              "marks": 67,
+              "assignedPaper": 0.010683760683760684,
+              "meanPreparedLumaShift": 12.734755384615346,
+              "meanAssignmentLumaShift": 32.53389717948718
+            },
+            {
+              "marks": 80,
+              "assignedPaper": 0.017429193899782137,
+              "meanPreparedLumaShift": 11.944203413217156,
+              "meanAssignmentLumaShift": 41.36032955700794
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.0213119805465527, 2.599832404550165],
+          "gapMm": 1.1658744143162585,
+          "inkCoverage": 0.1101852059849643,
+          "paperFraction": 0.5366161616161617,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "adaptive": 1
+          },
+          "marks": 1670,
+          "face": [
+            {
+              "marks": 66,
+              "assignedPaper": 0.31085604973696795,
+              "meanPreparedLumaShift": 9.323478240076506,
+              "meanAssignmentLumaShift": 67.86999349593486
+            },
+            {
+              "marks": 76,
+              "assignedPaper": 0.1594017094017094,
+              "meanPreparedLumaShift": 12.734755384615346,
+              "meanAssignmentLumaShift": 44.85480076923069
+            },
+            {
+              "marks": 95,
+              "assignedPaper": 0.28830791575889614,
+              "meanPreparedLumaShift": 11.944203413217156,
+              "meanAssignmentLumaShift": 63.75039753086412
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.0213038182611007, 2.599832404550165],
+          "gapMm": 1.1401670106503485,
+          "inkCoverage": 0.1603856327452596,
+          "paperFraction": 0.4676767676767677,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "quest-pale-suit",
+      "filename": "quest-pale-suit.jpg",
+      "framing": { "cx": 0.43, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "object detector",
+        "message": "person is the model’s suggested category. The crop boundary uses an object box.",
+        "faces": [],
+        "rect": {
+          "x": 0.1254196836890244,
+          "y": 0,
+          "width": 0.6091606326219512,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "71c0d972f7a9ac3d926bcad4e68c7f87c6666e28a4138cb6b9e8f317f60035b4",
+          "detail": "503d9a3504ee19b4fc646e0e5e28b2eea84def9e46ce7ff629271084ab1699ad"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 1437,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.0992201707492835, 2.4838023502497846],
+          "gapMm": 1.1648604030135994,
+          "inkCoverage": 0.1437745903700816,
+          "paperFraction": 0.0031565656565656565,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["18", "#4b5f71"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "adaptive": 1
+          },
+          "marks": 1686,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.0213005998695004, 2.5999603359289467],
+          "gapMm": 1.1503541572693277,
+          "inkCoverage": 0.19581612428016998,
+          "paperFraction": 0.2383838383838384,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["39", "#ea6a38"],
+            ["82", "#66bef8"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "adaptive": 1
+          },
+          "marks": 1961,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.0213000370714473, 2.5996742583718153],
+          "gapMm": 1.1462486884994114,
+          "inkCoverage": 0.19686158123942207,
+          "paperFraction": 0.30454545454545456,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    }
+  ],
+  "external": []
+}

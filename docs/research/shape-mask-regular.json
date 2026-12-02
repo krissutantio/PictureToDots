@@ -1,0 +1,1000 @@
+{
+  "settings": {
+    "width": 8,
+    "height": 10,
+    "columns": 60,
+    "minDot": 2,
+    "diameter": 2.6
+  },
+  "maskLayout": "regular",
+  "cropPage": { "width": 8, "height": 10 },
+  "arms": {},
+  "cases": [
+    {
+      "id": "astronaut-full",
+      "filename": "astronaut.png",
+      "framing": { "cx": 0.5, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "face landmarks",
+        "message": "1 face detected. Landmarks are estimates; inspect occlusions and small features.",
+        "faces": [
+          {
+            "x": 0.35296088457107544,
+            "y": 0.14031043648719788,
+            "width": 0.17477375268936157,
+            "height": 0.2062108814716339
+          }
+        ],
+        "rect": {
+          "x": 0.04268292682926833,
+          "y": 0,
+          "width": 0.9146341463414633,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "e5747b11e4b3f3f88f47bf13ef81b7ae56b1e257c9ac885cb5b3b10de530537b",
+          "detail": "2dbe7119c4e26f9a236b7489bc6f0e8e92754679bb9f54bfa874cbc11c6f06f6"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 3949,
+          "face": [
+            {
+              "marks": 168,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 15.250779871175544,
+              "meanAssignmentLumaShift": 20.750728985507173
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5340099072788307,
+          "paperFraction": 0.009785353535353536,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["39", "#ea6a38"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 2699,
+          "face": [
+            {
+              "marks": 107,
+              "assignedPaper": 0.37721417069243157,
+              "meanPreparedLumaShift": 15.250779871175544,
+              "meanAssignmentLumaShift": 42.69749500805144
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.3649766370589168,
+          "paperFraction": 0.31843434343434346,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["39", "#ea6a38"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 2777,
+          "face": [
+            {
+              "marks": 96,
+              "assignedPaper": 0.4384057971014493,
+              "meanPreparedLumaShift": 15.250779871175544,
+              "meanAssignmentLumaShift": 50.705183574879186
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.375524313120642,
+          "paperFraction": 0.29873737373737375,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["39", "#ea6a38"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "situation-room",
+      "filename": "situation-room.jpg",
+      "framing": { "cx": 0.5, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "face landmarks",
+        "message": "3 faces detected. Landmarks are estimates; inspect occlusions and small features.",
+        "faces": [
+          {
+            "x": 0.7089332938194275,
+            "y": 0.15435858070850372,
+            "width": 0.17212265729904175,
+            "height": 0.18991278111934662
+          },
+          {
+            "x": 0.031186819076538086,
+            "y": 0.7767742872238159,
+            "width": 0.18343669176101685,
+            "height": 0.1944131851196289
+          },
+          {
+            "x": 0.6057207584381104,
+            "y": 0.7284942865371704,
+            "width": 0.21279960870742798,
+            "height": 0.20027774572372437
+          }
+        ],
+        "rect": {
+          "x": 0,
+          "y": 0.010447761194029851,
+          "width": 1,
+          "height": 0.9791044776119403
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "6880952d58431dc46690bb75842a3ea7a62a0b6f60f9f5812fe628cd82a92499",
+          "detail": "9cb158b1c2bf8a8691335f36546fbaea17d124acb0ed59281772215cc4e3a37d"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 3960,
+          "face": [
+            {
+              "marks": 130,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 9.323478240076506,
+              "meanAssignmentLumaShift": 45.16639942611193
+            },
+            {
+              "marks": 143,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 12.734755384615346,
+              "meanAssignmentLumaShift": 30.319920256410278
+            },
+            {
+              "marks": 182,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 11.944203413217156,
+              "meanAssignmentLumaShift": 42.59537225853306
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5354974000567658,
+          "paperFraction": 0,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 1835,
+          "face": [
+            {
+              "marks": 126,
+              "assignedPaper": 0.07747489239598278,
+              "meanPreparedLumaShift": 9.323478240076506,
+              "meanAssignmentLumaShift": 46.40351429937818
+            },
+            {
+              "marks": 143,
+              "assignedPaper": 0.010683760683760684,
+              "meanPreparedLumaShift": 12.734755384615346,
+              "meanAssignmentLumaShift": 32.53389717948718
+            },
+            {
+              "marks": 179,
+              "assignedPaper": 0.017429193899782137,
+              "meanPreparedLumaShift": 11.944203413217156,
+              "meanAssignmentLumaShift": 41.36032955700794
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.24814084068288444,
+          "paperFraction": 0.5366161616161617,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 2108,
+          "face": [
+            {
+              "marks": 94,
+              "assignedPaper": 0.31085604973696795,
+              "meanPreparedLumaShift": 9.323478240076506,
+              "meanAssignmentLumaShift": 67.86999349593486
+            },
+            {
+              "marks": 121,
+              "assignedPaper": 0.1594017094017094,
+              "meanPreparedLumaShift": 12.734755384615346,
+              "meanAssignmentLumaShift": 44.85480076923069
+            },
+            {
+              "marks": 129,
+              "assignedPaper": 0.28830791575889614,
+              "meanPreparedLumaShift": 11.944203413217156,
+              "meanAssignmentLumaShift": 63.75039753086412
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.28505770689892246,
+          "paperFraction": 0.4676767676767677,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["24", "#ed8252"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "apollo11-crew",
+      "filename": "apollo11-crew.jpg",
+      "framing": { "cx": 0.5, "cy": 0.47, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "face landmarks",
+        "message": "3 faces detected. Landmarks are estimates; inspect occlusions and small features.",
+        "faces": [
+          {
+            "x": 0.4306480288505554,
+            "y": 0.14470355212688446,
+            "width": 0.10803169012069702,
+            "height": 0.19491465389728546
+          },
+          {
+            "x": 0.7638596296310425,
+            "y": 0.4772462546825409,
+            "width": 0.12036901712417603,
+            "height": 0.21133390069007874
+          },
+          {
+            "x": 0.10526607930660248,
+            "y": 0.44511157274246216,
+            "width": 0.11457093060016632,
+            "height": 0.21898025274276733
+          }
+        ],
+        "rect": {
+          "x": 0.2086208713059053,
+          "y": 0,
+          "width": 0.5827582573881894,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "6a5b0c2049733eb841114141a52efca733c5d07a510132216a296cd42fd8adc5",
+          "detail": "e1324a11be3c9ca861ec8a35a21f8f43c140ec329c008d1cb4193f86dc77df33"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 3960,
+          "face": [
+            {
+              "marks": 132,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 10.205483504273502,
+              "meanAssignmentLumaShift": 40.248570427350515
+            },
+            {
+              "marks": 42,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 4.713206168831172,
+              "meanAssignmentLumaShift": 31.880175974025978
+            },
+            {
+              "marks": 15,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 0,
+              "meanAssignmentLumaShift": 32.3881992982456
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5354974000567658,
+          "paperFraction": 0.00012626262626262626,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 2498,
+          "face": [
+            {
+              "marks": 131,
+              "assignedPaper": 0.006837606837606838,
+              "meanPreparedLumaShift": 10.205483504273502,
+              "meanAssignmentLumaShift": 40.13280307692298
+            },
+            {
+              "marks": 42,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 4.713206168831172,
+              "meanAssignmentLumaShift": 38.02270974025977
+            },
+            {
+              "marks": 15,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 0,
+              "meanAssignmentLumaShift": 36.82369964912281
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.33779608720754817,
+          "paperFraction": 0.3691919191919192,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["60", "#398188"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 2407,
+          "face": [
+            {
+              "marks": 93,
+              "assignedPaper": 0.28974358974358977,
+              "meanPreparedLumaShift": 10.205483504273502,
+              "meanAssignmentLumaShift": 63.53722205128192
+            },
+            {
+              "marks": 32,
+              "assignedPaper": 0.22727272727272727,
+              "meanPreparedLumaShift": 4.713206168831172,
+              "meanAssignmentLumaShift": 57.440514285714315
+            },
+            {
+              "marks": 13,
+              "assignedPaper": 0.12631578947368421,
+              "meanPreparedLumaShift": 0,
+              "meanAssignmentLumaShift": 49.28076491228073
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.32549046513553553,
+          "paperFraction": 0.39217171717171717,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["100", "#44969b"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "quest-pale-suit",
+      "filename": "quest-pale-suit.jpg",
+      "framing": { "cx": 0.43, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "object detector",
+        "message": "person is the model’s suggested category. The crop boundary uses an object box.",
+        "faces": [],
+        "rect": {
+          "x": 0.1254196836890244,
+          "y": 0,
+          "width": 0.6091606326219512,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "71c0d972f7a9ac3d926bcad4e68c7f87c6666e28a4138cb6b9e8f317f60035b4",
+          "detail": "503d9a3504ee19b4fc646e0e5e28b2eea84def9e46ce7ff629271084ab1699ad"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 3960,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5354974000567658,
+          "paperFraction": 0.0031565656565656565,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["18", "#4b5f71"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 3016,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.4078434743866972,
+          "paperFraction": 0.2383838383838384,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["39", "#ea6a38"],
+            ["82", "#66bef8"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 2754,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.37241410094859484,
+          "paperFraction": 0.30454545454545456,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "cat",
+      "filename": "chelsea.png",
+      "framing": { "cx": 0.5, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Animal",
+        "method": "object detector",
+        "message": "cat is the model’s suggested category. The crop boundary uses an object box.",
+        "faces": [],
+        "rect": {
+          "x": 0.19579795576226275,
+          "y": 0,
+          "width": 0.6084040884754746,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "30296a60b94a819086f2459b9ed7b0ab7a00109299f5258c33c9a7236b6dbeb1",
+          "detail": "19307883e4e4a16e7ca883e3ec17665588e320806599f8397a6b4bcda0671114"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 3960,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5354974000567658,
+          "paperFraction": 0,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["24", "#ed8252"],
+            ["28", "#eb8645"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 3930,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5314406015714883,
+          "paperFraction": 0.007575757575757576,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["24", "#ed8252"],
+            ["28", "#eb8645"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 3088,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.4175797907513659,
+          "paperFraction": 0.2202020202020202,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["24", "#ed8252"],
+            ["28", "#eb8645"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "coffee-wood",
+      "filename": "coffee.png",
+      "framing": { "cx": 0.5, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "General object",
+        "method": "object detector",
+        "message": "dining table is the model’s suggested category. The crop boundary uses an object box.",
+        "faces": [],
+        "rect": {
+          "x": 0.19512195121951223,
+          "y": 0,
+          "width": 0.6097560975609756,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "ac363493f1ab3f6e5dd16c19240c94f67d67d3d5cd84889bd32d8353d9b455ae",
+          "detail": "75b2bf042a4054b3ad28108ab422b087436bd07147b6de7f6fd8516306b1a65d"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 3960,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5354974000567658,
+          "paperFraction": 0.00790719696969697,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["1", "#ab2628"],
+            ["3", "#c22f2e"],
+            ["42", "#ea7236"],
+            ["24", "#ed8252"],
+            ["28", "#eb8645"],
+            ["41", "#ee983a"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 3610,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.48816808439519477,
+          "paperFraction": 0.08838383838383838,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["1", "#ab2628"],
+            ["3", "#c22f2e"],
+            ["39", "#ea6a38"],
+            ["24", "#ed8252"],
+            ["28", "#eb8645"],
+            ["41", "#ee983a"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 3483,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.47099430414085325,
+          "paperFraction": 0.12045454545454545,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["1", "#ab2628"],
+            ["3", "#c22f2e"],
+            ["39", "#ea6a38"],
+            ["24", "#ed8252"],
+            ["28", "#eb8645"],
+            ["41", "#ee983a"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "rocket",
+      "filename": "rocket.jpg",
+      "framing": { "cx": 0.5, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "General object",
+        "method": "image classifier + saliency",
+        "message": "drilling platform is the model’s suggested category. The crop boundary is a saliency estimate.",
+        "faces": [],
+        "rect": {
+          "x": 0.19488376524390247,
+          "y": 0,
+          "width": 0.610232469512195,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "f24dc86aa34dd9b3d51a9c92a33f88ed2af947490a89b20e25a4769b2d84bcf8",
+          "detail": "e887c3c1df5869a9ee8b20406f407619a04c87bc56231b6952fb67f6ac08b1da"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 3960,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5354974000567658,
+          "paperFraction": 0.0008996212121212122,
+          "palette": [
+            ["93", "#090c0f"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["28", "#eb8645"],
+            ["40", "#ed9f3c"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"],
+            ["30", "#ebc664"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 3930,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.5314406015714883,
+          "paperFraction": 0.007575757575757576,
+          "palette": [
+            ["93", "#090c0f"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["28", "#eb8645"],
+            ["41", "#ee983a"],
+            ["27", "#eea878"],
+            ["29", "#e5b54b"],
+            ["30", "#ebc664"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "marks": 3622,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.48979080378930573,
+          "paperFraction": 0.08535353535353535,
+          "palette": [
+            ["93", "#090c0f"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["28", "#eb8645"],
+            ["40", "#ed9f3c"],
+            ["27", "#eea878"],
+            ["29", "#e5b54b"],
+            ["30", "#ebc664"]
+          ]
+        }
+      }
+    }
+  ],
+  "external": []
+}

@@ -1,0 +1,201 @@
+{
+  "settings": {
+    "width": 8,
+    "height": 10,
+    "columns": 60,
+    "minDot": 2,
+    "diameter": 2.6
+  },
+  "maskLayout": "adaptive",
+  "cropPage": { "width": 8, "height": 10 },
+  "arms": {},
+  "cases": [
+    {
+      "id": "situation-room",
+      "filename": "situation-room.jpg",
+      "framing": { "cx": 0.79, "cy": 0.27, "zoom": 2.5 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "face landmarks",
+        "message": "3 faces detected. Landmarks are estimates; inspect occlusions and small features.",
+        "faces": [
+          {
+            "x": 0.7089332938194275,
+            "y": 0.15435858070850372,
+            "width": 0.17212265729904175,
+            "height": 0.18991278111934662
+          },
+          {
+            "x": 0.031186819076538086,
+            "y": 0.7767742872238159,
+            "width": 0.18343669176101685,
+            "height": 0.1944131851196289
+          },
+          {
+            "x": 0.6057207584381104,
+            "y": 0.7284942865371704,
+            "width": 0.21279960870742798,
+            "height": 0.20027774572372437
+          }
+        ],
+        "rect": {
+          "x": 0.59,
+          "y": 0.07417910447761192,
+          "width": 0.4,
+          "height": 0.39164179104477614
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "d639e93370fc6247f1d347e97921eb6c912ade5ca583beedaeddb610e8a0052b",
+          "detail": "6604364a0a7aae6c9d736305656bc7b0ebdd69c7e4a1be71aeaa9a3a7b1fa924"
+        }
+      },
+      "results": {
+        "baseline": {
+          "strokes": [],
+          "marks": 1346,
+          "face": [
+            {
+              "marks": 464,
+              "assignedPaper": 0,
+              "meanPreparedLumaShift": 9.159102779447112,
+              "meanAssignmentLumaShift": 44.31179522235526
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2, 2.4964143864359487],
+          "gapMm": 0.4576001374199535,
+          "inkCoverage": 0.13638029977903854,
+          "paperFraction": 0,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "threshold": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "threshold",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "adaptive": 1
+          },
+          "marks": 922,
+          "face": [
+            {
+              "marks": 349,
+              "assignedPaper": 0.09134615384615384,
+              "meanPreparedLumaShift": 9.159102779447112,
+              "meanAssignmentLumaShift": 45.24839974459167
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.0213310052200266, 2.599832404550165],
+          "gapMm": 1.1636677455482605,
+          "inkCoverage": 0.1119802437127352,
+          "paperFraction": 0.5356060606060606,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["18", "#4b5f71"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "adaptive": 1
+          },
+          "marks": 1607,
+          "face": [
+            {
+              "marks": 429,
+              "assignedPaper": 0.30874399038461536,
+              "meanPreparedLumaShift": 9.159102779447112,
+              "meanAssignmentLumaShift": 66.02011576021667
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.021297042270074, 2.595319813322276],
+          "gapMm": 1.1583814360015503,
+          "inkCoverage": 0.15085912199205956,
+          "paperFraction": 0.5078282828282829,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    }
+  ],
+  "external": []
+}
