@@ -1,5 +1,14 @@
 # Handoff
 
+## Eyeglass diagnostic checkpoint
+
+The [thin-feature diagnostic](SHAPE_MASK.md#thin-feature-diagnostic) found
+the main reflective rim already occupied in Threshold. A binary edge union
+cannot resolve these rim cells from the adjacent eye and skin. The follow-up
+stopped before implementation and before subject-aware dither, pale-detail
+tuning and physical-print pages. Compare rim color sampling at fixed centers
+before revisiting adaptive placement.
+
 ## Shape mask
 
 Dot Art now offers Threshold and Dither before marker selection. Regular

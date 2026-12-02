@@ -47,6 +47,27 @@ packer requires an occupied center and checks how much of the dot overlaps
 the mask. Thin features can still be too small for the selected marker.
 Changing the mask replaces manual recoloring. Undo restores the previous page.
 
+## Thin-feature diagnostic
+
+On the enlarged Situation Room crop, the main visible glasses rim is a bright
+reflection beside the darker eye. At the saved 42% threshold, the bridge and three
+marked rim locations all occupy cells that are already ON. The 4 × 4 source
+footprints contain at least 14 qualifying pixels apiece. Eye and skin cells
+beside the rim are also ON. Two faint temple points farther left are OFF,
+with zero and two qualifying pixels out of 16. Dither leaves some holes
+along the rim.
+
+A binary edge union could add the missing temple cells. It cannot distinguish
+the main rim from adjacent occupied cells. The worker averages source color
+over each cell before choosing its marker, and adaptive spacing represents
+only some occupied cells. A focused next experiment would compare colors
+sampled along the visible rim with the current footprint average at identical
+regular dot positions, then inspect the same cells under adaptive placement.
+See the [six labeled samples and final marks](research/shape-mask-rim-diagnostic.png).
+After generating the close proof fields below, reproduce the figure with
+`python3 scripts/research/render-shape-mask-rim.py /tmp/mask-close /tmp/rim.png`
+using the existing Pillow research environment.
+
 ## Matched photo proofs
 
 The [regular proof booklet](research/shape-mask-regular.pdf) contains seven
