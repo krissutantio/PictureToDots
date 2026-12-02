@@ -17,6 +17,7 @@
 | [DECISIONS](DECISIONS.md)                           | Choices to preserve and rejected assumptions                          |
 | [TESTING](TESTING.md)                               | Commands, fixture scope and verification limits                       |
 | [SUBJECT_SIMPLIFICATION](SUBJECT_SIMPLIFICATION.md) | Current blur, Preserve correction and independent background controls |
+| [SHAPE_MASK](SHAPE_MASK.md)                         | Mask-first photo dots, settings, placement and fixture proofs         |
 | [ADAPTIVE_LAYOUT](ADAPTIVE_LAYOUT.md)               | Physical packing, saved versions and mark identity                    |
 | [PALETTE](PALETTE.md)                               | Chart-derived numbers/colors, symbols and existing calibration        |
 | [WORKSPACE](WORKSPACE.md)                           | Notebook lifecycle, deletion and editor navigation                    |

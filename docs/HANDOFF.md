@@ -1,5 +1,20 @@
 # Handoff
 
+## Shape mask
+
+Dot Art now offers Threshold and Dither before marker selection. Regular
+placement centers one dot per occupied cell. Adaptive placement has a separate
+opt-in for layout versions 2 and 3. Existing pages keep their saved artwork.
+See the [Shape mask guide and print proofs](SHAPE_MASK.md) for controls,
+limitations, all seven fixtures and reproduction commands.
+
+The production build, 65 unit tests, and 33 Chromium scenarios passed.
+Twelve unmasked worker and
+layout cases matched the pre-mask source byte for byte. Digital review covered
+30 matched 8 × 10 inch pages. All 21 regular cases reproduced exactly.
+Threshold improved broad silhouette separation but lost pale fabric detail.
+Complete glasses rims and physical marker prints remain unverified.
+
 ## Start here
 
 Read [PRODUCT_DIRECTION](PRODUCT_DIRECTION.md) for visual acceptance,
