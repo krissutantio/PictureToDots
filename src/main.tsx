@@ -76,6 +76,7 @@ import { StrategyComparison } from "./StrategyComparison";
 import { PageSizeComparison } from "./PageSizeComparison";
 import { FaceTreatmentEditor } from "./FaceTreatmentEditor";
 import { ShapeDotsEditor } from "./ShapeDotsEditor";
+import { ShapeMaskControls } from "./ShapeMaskControls";
 import { convertArtwork } from "./convert";
 import { prepareInput, originalData } from "./input";
 import { analyzeSource } from "./analysis";
@@ -147,6 +148,29 @@ const variantKey = (p: Project, settings = p.settings) => {
       p.framing,
       paletteIdentity(p.palette.markers),
     ]);
+  if (settings.mode === "dots" && settings.shapeMask)
+    return JSON.stringify([
+      p.id,
+      p.image,
+      "shape-mask",
+      settings.width,
+      settings.height,
+      settings.margin,
+      settings.binding,
+      settings.rotation,
+      settings.crop,
+      settings.cropX,
+      settings.cropY,
+      settings.columns,
+      settings.colors,
+      settings.shapeMask,
+      settings.priority === "Subject Silhouette",
+      settings.shapeMask.adaptive === 1 &&
+        settings.dotLayout === "adaptive" &&
+        settings.dotLayoutVersion >= 2,
+      p.framing,
+      paletteIdentity(p.palette.markers),
+    ]);
   return JSON.stringify([
     p.id,
     p.image,
@@ -154,7 +178,9 @@ const variantKey = (p: Project, settings = p.settings) => {
       settings.dotLayout === "adaptive" &&
       settings.dotLayoutVersion >= 2,
     Object.fromEntries(
-      Object.entries(settings).filter(([key]) => !presentationKeys.has(key)),
+      Object.entries(settings).filter(
+        ([key]) => !presentationKeys.has(key) && key !== "shapeMask",
+      ),
     ),
     paletteIdentity(p.palette.markers),
     p.framing,
@@ -285,6 +311,11 @@ function App() {
   const revision = useRef(0),
     dragging = useRef(false);
   const s = project.settings;
+  const maskActive = s.mode === "dots" && !!s.shapeMask;
+  const maskReferenceSpacing =
+    s.shapeMask?.adaptive === 1 &&
+    s.dotLayout === "adaptive" &&
+    s.dotLayoutVersion >= 2;
   const processingKey = variantKey(project);
   const showBackgroundDotReduction =
     s.priority === "Subject Silhouette" &&
@@ -369,7 +400,7 @@ function App() {
     if (!presentationOnly)
       reductionSource.current = reductionOnly ? project.art : undefined;
     setPaint(null);
-    if (project.settings.shapeDots) {
+    if (project.settings.shapeDots || maskActive || "shapeMask" in patch) {
       const snapshot = structuredClone(project);
       rememberReadyArtwork(snapshot);
       setPast((history) => [...history.slice(-29), snapshot]);
@@ -381,6 +412,15 @@ function App() {
         ...patch,
         ...(patch.mode === "lines" ? { shapeDots: undefined } : {}),
       };
+      const maskChanged =
+        next.mode === "dots" &&
+        (JSON.stringify(next.shapeMask) !==
+          JSON.stringify(p.settings.shapeMask) ||
+          (next.shapeMask?.adaptive === 1 &&
+            keys.some(
+              (key) => key === "dotLayout" || key === "dotLayoutVersion",
+            ) &&
+            variantKey(p, next) !== variantKey(p)));
       const resetShape =
         p.settings.shapeDots && variantKey(p, next) !== variantKey(p);
       const variants = { ...p.variants };
@@ -403,9 +443,12 @@ function App() {
         variants,
         ...(resetShape
           ? { art: undefined, shapeFills: undefined, shapeOutline: undefined }
-          : {}),
+          : maskChanged
+            ? { art: undefined }
+            : {}),
         edits:
           !resetShape &&
+          !maskChanged &&
           (p.settings.shapeDots || reductionOnly || presentationOnly)
             ? p.edits
             : cached?.key === variantKey(p, next)
@@ -414,6 +457,12 @@ function App() {
       };
     });
   };
+  function changeShapeMask(mask: Settings["shapeMask"]) {
+    if (s.shapeDots) return;
+    if (mask && (preview === "Strategies" || preview === "Importance"))
+      setPreview("Colored");
+    settings({ shapeMask: mask });
+  }
   const report = (e: unknown) => {
     setError(e instanceof Error ? e.message : String(e));
     setNotice("");
@@ -477,10 +526,11 @@ function App() {
   useEffect(() => {
     const needed =
       project.cropReview ||
-      s.priority !== "Color Accuracy" ||
-      analysisRequest > 0 ||
-      preview === "Importance" ||
-      preview === "Strategies";
+      (!maskActive &&
+        (s.priority !== "Color Accuracy" ||
+          analysisRequest > 0 ||
+          preview === "Importance" ||
+          preview === "Strategies"));
     if (
       !needed ||
       (project.analysis && lastAnalysisRequest.current === analysisRequest)
@@ -511,6 +561,7 @@ function App() {
     analysisRequest,
     project.cropReview,
     s.priority,
+    maskActive,
     preview === "Importance" || preview === "Strategies",
   ]);
   useEffect(() => {
@@ -521,12 +572,13 @@ function App() {
     const key = processingKey;
     const cached = project.variants?.[s.mode];
     const current = processedKey.current === key && project.art;
-    if (current && preview !== "Strategies") {
+    const compareStrategies = !maskActive && preview === "Strategies";
+    if (current && !compareStrategies) {
       reductionSource.current = undefined;
       setBusy(false);
       return;
     }
-    if (cached?.key === key && preview !== "Strategies") {
+    if (cached?.key === key && !compareStrategies) {
       processedKey.current = key;
       setProject((p) => ({ ...p, art: cached.art, edits: cached.edits }));
       setBusy(false);
@@ -545,7 +597,7 @@ function App() {
           project,
           input,
           controller.signal,
-          preview === "Strategies",
+          compareStrategies,
         );
         if (controller.signal.aborted || job !== revision.current) return;
         if (!current) {
@@ -601,6 +653,10 @@ function App() {
     preview === "Strategies" ? project.analysis : undefined,
     preview === "Strategies" ? project.originalFaceAnchors : undefined,
   ]);
+  useEffect(() => {
+    if (maskActive && (preview === "Strategies" || preview === "Importance"))
+      setPreview("Colored");
+  }, [maskActive, preview]);
   function rememberReadyArtwork(snapshot: Project) {
     if (snapshot.art && processedKey.current === variantKey(snapshot))
       readyHistory.current.add(snapshot);
@@ -661,7 +717,7 @@ function App() {
     const updated = {
       ...project,
       art,
-      settings: { ...s, shapeDots: true },
+      settings: { ...s, shapeDots: true, shapeMask: undefined },
       shapeFills: fills,
       shapeOutline: outline,
       variants: undefined,
@@ -1177,7 +1233,10 @@ function App() {
     !!project.art &&
     processedKey.current === processingKey;
   const showFaceTreatmentControls =
-    s.mode === "dots" && !s.shapeDots && s.priority === "Subject Silhouette";
+    s.mode === "dots" &&
+    !s.shapeDots &&
+    !maskActive &&
+    s.priority === "Subject Silhouette";
   const canAdjustFaces = showFaceTreatmentControls && currentDotArtReady;
   const canOpenShapeDots = ready && s.mode === "dots" && !project.cropReview;
   const dotVariant = project.variants?.dots;
@@ -1496,11 +1555,26 @@ function App() {
                 </div>
                 {s.mode === "dots" && (
                   <button
-                    disabled={!canOpenShapeDots}
+                    disabled={!canOpenShapeDots || maskActive}
                     onClick={() => setShapeDotsOpen(true)}
                   >
                     {s.shapeDots ? "Edit shape-first dots" : "Shape-first dots"}
                   </button>
+                )}
+                {s.mode === "dots" && (
+                  <ShapeMaskControls
+                    mask={s.shapeMask}
+                    shapeFirst={!!s.shapeDots}
+                    referenceAvailable={
+                      s.dotLayout === "adaptive" && s.dotLayoutVersion >= 2
+                    }
+                    onChange={changeShapeMask}
+                  />
+                )}
+                {maskActive && (
+                  <p className="hint">
+                    Set Shape mask to Off to use Shape-first dots.
+                  </p>
                 )}
                 <p className="hint">
                   {s.shapeDots
@@ -1520,7 +1594,7 @@ function App() {
                   Conversion priority
                   <select
                     aria-label="Conversion priority"
-                    disabled={!!s.shapeDots}
+                    disabled={!!s.shapeDots || maskActive}
                     value={s.priority}
                     onChange={(e) =>
                       settings({
@@ -1541,7 +1615,8 @@ function App() {
                     Face treatments
                   </button>
                 )}
-                {s.mode === "dots" &&
+                {!maskActive &&
+                  s.mode === "dots" &&
                   s.priority === portraitPriority &&
                   (project.art?.dotField?.portraitV1 ||
                     (project.art?.dotField?.portraitV2 &&
@@ -1555,7 +1630,8 @@ function App() {
                       Review updated portrait detail
                     </button>
                   )}
-                {s.priority === "Subject Silhouette" &&
+                {!maskActive &&
+                  s.priority === "Subject Silhouette" &&
                   s.mode === "dots" &&
                   project.art &&
                   !project.art.dotField?.backgroundQuietV1 && (
@@ -1568,20 +1644,24 @@ function App() {
                   )}
                 <button
                   className="text-button"
+                  disabled={maskActive}
                   onClick={() => settings(portraitPreset)}
                 >
                   Portrait optimization preset
                 </button>
                 <p className="hint">
-                  {s.priority === "Subject Silhouette"
-                    ? "Blurs fine facial detail while retaining broad connected dark shapes, such as some glasses frames. Texture removal controls the blur. Keeps quieter background tones; review glasses and face outlines in the proof."
-                    : s.priority === portraitPriority
-                      ? s.mode !== "dots"
-                        ? "Portrait simplification applies to Dot Art. Line Art uses existing feature-aware processing."
-                        : s.dotLayout !== "adaptive" || s.dotLayoutVersion !== 3
-                          ? "Portrait tones are simplified. Choose reference-style spacing to reserve dots for facial detail."
-                          : "Smooths small tonal changes and reserves dots for observed facial detail. Review the proof at print size."
-                      : "Feature-aware choices prioritize observed structure. Your grid, difficulty and marker limit stay unchanged."}
+                  {maskActive
+                    ? "Shape mask uses the cropped source. Photo conversion priorities are available with the mask off."
+                    : s.priority === "Subject Silhouette"
+                      ? "Blurs fine facial detail while retaining broad connected dark shapes, such as some glasses frames. Texture removal controls the blur. Keeps quieter background tones; review glasses and face outlines in the proof."
+                      : s.priority === portraitPriority
+                        ? s.mode !== "dots"
+                          ? "Portrait simplification applies to Dot Art. Line Art uses existing feature-aware processing."
+                          : s.dotLayout !== "adaptive" ||
+                              s.dotLayoutVersion !== 3
+                            ? "Portrait tones are simplified. Choose reference-style spacing to reserve dots for facial detail."
+                            : "Smooths small tonal changes and reserves dots for observed facial detail. Review the proof at print size."
+                        : "Feature-aware choices prioritize observed structure. Your grid, difficulty and marker limit stay unchanged."}
                 </p>
                 <label className="field">
                   Difficulty
@@ -1619,9 +1699,11 @@ function App() {
                       </option>
                     </select>
                     <small>
-                      {s.dotLayout === "adaptive"
-                        ? "Individually sized symbols with breathing room, following observed shapes. Each symbol is one colored mark."
-                        : "Even spacing with optional staggered rows."}
+                      {maskActive && !maskReferenceSpacing
+                        ? "Shape mask uses one centered dot per selected grid cell. The placement choice is saved for photo dots."
+                        : s.dotLayout === "adaptive"
+                          ? "Individually sized symbols with breathing room, following observed shapes. Each symbol is one colored mark."
+                          : "Even spacing with optional staggered rows."}
                     </small>
                     {s.dotLayout === "adaptive" && s.dotLayoutVersion < 3 && (
                       <button
@@ -1737,171 +1819,176 @@ function App() {
                 onOpen={setActiveStep}
               >
                 <div className="advanced">
-                  <h3>Feature-aware simplification</h3>
-                  <label className="field">
-                    Main subject
-                    <select
-                      aria-label="Main subject"
-                      value={s.subjectKind}
-                      onChange={(e) =>
-                        settings({
-                          subjectKind: e.target.value as SubjectKind,
-                        })
-                      }
+                  <div hidden={maskActive}>
+                    <h3>Feature-aware simplification</h3>
+                    <label className="field">
+                      Main subject
+                      <select
+                        aria-label="Main subject"
+                        value={s.subjectKind}
+                        onChange={(e) =>
+                          settings({
+                            subjectKind: e.target.value as SubjectKind,
+                          })
+                        }
+                      >
+                        {[
+                          "Auto",
+                          "Portrait",
+                          "Animal",
+                          "Flower / plant",
+                          "Building",
+                          "Landscape",
+                          "General object",
+                        ].map((k) => (
+                          <option key={k}>{k}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {slider(
+                      "Feature preservation strength",
+                      "featureStrength",
+                      0,
+                      100,
+                    )}
+                    {slider(
+                      showBackgroundDotReduction
+                        ? "Background tone smoothing"
+                        : "Background simplification",
+                      "backgroundSimplification",
+                      0,
+                      100,
+                      1,
+                      "",
+                      s.backgroundSimplification,
+                      (value) =>
+                        settings(
+                          showBackgroundDotReduction
+                            ? {
+                                backgroundSimplification: value,
+                                backgroundDotReduction,
+                              }
+                            : { backgroundSimplification: value },
+                        ),
+                    )}
+                    {showBackgroundDotReduction && (
+                      <>
+                        {slider(
+                          "Background dot reduction",
+                          "backgroundDotReduction",
+                          0,
+                          100,
+                          1,
+                          "",
+                          backgroundDotReduction,
+                        )}
+                        <p className="hint">
+                          At 0, keeps every dot placed in the estimated
+                          background. Higher values leave more space between
+                          these dots and still retain some at 100.
+                        </p>
+                      </>
+                    )}
+                    {slider("Edge emphasis", "edgeEmphasis", 0, 100)}
+                    {slider(
+                      "Local contrast enhancement",
+                      "localContrast",
+                      0,
+                      100,
+                    )}
+                    {slider("Texture removal", "textureRemoval", 0, 100)}
+                    <label className="field">
+                      Facial detail priority
+                      <select
+                        value={s.facialDetail}
+                        onChange={(e) =>
+                          settings({
+                            facialDetail: e.target
+                              .value as Settings["facialDetail"],
+                          })
+                        }
+                      >
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                      </select>
+                    </label>
+                    {slider(
+                      "Minimum important feature size",
+                      "minFeatureSize",
+                      0.5,
+                      3,
+                      0.1,
+                      " cells",
+                    )}
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={s.preserveHair}
+                        onChange={(e) =>
+                          settings({ preserveHair: e.target.checked })
+                        }
+                      />{" "}
+                      Preserve observed hair-silhouette edges
+                    </label>
+                    <p className="hint">
+                      These controls affect Balanced and feature-aware
+                      conversions. Color Accuracy keeps the original pipeline.
+                      Hair and ears are not facial landmarks; only existing edge
+                      evidence is protected.
+                    </p>
+                    <button
+                      className="text-button"
+                      onClick={() => setPreview("Importance")}
                     >
-                      {[
-                        "Auto",
-                        "Portrait",
-                        "Animal",
-                        "Flower / plant",
-                        "Building",
-                        "Landscape",
-                        "General object",
-                      ].map((k) => (
-                        <option key={k}>{k}</option>
-                      ))}
-                    </select>
-                  </label>
-                  {slider(
-                    "Feature preservation strength",
-                    "featureStrength",
-                    0,
-                    100,
-                  )}
-                  {slider(
-                    showBackgroundDotReduction
-                      ? "Background tone smoothing"
-                      : "Background simplification",
-                    "backgroundSimplification",
-                    0,
-                    100,
-                    1,
-                    "",
-                    s.backgroundSimplification,
-                    (value) =>
-                      settings(
-                        showBackgroundDotReduction
-                          ? {
-                              backgroundSimplification: value,
-                              backgroundDotReduction,
-                            }
-                          : { backgroundSimplification: value },
-                      ),
-                  )}
-                  {showBackgroundDotReduction && (
-                    <>
-                      {slider(
-                        "Background dot reduction",
-                        "backgroundDotReduction",
-                        0,
-                        100,
-                        1,
-                        "",
-                        backgroundDotReduction,
-                      )}
-                      <p className="hint">
-                        At 0, keeps every dot placed in the estimated
-                        background. Higher values leave more space between these
-                        dots and still retain some at 100.
-                      </p>
-                    </>
-                  )}
-                  {slider("Edge emphasis", "edgeEmphasis", 0, 100)}
-                  {slider(
-                    "Local contrast enhancement",
-                    "localContrast",
-                    0,
-                    100,
-                  )}
-                  {slider("Texture removal", "textureRemoval", 0, 100)}
-                  <label className="field">
-                    Facial detail priority
-                    <select
-                      value={s.facialDetail}
-                      onChange={(e) =>
-                        settings({
-                          facialDetail: e.target
-                            .value as Settings["facialDetail"],
-                        })
-                      }
-                    >
-                      <option>Low</option>
-                      <option>Medium</option>
-                      <option>High</option>
-                    </select>
-                  </label>
-                  {slider(
-                    "Minimum important feature size",
-                    "minFeatureSize",
-                    0.5,
-                    3,
-                    0.1,
-                    " cells",
-                  )}
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={s.preserveHair}
-                      onChange={(e) =>
-                        settings({ preserveHair: e.target.checked })
-                      }
-                    />{" "}
-                    Preserve observed hair-silhouette edges
-                  </label>
-                  <p className="hint">
-                    These controls affect Balanced and feature-aware
-                    conversions. Color Accuracy keeps the original pipeline.
-                    Hair and ears are not facial landmarks; only existing edge
-                    evidence is protected.
-                  </p>
-                  <button
-                    className="text-button"
-                    onClick={() => setPreview("Importance")}
-                  >
-                    Edit importance map
-                  </button>
+                      Edit importance map
+                    </button>
 
-                  {slider("Brightness", "brightness", -60, 60)}
-                  {slider("Contrast", "contrast", 0.5, 1.8, 0.1)}
-                  {slider("Saturation", "saturation", 0, 2, 0.1)}
-                  {slider("Denoising / smoothing", "smoothing", 0, 4)}
-                  {slider("Edge preservation", "edgePreservation", 10, 95)}
-                  <label className="field">
-                    Border background
-                    <select
-                      aria-label="Border background"
-                      value={s.background}
-                      onChange={(e) =>
-                        settings({
-                          background: e.target.value as Settings["background"],
-                        })
-                      }
-                    >
-                      <option value="keep">Keep background</option>
-                      <option value="simplify">
-                        Simplify small border regions
-                      </option>
-                      <option value="remove">
-                        Remove largest border-connected region
-                      </option>
-                    </select>
-                  </label>
-                  <p className="hint">
-                    Background detection uses border connectivity, not subject
-                    recognition. Check subjects that touch the image edge.
-                  </p>
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={s.white}
-                      onChange={(e) => settings({ white: e.target.checked })}
-                    />{" "}
-                    Leave white paper uncolored
-                  </label>
+                    {slider("Brightness", "brightness", -60, 60)}
+                    {slider("Contrast", "contrast", 0.5, 1.8, 0.1)}
+                    {slider("Saturation", "saturation", 0, 2, 0.1)}
+                    {slider("Denoising / smoothing", "smoothing", 0, 4)}
+                    {slider("Edge preservation", "edgePreservation", 10, 95)}
+                    <label className="field">
+                      Border background
+                      <select
+                        aria-label="Border background"
+                        value={s.background}
+                        onChange={(e) =>
+                          settings({
+                            background: e.target
+                              .value as Settings["background"],
+                          })
+                        }
+                      >
+                        <option value="keep">Keep background</option>
+                        <option value="simplify">
+                          Simplify small border regions
+                        </option>
+                        <option value="remove">
+                          Remove largest border-connected region
+                        </option>
+                      </select>
+                    </label>
+                    <p className="hint">
+                      Background detection uses border connectivity, not subject
+                      recognition. Check subjects that touch the image edge.
+                    </p>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={s.white}
+                        onChange={(e) => settings({ white: e.target.checked })}
+                      />{" "}
+                      Leave white paper uncolored
+                    </label>
+                  </div>
                   {s.mode === "dots" && (
                     <>
                       {slider("Dot diameter", "diameter", 0.8, 5, 0.1, " mm")}
-                      {s.dotLayout === "adaptive" && (
+                      {(maskActive
+                        ? maskReferenceSpacing
+                        : s.dotLayout === "adaptive") && (
                         <p className="hint">
                           Dot diameter is the maximum in adaptive placement.
                           Increase it for a wider size range; your minimum stays
@@ -1912,8 +1999,8 @@ function App() {
                       <label className="check">
                         <input
                           type="checkbox"
-                          disabled={s.dotLayout === "adaptive"}
-                          checked={s.stagger}
+                          disabled={maskActive || s.dotLayout === "adaptive"}
+                          checked={!maskActive && s.stagger}
                           onChange={(e) =>
                             settings({ stagger: e.target.checked })
                           }
@@ -1923,7 +2010,8 @@ function App() {
                       <label className="check">
                         <input
                           type="checkbox"
-                          checked={s.dither}
+                          disabled={maskActive}
+                          checked={!maskActive && s.dither}
                           onChange={(e) =>
                             settings({ dither: e.target.checked })
                           }
@@ -2048,7 +2136,9 @@ function App() {
                     "Template",
                     "Colored",
                     "Compare",
-                    ...(s.shapeDots ? [] : ["Importance", "Strategies"]),
+                    ...(s.shapeDots || maskActive
+                      ? []
+                      : ["Importance", "Strategies"]),
                   ].map((v) => (
                     <button
                       className={preview === v ? "active" : ""}

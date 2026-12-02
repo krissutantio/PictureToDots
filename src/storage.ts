@@ -272,6 +272,32 @@ function validateProjectData(p: unknown): p is Project {
     if (typeof v !== "number" || !Number.isFinite(v) || v < min || v > max)
       return false;
   }
+  const mask = x.settings.shapeMask;
+  if (mask !== undefined) {
+    if (
+      !mask ||
+      x.settings.shapeDots ||
+      mask.version !== 1 ||
+      !["threshold", "dither"].includes(mask.mode) ||
+      [mask.threshold, mask.local, mask.coverage].some(
+        (n) => !Number.isFinite(n) || n < 0 || n > 1,
+      ) ||
+      !Number.isFinite(mask.contrast) ||
+      mask.contrast < 0.5 ||
+      mask.contrast > 2 ||
+      !Number.isInteger(mask.minSpeck) ||
+      mask.minSpeck < 0 ||
+      mask.minSpeck > 100 ||
+      (mask.adaptive !== undefined && mask.adaptive !== 1)
+    )
+      return false;
+  }
+  const maskActive = x.settings.mode === "dots" && !!mask;
+  const adaptiveMask =
+    maskActive &&
+    mask?.adaptive === 1 &&
+    x.settings.dotLayout === "adaptive" &&
+    x.settings.dotLayoutVersion >= 2;
   const validArt = (a: NonNullable<Project["art"]>) => {
     if (
       !a ||
@@ -296,6 +322,17 @@ function validateProjectData(p: unknown): p is Project {
       !a.assignments.every(validColor) ||
       !Array.isArray(a.regions) ||
       a.regions.length > a.assignments.length
+    )
+      return false;
+    if (
+      (maskActive
+        ? a.shapeMaskVersion !== 1
+        : a.shapeMaskVersion !== undefined) ||
+      (adaptiveMask
+        ? a.dotField?.shapeMaskV1 === undefined
+        : a.dotField?.shapeMaskV1 !== undefined) ||
+      (maskActive && !adaptiveMask && a.dotField !== undefined) ||
+      (maskActive && a.shapeDots !== undefined)
     )
       return false;
     if (a.shapeDots !== undefined) {
@@ -358,6 +395,13 @@ function validateProjectData(p: unknown): p is Project {
         !Array.isArray(f.assignments) ||
         f.assignments.length !== f.width * f.height ||
         !f.assignments.every(validColor) ||
+        (f.shapeMaskV1 !== undefined &&
+          (!Array.isArray(f.shapeMaskV1) ||
+            f.shapeMaskV1.length !== f.assignments.length ||
+            !f.shapeMaskV1.every(
+              (v, i) =>
+                (v === 0 || v === 1) && (v === 0) === (f.assignments[i] === -1),
+            ))) ||
         [
           f.importance,
           f.backgroundQuietV1,

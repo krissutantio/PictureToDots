@@ -35,7 +35,11 @@ export function ShapeDotsEditor({
     : draft?.source === project
       ? draft.art
       : undefined;
-  const settings = { ...project.settings, shapeDots: true };
+  const settings = {
+    ...project.settings,
+    shapeDots: true,
+    shapeMask: undefined,
+  };
 
   useEffect(() => {
     const node = dialog.current;
@@ -48,7 +52,7 @@ export function ShapeDotsEditor({
     const controller = new AbortController();
     const next: Project = {
       ...project,
-      settings: { ...project.settings, shapeDots: true },
+      settings: { ...project.settings, shapeDots: true, shapeMask: undefined },
     };
     setFailure("");
     async function load() {
