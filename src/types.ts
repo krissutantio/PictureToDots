@@ -37,6 +37,7 @@ export type ShapeMaskSettings = {
   coverage: number;
   minSpeck: number;
   adaptive?: 1;
+  subjectAwareV1?: 1;
 };
 
 export type Settings = {

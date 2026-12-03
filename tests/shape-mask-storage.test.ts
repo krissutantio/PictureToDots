@@ -58,6 +58,14 @@ describe("shape mask backup compatibility", () => {
     expect(validateProject(JSON.parse(JSON.stringify(adaptive)))).toBe(true);
     adaptive.art!.dotField.shapeMaskV1![1] = 1;
     expect(validateProject(adaptive)).toBe(false);
+
+    const subjectAware = structuredClone(regular);
+    subjectAware.settings.shapeMask!.mode = "dither";
+    subjectAware.settings.shapeMask!.subjectAwareV1 = 1;
+    subjectAware.settings.backgroundDotReduction = 82;
+    expect(validateProject(JSON.parse(JSON.stringify(subjectAware)))).toBe(
+      true,
+    );
   });
 
   it("rejects malformed settings, contradictory workflows, and unversioned art", () => {
@@ -71,6 +79,8 @@ describe("shape mask backup compatibility", () => {
       { coverage: 1.1 },
       { minSpeck: 1.5 },
       { adaptive: 2 },
+      { subjectAwareV1: 1 },
+      { mode: "dither", subjectAwareV1: 2 },
     ]) {
       expect(
         validateProject({

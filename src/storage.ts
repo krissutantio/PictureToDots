@@ -288,7 +288,9 @@ function validateProjectData(p: unknown): p is Project {
       !Number.isInteger(mask.minSpeck) ||
       mask.minSpeck < 0 ||
       mask.minSpeck > 100 ||
-      (mask.adaptive !== undefined && mask.adaptive !== 1)
+      (mask.adaptive !== undefined && mask.adaptive !== 1) ||
+      (mask.subjectAwareV1 !== undefined &&
+        (mask.subjectAwareV1 !== 1 || mask.mode !== "dither"))
     )
       return false;
   }

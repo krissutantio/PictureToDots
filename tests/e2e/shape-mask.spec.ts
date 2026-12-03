@@ -171,3 +171,81 @@ test("Shape mask reference spacing uses its own opt-in and persists the detail o
   await expect(adaptive).toBeChecked();
   await expect(pdfButton(page)).toBeEnabled();
 });
+
+test("Subject-aware dither allows manual correction, zero reduction and an exact backup", async ({
+  page,
+}) => {
+  await setup(page);
+  const subjectAware = page.getByRole("checkbox", {
+    name: "Subject-aware dither",
+  });
+  const reduction = page.getByLabel("Background dot reduction", {
+    exact: true,
+  });
+  const colored = page.getByRole("button", { name: "Colored", exact: true });
+  await mask(page).selectOption("threshold");
+  await expect(subjectAware).toHaveCount(0);
+  await mask(page).selectOption("dither");
+  await expect(subjectAware).not.toBeChecked();
+  await colored.click();
+  await expect(pdfButton(page)).toBeEnabled();
+  const original = await artwork(page).innerHTML();
+
+  await subjectAware.check();
+  await reduction.fill("0");
+  await expect(pdfButton(page)).toBeEnabled();
+  expect(await artwork(page).innerHTML()).toBe(original);
+  await subjectAware.uncheck();
+  await expect(reduction).toHaveCount(0);
+  expect(await artwork(page).innerHTML()).toBe(original);
+
+  await subjectAware.check();
+  await reduction.fill("100");
+  await expect(pdfButton(page)).toBeEnabled();
+  const reduced = await artwork(page).innerHTML();
+  expect(reduced).not.toBe(original);
+  await page.getByRole("button", { name: "Edit importance map" }).click();
+  const importance = page.getByRole("img", {
+    name: "Importance map; drag to paint priority",
+  });
+  await importance.click();
+  await expect(
+    page.getByRole("button", { name: "Undo brush stroke" }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Undo edit" }).click();
+  await expect(
+    page.getByRole("button", { name: "Undo brush stroke" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Redo edit" }).click();
+  await expect(
+    page.getByRole("button", { name: "Undo brush stroke" }),
+  ).toBeEnabled();
+  await colored.click();
+  await expect(pdfButton(page)).toBeEnabled();
+  const corrected = await artwork(page).innerHTML();
+
+  const saved = await backup(page);
+  expect(saved.settings.shapeMask).toMatchObject({
+    mode: "dither",
+    subjectAwareV1: 1,
+  });
+  expect(saved.settings.backgroundDotReduction).toBe(100);
+  expect(saved.importanceStrokes).toHaveLength(1);
+  await page
+    .locator('input[type="file"][accept=".json"]')
+    .first()
+    .setInputFiles({
+      name: "subject-aware-mask-backup.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(saved)),
+    });
+  await expect(page.getByRole("status")).toContainText("Backup imported");
+  await step(page, 2);
+  await expect(subjectAware).toBeChecked();
+  await expect(reduction).toHaveValue("100");
+  await expect(pdfButton(page)).toBeEnabled();
+  expect(await artwork(page).innerHTML()).toBe(corrected);
+  await subjectAware.uncheck();
+  await expect(pdfButton(page)).toBeEnabled();
+  expect(await artwork(page).innerHTML()).toBe(original);
+});

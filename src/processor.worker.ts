@@ -5,6 +5,7 @@ import {
   featurePrepare,
   featureMetrics,
   comparisonPriorities,
+  subjectDitherForeground,
 } from "./features";
 import type { Settings, Artwork } from "./types";
 self.onmessage = ({ data: job }) => {
@@ -80,6 +81,24 @@ self.onmessage = ({ data: job }) => {
         const w = job.inputWidth ?? job.width;
         const h = job.inputHeight ?? job.height;
         const source = job.data as Uint8ClampedArray;
+        const backgroundDotReduction =
+          settings.backgroundDotReduction ?? settings.backgroundSimplification;
+        const foreground =
+          settings.shapeMask.mode === "dither" &&
+          settings.shapeMask.subjectAwareV1 === 1 &&
+          backgroundDotReduction > 0 &&
+          backgroundDotReduction <= 100
+            ? subjectDitherForeground(
+                source,
+                w,
+                h,
+                job.width,
+                settings,
+                job.analysis,
+                job.strokes || [],
+                job.rect,
+              )
+            : undefined;
         const occupancy = shapeMask(
           source,
           w,
@@ -87,6 +106,7 @@ self.onmessage = ({ data: job }) => {
           job.width,
           job.height,
           settings.shapeMask,
+          foreground ? { foreground, backgroundDotReduction } : undefined,
         );
         const colors = averageMaskColors(source, w, h, job.width, job.height);
         const art = processPixels(

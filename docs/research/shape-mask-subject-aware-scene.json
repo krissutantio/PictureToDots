@@ -1,0 +1,277 @@
+{
+  "settings": {
+    "width": 8,
+    "height": 10,
+    "columns": 60,
+    "minDot": 2,
+    "diameter": 2.6
+  },
+  "maskLayout": "regular",
+  "backgroundDotReduction": 35,
+  "cropPage": { "width": 8, "height": 10 },
+  "arms": {},
+  "cases": [
+    {
+      "id": "quest-pale-suit",
+      "filename": "quest-pale-suit.jpg",
+      "framing": { "cx": 0.43, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "object detector",
+        "message": "person is the model’s suggested category. The crop boundary uses an object box.",
+        "faces": [],
+        "rect": {
+          "x": 0.1254196836890244,
+          "y": 0,
+          "width": 0.6091606326219512,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "71c0d972f7a9ac3d926bcad4e68c7f87c6666e28a4138cb6b9e8f317f60035b4",
+          "detail": "503d9a3504ee19b4fc646e0e5e28b2eea84def9e46ce7ff629271084ab1699ad"
+        }
+      },
+      "results": {
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "backgroundDotReduction": 35,
+          "regions": {
+            "whole crop": { "bounds": [0, 0, 1, 1], "marks": 2754 },
+            "left suit fabric": {
+              "bounds": [0.055, 0.415, 0.255, 0.86],
+              "marks": 197
+            },
+            "right suit fabric": {
+              "bounds": [0.83, 0.56, 0.98, 0.84],
+              "marks": 84
+            },
+            "lower airlock panel": {
+              "bounds": [0.43, 0.69, 0.61, 0.82],
+              "marks": 50
+            },
+            "overhead equipment": {
+              "bounds": [0.04, 0.03, 0.92, 0.22],
+              "marks": 560
+            }
+          },
+          "marks": 2754,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.37241410094859484,
+          "paperFraction": 0.30454545454545456,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "subject-aware-dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "subjectAwareV1": 1
+          },
+          "backgroundDotReduction": 35,
+          "regions": {
+            "whole crop": {
+              "bounds": [0, 0, 1, 1],
+              "marks": 2716,
+              "removedCells": 562,
+              "addedCells": 524,
+              "changedInks": 14
+            },
+            "left suit fabric": {
+              "bounds": [0.055, 0.415, 0.255, 0.86],
+              "marks": 191,
+              "removedCells": 79,
+              "addedCells": 73,
+              "changedInks": 0
+            },
+            "right suit fabric": {
+              "bounds": [0.83, 0.56, 0.98, 0.84],
+              "marks": 68,
+              "removedCells": 50,
+              "addedCells": 34,
+              "changedInks": 0
+            },
+            "lower airlock panel": {
+              "bounds": [0.43, 0.69, 0.61, 0.82],
+              "marks": 50,
+              "removedCells": 13,
+              "addedCells": 13,
+              "changedInks": 0
+            },
+            "overhead equipment": {
+              "bounds": [0.04, 0.03, 0.92, 0.22],
+              "marks": 560,
+              "removedCells": 59,
+              "addedCells": 59,
+              "changedInks": 3
+            }
+          },
+          "foregroundEstimated": true,
+          "backgroundPixels": 2371,
+          "marks": 2716,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.3672754895339082,
+          "paperFraction": 0.31414141414141417,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["1", "#ab2628"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["39", "#ea6a38"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    },
+    {
+      "id": "rocket",
+      "filename": "rocket.jpg",
+      "framing": { "cx": 0.5, "cy": 0.5, "zoom": 1 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "General object",
+        "method": "image classifier + saliency",
+        "message": "drilling platform is the model’s suggested category. The crop boundary is a saliency estimate.",
+        "faces": [],
+        "rect": {
+          "x": 0.19488376524390247,
+          "y": 0,
+          "width": 0.610232469512195,
+          "height": 1
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "f24dc86aa34dd9b3d51a9c92a33f88ed2af947490a89b20e25a4769b2d84bcf8",
+          "detail": "e887c3c1df5869a9ee8b20406f407619a04c87bc56231b6952fb67f6ac08b1da"
+        }
+      },
+      "results": {
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "backgroundDotReduction": 35,
+          "regions": {
+            "whole crop": { "bounds": [0, 0, 1, 1], "marks": 3622 }
+          },
+          "marks": 3622,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.48979080378930573,
+          "paperFraction": 0.08535353535353535,
+          "palette": [
+            ["93", "#090c0f"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["28", "#eb8645"],
+            ["40", "#ed9f3c"],
+            ["27", "#eea878"],
+            ["29", "#e5b54b"],
+            ["30", "#ebc664"]
+          ]
+        },
+        "subject-aware-dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "subjectAwareV1": 1
+          },
+          "backgroundDotReduction": 35,
+          "regions": {
+            "whole crop": {
+              "bounds": [0, 0, 1, 1],
+              "marks": 3622,
+              "removedCells": 0,
+              "addedCells": 0,
+              "changedInks": 0
+            }
+          },
+          "foregroundEstimated": false,
+          "marks": 3622,
+          "face": [],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.48979080378930573,
+          "paperFraction": 0.08535353535353535,
+          "palette": [
+            ["93", "#090c0f"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["20", "#3e4759"],
+            ["23", "#3e5876"],
+            ["18", "#4b5f71"],
+            ["81", "#2c6597"],
+            ["28", "#eb8645"],
+            ["40", "#ed9f3c"],
+            ["27", "#eea878"],
+            ["29", "#e5b54b"],
+            ["30", "#ebc664"]
+          ]
+        }
+      }
+    }
+  ],
+  "external": []
+}

@@ -152,6 +152,7 @@ export function shapeMask(
   tw: number,
   th: number,
   settings: ShapeMaskSettings = shapeMaskDefaults,
+  subject?: { foreground?: Float32Array; backgroundDotReduction: number },
 ) {
   const { contrast, threshold, coverage, local, minSpeck } = settings;
   const ink = Float64Array.from({ length: w * h }, (_, i) => {
@@ -168,6 +169,34 @@ export function shapeMask(
     const drive = grid.map((amount, i) =>
       amount === 0 ? 0 : clamp(amount + 0.5 - clamp(threshold + bias(i))),
     );
+    if (settings.subjectAwareV1 === 1 && subject) {
+      const { foreground, backgroundDotReduction } = subject;
+      if (
+        Number.isFinite(backgroundDotReduction) &&
+        backgroundDotReduction > 0 &&
+        backgroundDotReduction <= 100 &&
+        foreground instanceof Float32Array &&
+        foreground.length === ink.length &&
+        foreground.every((value) => value >= 0 && value <= 1) &&
+        foreground.some((value) => value < 0.5) &&
+        foreground.some((value) => value > 0.5)
+      ) {
+        const backgroundInk = averageFootprints(
+          w,
+          h,
+          tw,
+          th,
+          1,
+          (i) => ink[i] * (1 - foreground[i]),
+        );
+        // Use the reference layout's reduction curve and retain scene ink
+        // even at maximum strength. Weight mixed cells by measured ink.
+        const reduction = 0.8 * Math.sqrt(backgroundDotReduction / 100);
+        for (let i = 0; i < drive.length; i++)
+          if (grid[i] > 0)
+            drive[i] *= 1 - reduction * (backgroundInk[i] / grid[i]);
+      }
+    }
     return diffuse(drive, grid, tw, th);
   }
 

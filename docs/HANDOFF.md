@@ -1,12 +1,22 @@
 # Handoff
 
+## Subject-aware Dither ready for digital review
+
+Dither now has an optional subject-aware background reduction control. At
+35%, the Situation Room wall patch fell from 130 to 69 dots and the face
+from 582 to 581. The pale suit showed no clear improvement. The rocket
+fell back to ordinary Dither. See the [matched results](research/SUBJECT_AWARE_DITHER.md).
+The build, 68 unit tests and 34 Chromium scenarios passed. Twelve unmasked
+worker/layout cases and all 21 freshly replayed regular fixture outputs
+matched their earlier results byte for byte. The pale-detail sweep is pending.
+
 ## Awaiting physical print review
 
 Print the [three test sheets at actual size](research/PRINT_TEST.md). Each
 is a single 8 × 10 inch page. The production build, 65 unit tests and 33
 Chromium scenarios passed; all 21 archived regular proof results matched
 their replays byte for byte. Real-marker readability and ink merging are
-unverified. Subject-aware dither and the pale-detail sweep await review.
+unverified while markers are unavailable.
 
 ## Eyeglass research closed
 

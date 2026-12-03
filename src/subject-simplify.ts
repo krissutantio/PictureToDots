@@ -7,21 +7,13 @@ import type { Box, FeatureData, SubjectAnalysis } from "./subject-types";
 export const subjectSilhouettePriority = "Subject Silhouette";
 
 // Conservative border-connected neutral background estimate, not segmentation.
-export function simplifySubject(
+export function estimateSubjectBackground(
   data: Uint8ClampedArray,
   w: number,
   h: number,
-  s: Settings,
-  analysis: SubjectAnalysis | undefined,
-  rect: Box,
+  backgroundSimplification: number,
   map: FeatureData,
-  sourceEvidence?: Float32Array,
-  originalFaceAnchors?: Box[],
 ) {
-  const out = new Uint8ClampedArray(data);
-  const evidence = sourceEvidence?.slice();
-  if (map.strength === 0)
-    return { data: out, foreground: new Float32Array(w * h).fill(1), evidence };
   const background = new Uint8Array(w * h);
   const queue: number[] = [];
   const neutral = (i: number) => {
@@ -29,8 +21,7 @@ export function simplifySubject(
       g = data[i * 4 + 1],
       b = data[i * 4 + 2];
     return (
-      Math.min(r, g, b) >
-        170 - Math.min(75, s.backgroundSimplification * 1.37) &&
+      Math.min(r, g, b) > 170 - Math.min(75, backgroundSimplification * 1.37) &&
       Math.max(r, g, b) - Math.min(r, g, b) < 55
     );
   };
@@ -90,6 +81,31 @@ export function simplifySubject(
       if (delta < 16) add(j);
     }
   }
+  return { background, queue };
+}
+
+export function simplifySubject(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  s: Settings,
+  analysis: SubjectAnalysis | undefined,
+  rect: Box,
+  map: FeatureData,
+  sourceEvidence?: Float32Array,
+  originalFaceAnchors?: Box[],
+) {
+  const out = new Uint8ClampedArray(data);
+  const evidence = sourceEvidence?.slice();
+  if (map.strength === 0)
+    return { data: out, foreground: new Float32Array(w * h).fill(1), evidence };
+  const { background, queue } = estimateSubjectBackground(
+    data,
+    w,
+    h,
+    s.backgroundSimplification,
+    map,
+  );
   // Simplify each measured connected region toward its own average. Never
   // whiten an estimated background: keeping scene context is the default.
   const visited = new Uint8Array(w * h);

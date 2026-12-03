@@ -22,6 +22,24 @@ selects a palette from the enabled markers using only occupied cells and
 assigns each occupied cell a marker. Empty cells are paper. The existing crop,
 rotation, print dimensions, marker limits and symbol exports still apply.
 
+## Subject-aware Dither
+
+With **Dither** selected, enable **Subject-aware dither** and adjust
+**Background dot reduction**. It starts off. Setting reduction to 0% restores
+ordinary Dither. The option uses local face or object detections that intersect
+the crop, protects their boxes, and reduces the ink fed into error diffusion
+in estimated background areas. The estimate follows light, neutral regions
+connected to the page border. If detection or the estimate is unusable,
+the page uses ordinary Dither. Use **Edit importance map** and Preserve to
+protect a missed detail, or lower the reduction and compare.
+
+In the matched portrait at 35%, the left-wall patch dropped from 130 dots to
+69 and the face retained nearly the same density. Individual dots shifted
+as diffusion redistributed ink. The Quest suit still blended with nearby
+equipment; some pale fabric lost dots. The rocket, with only a saliency
+estimate, reproduced ordinary Dither exactly.
+[Matched crops, print proofs and reproduction](research/SUBJECT_AWARE_DITHER.md).
+
 ## Relationship to Shape-first dots
 
 Use **Shape mask** for automatic source-colored dots and white space. Use

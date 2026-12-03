@@ -7,6 +7,7 @@ import {
   shapeMaskDefaults,
 } from "../src/shape-mask";
 import { defaults, type Artwork, type Settings } from "../src/types";
+import type { Box, SubjectAnalysis } from "../src/subject-types";
 
 const options = { ...shapeMaskDefaults, minSpeck: 0 };
 const gray = (value: number) => [value, value, value, 255];
@@ -126,6 +127,83 @@ describe("shape mask stages", () => {
     expect(quarters[1]).toBeLessThan(quarters[2]);
     expect(quarters[2]).toBeLessThan(quarters[3]);
   });
+
+  it("keeps the exact legacy mask when subject-aware Dither is inactive or lacks a valid mixed field", () => {
+    const data = image(16, 16, () => gray(140));
+    const plain = { ...options, mode: "dither" as const };
+    const enabled = { ...plain, subjectAwareV1: 1 as const };
+    const foreground = new Float32Array(256);
+    foreground.fill(1, 128);
+    const legacy = shapeMask(data, 16, 16, 16, 16, plain);
+    expect(
+      shapeMask(data, 16, 16, 16, 16, plain, {
+        foreground,
+        backgroundDotReduction: 100,
+      }),
+    ).toEqual(legacy);
+    for (const invalid of [
+      undefined,
+      new Float32Array(255),
+      new Float32Array(256),
+      new Float32Array(256).fill(1),
+      foreground.map((value, i) => (i === 255 ? Number.NaN : value)),
+      foreground.map((value, i) => (i === 255 ? 1.1 : value)),
+    ])
+      expect(
+        shapeMask(data, 16, 16, 16, 16, enabled, {
+          foreground: invalid,
+          backgroundDotReduction: 100,
+        }),
+      ).toEqual(legacy);
+    expect(
+      shapeMask(data, 16, 16, 16, 16, enabled, {
+        foreground,
+        backgroundDotReduction: 0,
+      }),
+    ).toEqual(legacy);
+    expect(
+      shapeMask(
+        data,
+        16,
+        16,
+        16,
+        16,
+        { ...enabled, mode: "threshold" },
+        {
+          foreground,
+          backgroundDotReduction: 100,
+        },
+      ),
+    ).toEqual(shapeMask(data, 16, 16, 16, 16, options));
+  });
+
+  it("reduces the measured background drive before diffusion while keeping scene ink and paper", () => {
+    const w = 24;
+    const h = 24;
+    const data = image(w, h, (x) => gray(x < 8 ? 0 : x < 16 ? 140 : 255));
+    const foreground = Float32Array.from({ length: w * h }, (_, i) =>
+      Number(i % w < 8),
+    );
+    const dither = {
+      ...options,
+      mode: "dither" as const,
+      subjectAwareV1: 1 as const,
+    };
+    const run = (backgroundDotReduction: number) =>
+      shapeMask(data, w, h, w, h, dither, {
+        foreground,
+        backgroundDotReduction,
+      });
+    const backgroundMarks = (mask: Uint8Array) =>
+      count(mask.filter((_, i) => i % w >= 8 && i % w < 16));
+    const strongest = run(100);
+    expect(backgroundMarks(strongest)).toBeGreaterThan(0);
+    expect(backgroundMarks(strongest)).toBeLessThan(backgroundMarks(run(50)));
+    expect(backgroundMarks(run(50))).toBeLessThan(backgroundMarks(run(0)));
+    expect(count(strongest.filter((_, i) => i % w < 8))).toBe(8 * h);
+    expect(count(strongest.filter((_, i) => i % w >= 16))).toBe(0);
+    expect(strongest).toEqual(run(100));
+  });
 });
 
 const markers = [
@@ -139,6 +217,8 @@ async function workerArt(
   w: number,
   h: number,
   settings: Settings,
+  analysis?: SubjectAnalysis,
+  rect: Box = { x: 0, y: 0, width: 1, height: 1 },
 ) {
   let response: { art?: Artwork; error?: string } = {};
   const endpoint = {
@@ -160,7 +240,8 @@ async function workerArt(
         height: h,
         settings,
         markers,
-        rect: { x: 0, y: 0, width: 1, height: 1 },
+        analysis,
+        rect,
       },
     });
     expect(response.error).toBeUndefined();
@@ -171,6 +252,58 @@ async function workerArt(
 }
 
 describe("shape mask integration", () => {
+  it("uses detected subject evidence in the crop and falls back for unanchored scenes", async () => {
+    const w = 36;
+    const h = 40;
+    const data = image(4 * w, 4 * h, (x, y) =>
+      gray(x >= 48 && x < 96 && y >= 40 && y < 120 ? 0 : 160),
+    );
+    const analysis: SubjectAnalysis = {
+      width: 2,
+      height: 2,
+      saliency: [0, 0, 0, 0],
+      edges: [0, 0, 0, 0],
+      faces: [],
+      kind: "General object",
+      method: "object detector",
+      modelStatus: "ready",
+      confidence: 0.8,
+      message: "",
+      box: { x: 1 / 3, y: 1 / 4, width: 1 / 3, height: 1 / 2 },
+    };
+    const settings: Settings = {
+      ...defaults,
+      columns: w,
+      backgroundDotReduction: 100,
+      shapeMask: { ...options, mode: "dither" },
+    };
+    const enabled: Settings = {
+      ...settings,
+      shapeMask: { ...options, mode: "dither", subjectAwareV1: 1 },
+    };
+    const legacy = await workerArt(data, w, h, settings, analysis);
+    const reduced = await workerArt(data, w, h, enabled, analysis);
+    expect(reduced.assignments.filter((ink) => ink >= 0).length).toBeLessThan(
+      legacy.assignments.filter((ink) => ink >= 0).length,
+    );
+    expect(reduced.assignments[20 * w + 18]).toBeGreaterThanOrEqual(0);
+    expect(await workerArt(data, w, h, enabled)).toEqual(legacy);
+    expect(
+      await workerArt(data, w, h, enabled, {
+        ...analysis,
+        method: "image classifier + saliency",
+      }),
+    ).toEqual(legacy);
+    expect(
+      await workerArt(data, w, h, enabled, analysis, {
+        x: 0,
+        y: 0,
+        width: 0.25,
+        height: 1,
+      }),
+    ).toEqual(legacy);
+  });
+
   it("matches averaged occupied colors, places only ON cells, and keeps exact cell centers", async () => {
     const w = 36,
       h = 40;

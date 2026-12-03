@@ -3,14 +3,20 @@ import type { ShapeMaskSettings } from "./types";
 
 export function ShapeMaskControls({
   mask,
+  backgroundDotReduction,
   shapeFirst,
   referenceAvailable,
   onChange,
+  onBackgroundDotReduction,
+  onEditImportance,
 }: {
   mask?: ShapeMaskSettings;
+  backgroundDotReduction: number;
   shapeFirst: boolean;
   referenceAvailable: boolean;
   onChange: (mask?: ShapeMaskSettings) => void;
+  onBackgroundDotReduction: (amount: number) => void;
+  onEditImportance: () => void;
 }) {
   function range(
     label: string,
@@ -64,6 +70,8 @@ export function ShapeMaskControls({
                 : {
                     ...(mask ?? shapeMaskDefaults),
                     mode: mode as ShapeMaskSettings["mode"],
+                    subjectAwareV1:
+                      mode === "dither" ? mask?.subjectAwareV1 : undefined,
                   },
             );
           }}
@@ -92,6 +100,53 @@ export function ShapeMaskControls({
           {range("Mask threshold", "threshold", 0, 100, 1, "%", 100)}
           <p className="hint">Raise the threshold for fewer dots.</p>
           {range("Local adaptation", "local", 0, 100, 1, "%", 100)}
+          {mask.mode === "dither" && (
+            <>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={mask.subjectAwareV1 === 1}
+                  onChange={(event) =>
+                    onChange({
+                      ...mask,
+                      subjectAwareV1: event.currentTarget.checked
+                        ? 1
+                        : undefined,
+                    })
+                  }
+                />{" "}
+                Subject-aware dither
+              </label>
+              {mask.subjectAwareV1 === 1 && (
+                <>
+                  <label className="range-label">
+                    Background dot reduction
+                    <span>{backgroundDotReduction}%</span>
+                    <input
+                      aria-label="Background dot reduction"
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={backgroundDotReduction}
+                      onChange={(event) =>
+                        onBackgroundDotReduction(
+                          Number(event.currentTarget.value),
+                        )
+                      }
+                    />
+                  </label>
+                  <p className="hint">
+                    Higher values quiet the estimated background. At 0% or
+                    without a reliable subject estimate, the result uses
+                    ordinary Dither. Use Preserve to protect a missed detail.
+                  </p>
+                  <button className="text-button" onClick={onEditImportance}>
+                    Edit importance map
+                  </button>
+                </>
+              )}
+            </>
+          )}
           {mask.mode === "threshold" &&
             range("Speck removal", "minSpeck", 0, 100, 1, " cells")}
           <details>

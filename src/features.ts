@@ -1,7 +1,11 @@
-import { subjectSilhouettePriority, simplifySubject } from "./subject-simplify";
+import {
+  estimateSubjectBackground,
+  subjectSilhouettePriority,
+  simplifySubject,
+} from "./subject-simplify";
 import { portraitPriority, simplifyPortrait } from "./portrait";
-import { clamp, cropPoint, unrotatePoint } from "./crop";
-import type { Settings, Artwork } from "./types";
+import { clamp, cropPoint, rotateBox, unrotatePoint } from "./crop";
+import { defaults, type Settings, type Artwork } from "./types";
 import type {
   SubjectAnalysis,
   ImportanceStroke,
@@ -257,6 +261,82 @@ export function importanceMap(
     manualKeep,
   };
 }
+export function subjectDitherForeground(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  targetW: number,
+  settings: Settings,
+  analysis: SubjectAnalysis | undefined,
+  strokes: ImportanceStroke[],
+  rect: Box | undefined,
+) {
+  if (
+    !rect ||
+    ![rect.x, rect.y, rect.width, rect.height].every(Number.isFinite) ||
+    rect.width <= 0 ||
+    rect.height <= 0 ||
+    analysis?.modelStatus !== "ready" ||
+    !Number.isFinite(analysis.confidence) ||
+    analysis.confidence < 0.4 ||
+    analysis.confidence > 1
+  )
+    return;
+  const sourceBoxes =
+    analysis.method === "face landmarks"
+      ? analysis.faces.map((face) => face.box)
+      : analysis.method === "object detector"
+        ? [analysis.box]
+        : [];
+  const anchors = sourceBoxes
+    .filter(
+      (box) =>
+        box &&
+        [box.x, box.y, box.width, box.height].every(Number.isFinite) &&
+        box.width > 0 &&
+        box.height > 0,
+    )
+    .map((box) => rotateBox(box, settings.rotation))
+    .map((box) => ({
+      left: Math.max(0, Math.ceil(((box.x - rect.x) * w) / rect.width - 0.5)),
+      top: Math.max(0, Math.ceil(((box.y - rect.y) * h) / rect.height - 0.5)),
+      right: Math.min(
+        w,
+        Math.ceil(((box.x + box.width - rect.x) * w) / rect.width - 0.5),
+      ),
+      bottom: Math.min(
+        h,
+        Math.ceil(((box.y + box.height - rect.y) * h) / rect.height - 0.5),
+      ),
+    }))
+    .filter(({ left, top, right, bottom }) => left < right && top < bottom);
+  if (!anchors.length) return;
+  const map = importanceMap(
+    w,
+    h,
+    targetW,
+    settings,
+    analysis,
+    strokes,
+    rect,
+    settings.rotation,
+    edgeField(data, w, h).edges,
+  );
+  // Dither only uses the foreground estimate. Tone smoothing stays independent.
+  const { background, queue } = estimateSubjectBackground(
+    data,
+    w,
+    h,
+    defaults.backgroundSimplification,
+    map,
+  );
+  if (!queue.length || queue.length === background.length) return;
+  for (const { left, top, right, bottom } of anchors)
+    for (let y = top; y < bottom; y++)
+      background.fill(0, y * w + left, y * w + right);
+  return Float32Array.from(background, (value) => 1 - value);
+}
+
 export function edgeField(data: Uint8ClampedArray, w: number, h: number) {
   const luma = new Float32Array(w * h),
     edges = new Float32Array(w * h);

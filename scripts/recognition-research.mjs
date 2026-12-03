@@ -32,6 +32,7 @@ const { values } = parseArgs({
     "eyewear-preserve": { type: "boolean" },
     "eyewear-close-crop": { type: "boolean" },
     "shape-mask": { type: "string" },
+    "subject-aware-dither": { type: "boolean" },
     brush: { type: "boolean" },
   },
 });
@@ -52,6 +53,9 @@ const parsePage = (option) => {
 const cropPage = parsePage("crop-page");
 const proofPage = parsePage("page");
 const maskLayout = values["shape-mask"];
+const subjectAwareDither = values["subject-aware-dither"];
+if (subjectAwareDither)
+  assert(maskLayout, "Use --subject-aware-dither with --shape-mask");
 if (maskLayout)
   assert(
     ["regular", "adaptive"].includes(maskLayout) &&
@@ -165,7 +169,10 @@ for (const name of reservedNames) {
 }
 const variants = Object.entries({ baseline: {}, ...arms });
 const proofArms = maskLayout
-  ? ["baseline", "threshold", "dither"].map((arm) => [arm, "baseline"])
+  ? (subjectAwareDither
+      ? ["dither", "subject-aware-dither"]
+      : ["baseline", "threshold", "dither"]
+    ).map((arm) => [arm, "baseline"])
   : values["per-face"]
     ? [
         ["baseline", "baseline"],
@@ -246,6 +253,7 @@ try {
       diameter: maskLayout ? 2.6 : 3.2,
     },
     maskLayout,
+    ...(subjectAwareDither ? { backgroundDotReduction: 35 } : {}),
     cropPage,
     baseline: resolve(values.baseline),
     arms,
@@ -294,6 +302,7 @@ try {
         proofPage,
         showPreserveStroke: values["eyewear-preserve"],
         maskLayout,
+        subjectAwareDither,
       });
       const result = { id, filename, framing, budget, detection, results: {} };
       for (const [arm, modules] of proofArms) {
@@ -307,6 +316,7 @@ try {
             values.brush || values.print || values["per-face"] || !!maskLayout,
           includeFields: values.fields,
           maskLayout,
+          subjectAwareDither,
         });
         result.results[arm] = measurements;
         if (pdf)
@@ -678,6 +688,7 @@ function startProof({
   proofPage,
   showPreserveStroke,
   maskLayout,
+  subjectAwareDither,
 }) {
   const { project, input, strokes } = window.researchFixture;
   Object.assign(project.settings, proofPage, { colors: budget });
@@ -686,9 +697,12 @@ function startProof({
       dotLayout: maskLayout,
       stagger: false,
       diameter: 2.6,
+      ...(subjectAwareDither ? { backgroundDotReduction: 35 } : {}),
     });
   const main = document.querySelector("main");
   main.className = maskLayout ? "mask-proof" : "";
+  if (subjectAwareDither) main.classList.add("subject-aware-proof");
+  window.maskProofControl = undefined;
   main.replaceChildren(
     Object.assign(document.createElement("h1"), { textContent: proof }),
   );
@@ -739,6 +753,8 @@ function startProof({
   main.append(context);
   const caption = document.createElement("p");
   caption.textContent = `${proofPage.width} × ${proofPage.height} in · 60 columns · 2–${project.settings.diameter} mm dots · enabled Maui chart-estimate palette`;
+  if (subjectAwareDither)
+    caption.textContent += " · 35% Background dot reduction";
   main.append(caption);
   const rows = document.createElement("div");
   rows.className = "arms";
@@ -753,12 +769,15 @@ async function runArm({
   exportPrint,
   includeFields,
   maskLayout,
+  subjectAwareDither,
 }) {
   const { project, input, strokes: fixtureStrokes } = window.researchFixture;
   if (brush && !fixtureStrokes.length)
     throw Error(`No brush stroke defined for ${project.id}`);
   const strokes = brush ? fixtureStrokes : [];
-  const { featurePrepare } = await import(`${moduleRoot}/features.ts`);
+  const { featurePrepare, subjectDitherForeground } = await import(
+    `${moduleRoot}/features.ts`
+  );
   const { dotMarks } = await import(`${moduleRoot}/dots.ts`);
   const { geometry } = await import(`${moduleRoot}/processing.ts`);
   const { validateProject } = await import(`${moduleRoot}/storage.ts`);
@@ -772,7 +791,8 @@ async function runArm({
         ...project.settings,
         shapeMask: {
           ...(await import(`${moduleRoot}/shape-mask.ts`)).shapeMaskDefaults,
-          mode: arm,
+          mode: arm === "subject-aware-dither" ? "dither" : arm,
+          ...(arm === "subject-aware-dither" ? { subjectAwareV1: 1 } : {}),
           ...(regular ? {} : { adaptive: 1 }),
         },
       }
@@ -885,9 +905,35 @@ async function runArm({
     new Set(marks.map((m) => m.id)).size === marks.length,
     "duplicate mark IDs",
   );
+  const foreground =
+    arm === "subject-aware-dither"
+      ? subjectDitherForeground(
+          data,
+          w,
+          h,
+          width,
+          settings,
+          analysis,
+          strokes,
+          rect,
+        )
+      : undefined;
   if (activeMask) {
     const { shapeMask } = await import(`${moduleRoot}/shape-mask.ts`);
-    const mask = shapeMask(data, w, h, width, height, settings.shapeMask);
+    const mask = shapeMask(
+      data,
+      w,
+      h,
+      width,
+      height,
+      settings.shapeMask,
+      foreground
+        ? {
+            foreground,
+            backgroundDotReduction: settings.backgroundDotReduction,
+          }
+        : undefined,
+    );
     ensure(
       art.shapeMaskVersion === 1 &&
         art.assignments.every(
@@ -897,7 +943,7 @@ async function runArm({
     );
     if (regular)
       ensure(
-        marks.length === mask.reduce((total, value) => total + value, 0),
+        marks.length === art.assignments.filter((color) => color >= 0).length,
         "regular mask differs from one visible mark per assigned cell",
       );
     else
@@ -1024,10 +1070,21 @@ async function runArm({
   const row = document.createElement("section");
   row.className = "row arm";
   row.append(Object.assign(document.createElement("h2"), { textContent: arm }));
+  const tonePreview = foreground
+    ? Uint8ClampedArray.from(data, (_, i) =>
+        i % 4 === 3 ? 255 : foreground[Math.floor(i / 4)] * 255,
+      )
+    : activeMask
+      ? data
+      : prepared.detailData;
   window.panel(
     row,
-    activeMask ? "Mask input" : "Prepared tones",
-    activeMask ? data : prepared.detailData,
+    foreground
+      ? "Foreground estimate (white = protected)"
+      : activeMask
+        ? "Mask input"
+        : "Prepared tones",
+    tonePreview,
     w,
     h,
   );
@@ -1038,13 +1095,14 @@ async function runArm({
     width,
     height,
   );
-  window.panel(
-    row,
-    detailed ? "Detailed assignments" : "Mask paper and ink",
-    filled,
-    field.width,
-    field.height,
-  );
+  if (!subjectAwareDither || detailed)
+    window.panel(
+      row,
+      detailed ? "Detailed assignments" : "Mask paper and ink",
+      filled,
+      field.width,
+      field.height,
+    );
   window.panel(row, "Packed dots", dots);
   document.querySelector(".arms").append(row);
 
@@ -1071,7 +1129,8 @@ async function runArm({
           : Math.floor((y * height) / h) * width + Math.floor((x * width) / w);
         if (field.assignments[fieldCell] < 0) paper++;
         preparedShift += Math.abs(
-          luma(data, offset) - luma(prepared.detailData, offset),
+          luma(data, offset) -
+            luma(subjectAwareDither ? data : prepared.detailData, offset),
         );
         assignmentShift += Math.abs(
           luma(activeMask ? data : prepared.detailData, offset) -
@@ -1088,6 +1147,81 @@ async function runArm({
       meanAssignmentLumaShift: count ? assignmentShift / count : null,
     };
   });
+  let regions;
+  if (subjectAwareDither) {
+    // Crop-relative sample rectangles chosen from the source before comparing arms.
+    const sourceRegions =
+      project.id === "situation-room"
+        ? { "left wall": [0.02, 0.1, 0.27, 0.56] }
+        : project.id === "quest-pale-suit"
+          ? {
+              "left suit fabric": [0.055, 0.415, 0.255, 0.86],
+              "right suit fabric": [0.83, 0.56, 0.98, 0.84],
+              "lower airlock panel": [0.43, 0.69, 0.61, 0.82],
+              "overhead equipment": [0.04, 0.03, 0.92, 0.22],
+            }
+          : {};
+    const inksByCell = art.assignments.map((color) =>
+      color < 0 ? null : art.palette[color].id,
+    );
+    if (arm === "dither") window.maskProofControl = { inksByCell, art, marks };
+    const control = window.maskProofControl;
+    if (!foreground && arm === "subject-aware-dither")
+      ensure(
+        JSON.stringify([art, marks]) ===
+          JSON.stringify([control.art, control.marks]),
+        "fallback artwork changed",
+      );
+    regions = Object.fromEntries(
+      Object.entries({
+        "whole crop": [0, 0, 1, 1],
+        ...Object.fromEntries(
+          analysis.faces.map(({ box }, index) => [
+            `face ${index + 1}`,
+            [
+              (box.x - rect.x) / rect.width,
+              (box.y - rect.y) / rect.height,
+              (box.x + box.width - rect.x) / rect.width,
+              (box.y + box.height - rect.y) / rect.height,
+            ],
+          ]),
+        ),
+        ...sourceRegions,
+      }).map(([label, bounds]) => {
+        const [left, top, right, bottom] = bounds;
+        const includes = (x, y) =>
+          x >= left && x < right && y >= top && y < bottom;
+        let removedCells = 0;
+        let addedCells = 0;
+        let changedInks = 0;
+        for (const [cell, ink] of inksByCell.entries()) {
+          const x = ((cell % width) + 0.5) / width;
+          const y = (Math.floor(cell / width) + 0.5) / height;
+          if (!includes(x, y)) continue;
+          if (control.inksByCell[cell] !== null && ink === null) removedCells++;
+          if (control.inksByCell[cell] === null && ink !== null) addedCells++;
+          if (
+            control.inksByCell[cell] !== null &&
+            ink !== null &&
+            control.inksByCell[cell] !== ink
+          )
+            changedInks++;
+        }
+        return [
+          label,
+          {
+            bounds,
+            marks: marks.filter((m) =>
+              includes((m.x - g.left) / pageWidth, (m.y - g.top) / pageHeight),
+            ).length,
+            ...(arm === "subject-aware-dither"
+              ? { removedCells, addedCells, changedInks }
+              : {}),
+          },
+        ];
+      }),
+    );
+  }
   const pdf = exportPrint
     ? Array.from(
         await (
@@ -1110,6 +1244,19 @@ async function runArm({
       strokes,
       originalFaceAnchors,
       ...(maskLayout ? { shapeMask: settings.shapeMask } : {}),
+      ...(subjectAwareDither
+        ? {
+            backgroundDotReduction: settings.backgroundDotReduction,
+            regions,
+            ...(arm === "subject-aware-dither"
+              ? {
+                  foregroundEstimated: !!foreground,
+                  backgroundPixels: foreground?.filter((value) => value < 0.5)
+                    .length,
+                }
+              : {}),
+          }
+        : {}),
       marks: marks.length,
       face,
       artworkInches: [pageWidth / 72, pageHeight / 72],
@@ -1138,7 +1285,10 @@ async function runArm({
           art,
           marks,
           source: Array.from(data),
-          prepared: Array.from(prepared.detailData),
+          prepared: Array.from(
+            activeMask && subjectAwareDither ? data : prepared.detailData,
+          ),
+          ...(foreground ? { subjectForeground: Array.from(foreground) } : {}),
         }
       : undefined,
   };
@@ -1157,6 +1307,9 @@ figcaption { padding-bottom: 4px; } canvas { width: 100%; display: block; }
 .dots-only .arm { display: block; } .dots-only h2 { margin-bottom: 6px; }
 .dots-only .arm figure:not(:last-child) { display: none; }
 .dots-only.mask-proof { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 16px; align-items: start; }
+.subject-aware-proof:not(.dots-only) .context { display: none; }
+.subject-aware-proof .arm { grid-template-columns: repeat(3, 1fr); }
+.dots-only.mask-proof.subject-aware-proof { grid-template-columns: repeat(3, 1fr); }
 .dots-only.mask-proof h1, .dots-only.mask-proof > p { grid-column: 1 / -1; margin: 0; }
 .dots-only.mask-proof > p { grid-row: 2; }
 .dots-only.mask-proof .context, .dots-only.mask-proof .arm { display: block; grid-row: 3; border: 0; padding: 0; }

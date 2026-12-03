@@ -148,7 +148,10 @@ const variantKey = (p: Project, settings = p.settings) => {
       p.framing,
       paletteIdentity(p.palette.markers),
     ]);
-  if (settings.mode === "dots" && settings.shapeMask)
+  if (settings.mode === "dots" && settings.shapeMask) {
+    const { subjectAwareV1, ...mask } = settings.shapeMask;
+    const reduction =
+      settings.backgroundDotReduction ?? settings.backgroundSimplification;
     return JSON.stringify([
       p.id,
       p.image,
@@ -163,14 +166,26 @@ const variantKey = (p: Project, settings = p.settings) => {
       settings.cropY,
       settings.columns,
       settings.colors,
-      settings.shapeMask,
+      mask,
       settings.priority === "Subject Silhouette",
       settings.shapeMask.adaptive === 1 &&
         settings.dotLayout === "adaptive" &&
         settings.dotLayoutVersion >= 2,
       p.framing,
       paletteIdentity(p.palette.markers),
+      ...(mask.mode === "dither" && subjectAwareV1 === 1 && reduction > 0
+        ? [
+            subjectAwareV1,
+            reduction,
+            p.analysis,
+            p.importanceStrokes,
+            settings.preserveHair,
+            settings.facialDetail,
+            settings.minFeatureSize,
+          ]
+        : []),
     ]);
+  }
   return JSON.stringify([
     p.id,
     p.image,
@@ -312,6 +327,10 @@ function App() {
     dragging = useRef(false);
   const s = project.settings;
   const maskActive = s.mode === "dots" && !!s.shapeMask;
+  const subjectAwareMask =
+    s.mode === "dots" &&
+    s.shapeMask?.mode === "dither" &&
+    s.shapeMask.subjectAwareV1 === 1;
   const maskReferenceSpacing =
     s.shapeMask?.adaptive === 1 &&
     s.dotLayout === "adaptive" &&
@@ -325,6 +344,7 @@ function App() {
     !!project.art?.dotField?.backgroundQuietV1;
   const backgroundDotReduction =
     s.backgroundDotReduction ?? s.backgroundSimplification;
+  const useMaskForeground = subjectAwareMask && backgroundDotReduction > 0;
   const art = editedArt(project);
   const placedDots =
     project.art && s.mode === "dots"
@@ -395,7 +415,7 @@ function App() {
   const settings = (patch: Partial<Settings>) => {
     const keys = Object.keys(patch);
     const reductionOnly =
-      keys.length === 1 && keys[0] === "backgroundDotReduction";
+      !maskActive && keys.length === 1 && keys[0] === "backgroundDotReduction";
     const presentationOnly = keys.every((key) => presentationKeys.has(key));
     if (!presentationOnly)
       reductionSource.current = reductionOnly ? project.art : undefined;
@@ -414,13 +434,21 @@ function App() {
       };
       const maskChanged =
         next.mode === "dots" &&
-        (JSON.stringify(next.shapeMask) !==
-          JSON.stringify(p.settings.shapeMask) ||
-          (next.shapeMask?.adaptive === 1 &&
-            keys.some(
-              (key) => key === "dotLayout" || key === "dotLayoutVersion",
-            ) &&
-            variantKey(p, next) !== variantKey(p)));
+        (p.settings.shapeMask || next.shapeMask) &&
+        keys.some(
+          (key) =>
+            key === "shapeMask" ||
+            key === "backgroundDotReduction" ||
+            key === "dotLayout" ||
+            key === "dotLayoutVersion",
+        ) &&
+        variantKey(p, next) !== variantKey(p);
+      const maskUnchanged =
+        maskActive &&
+        !maskChanged &&
+        keys.every(
+          (key) => key === "shapeMask" || key === "backgroundDotReduction",
+        );
       const resetShape =
         p.settings.shapeDots && variantKey(p, next) !== variantKey(p);
       const variants = { ...p.variants };
@@ -449,7 +477,10 @@ function App() {
         edits:
           !resetShape &&
           !maskChanged &&
-          (p.settings.shapeDots || reductionOnly || presentationOnly)
+          (p.settings.shapeDots ||
+            reductionOnly ||
+            presentationOnly ||
+            maskUnchanged)
             ? p.edits
             : cached?.key === variantKey(p, next)
               ? cached.edits
@@ -459,8 +490,6 @@ function App() {
   };
   function changeShapeMask(mask: Settings["shapeMask"]) {
     if (s.shapeDots) return;
-    if (mask && (preview === "Strategies" || preview === "Importance"))
-      setPreview("Colored");
     settings({ shapeMask: mask });
   }
   const report = (e: unknown) => {
@@ -526,6 +555,7 @@ function App() {
   useEffect(() => {
     const needed =
       project.cropReview ||
+      useMaskForeground ||
       (!maskActive &&
         (s.priority !== "Color Accuracy" ||
           analysisRequest > 0 ||
@@ -543,7 +573,18 @@ function App() {
     analyzeSource(project.image, controller.signal, setAnalysisStatus)
       .then((analysis) => {
         if (!controller.signal.aborted)
-          setProject((p) => (p.id === id ? { ...p, analysis } : p));
+          setProject((p) =>
+            p.id === id
+              ? {
+                  ...p,
+                  analysis,
+                  ...(useMaskForeground &&
+                  variantKey(p) !== variantKey({ ...p, analysis })
+                    ? { art: undefined, edits: {} }
+                    : {}),
+                }
+              : p,
+          );
       })
       .catch((e) => {
         if (e.name !== "AbortError") report(e);
@@ -562,6 +603,7 @@ function App() {
     project.cropReview,
     s.priority,
     maskActive,
+    useMaskForeground,
     preview === "Importance" || preview === "Strategies",
   ]);
   useEffect(() => {
@@ -654,9 +696,13 @@ function App() {
     preview === "Strategies" ? project.originalFaceAnchors : undefined,
   ]);
   useEffect(() => {
-    if (maskActive && (preview === "Strategies" || preview === "Importance"))
+    if (
+      maskActive &&
+      (preview === "Strategies" ||
+        (preview === "Importance" && !subjectAwareMask))
+    )
       setPreview("Colored");
-  }, [maskActive, preview]);
+  }, [maskActive, subjectAwareMask, preview]);
   function rememberReadyArtwork(snapshot: Project) {
     if (snapshot.art && processedKey.current === variantKey(snapshot))
       readyHistory.current.add(snapshot);
@@ -1564,6 +1610,14 @@ function App() {
                 {s.mode === "dots" && (
                   <ShapeMaskControls
                     mask={s.shapeMask}
+                    backgroundDotReduction={backgroundDotReduction}
+                    onBackgroundDotReduction={(value) =>
+                      settings({ backgroundDotReduction: value })
+                    }
+                    onEditImportance={() => {
+                      setPreview("Importance");
+                      setMobilePanel("preview");
+                    }}
                     shapeFirst={!!s.shapeDots}
                     referenceAvailable={
                       s.dotLayout === "adaptive" && s.dotLayoutVersion >= 2
@@ -2136,9 +2190,11 @@ function App() {
                     "Template",
                     "Colored",
                     "Compare",
-                    ...(s.shapeDots || maskActive
+                    ...(s.shapeDots || (maskActive && !subjectAwareMask)
                       ? []
-                      : ["Importance", "Strategies"]),
+                      : maskActive
+                        ? ["Importance"]
+                        : ["Importance", "Strategies"]),
                   ].map((v) => (
                     <button
                       className={preview === v ? "active" : ""}
@@ -2184,12 +2240,17 @@ function App() {
                 <ImportanceEditor
                   project={project}
                   onChange={(strokes) => {
-                    setProject((p) => ({
+                    const change = (p: Project): Project => ({
                       ...p,
                       importanceStrokes: strokes,
                       variants: undefined,
-                      edits: {},
-                    }));
+                      ...(useMaskForeground ? { art: undefined } : {}),
+                      ...(!subjectAwareMask || useMaskForeground
+                        ? { edits: {} }
+                        : {}),
+                    });
+                    if (subjectAwareMask) edit(change);
+                    else setProject(change);
                   }}
                 />
               ) : preview === "Strategies" ? (

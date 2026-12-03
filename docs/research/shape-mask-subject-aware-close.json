@@ -1,0 +1,237 @@
+{
+  "settings": {
+    "width": 8,
+    "height": 10,
+    "columns": 60,
+    "minDot": 2,
+    "diameter": 2.6
+  },
+  "maskLayout": "regular",
+  "backgroundDotReduction": 35,
+  "cropPage": { "width": 8, "height": 10 },
+  "arms": {},
+  "cases": [
+    {
+      "id": "situation-room",
+      "filename": "situation-room.jpg",
+      "framing": { "cx": 0.79, "cy": 0.27, "zoom": 2.5 },
+      "budget": 12,
+      "detection": {
+        "status": "ready",
+        "kind": "Portrait",
+        "method": "face landmarks",
+        "message": "3 faces detected. Landmarks are estimates; inspect occlusions and small features.",
+        "faces": [
+          {
+            "x": 0.7089332938194275,
+            "y": 0.15435858070850372,
+            "width": 0.17212265729904175,
+            "height": 0.18991278111934662
+          },
+          {
+            "x": 0.031186819076538086,
+            "y": 0.7767742872238159,
+            "width": 0.18343669176101685,
+            "height": 0.1944131851196289
+          },
+          {
+            "x": 0.6057207584381104,
+            "y": 0.7284942865371704,
+            "width": 0.21279960870742798,
+            "height": 0.20027774572372437
+          }
+        ],
+        "rect": {
+          "x": 0.59,
+          "y": 0.07417910447761192,
+          "width": 0.4,
+          "height": 0.39164179104477614
+        },
+        "sampling": [60, 66, 240, 264],
+        "sourceSha256": {
+          "baseline": "d639e93370fc6247f1d347e97921eb6c912ade5ca583beedaeddb610e8a0052b",
+          "detail": "6604364a0a7aae6c9d736305656bc7b0ebdd69c7e4a1be71aeaa9a3a7b1fa924"
+        }
+      },
+      "results": {
+        "dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2
+          },
+          "backgroundDotReduction": 35,
+          "regions": {
+            "whole crop": { "bounds": [0, 0, 1, 1], "marks": 1949 },
+            "face 1": {
+              "bounds": [
+                0.2973332345485688, 0.20472655897369477, 0.7276398777961731,
+                0.6896410534476363
+              ],
+              "marks": 582
+            },
+            "face 2": {
+              "bounds": [
+                -1.3970329523086547, 1.7939739803352006, -0.9384412229061125,
+                2.2903795978281556
+              ],
+              "marks": 0
+            },
+            "face 3": {
+              "bounds": [
+                0.03930189609527596, 1.6706980639478055, 0.5713009178638458,
+                2.182077978714937
+              ],
+              "marks": 0
+            },
+            "left wall": { "bounds": [0.02, 0.1, 0.27, 0.56], "marks": 130 }
+          },
+          "marks": 1949,
+          "face": [
+            {
+              "marks": 582,
+              "assignedPaper": 0.30874399038461536,
+              "meanPreparedLumaShift": 0,
+              "meanAssignmentLumaShift": 66.02011576021667
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.2635566749269443,
+          "paperFraction": 0.5078282828282829,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        },
+        "subject-aware-dither": {
+          "strokes": [],
+          "shapeMask": {
+            "version": 1,
+            "mode": "dither",
+            "threshold": 0.42,
+            "contrast": 1,
+            "local": 0,
+            "coverage": 0.4,
+            "minSpeck": 2,
+            "subjectAwareV1": 1
+          },
+          "backgroundDotReduction": 35,
+          "regions": {
+            "whole crop": {
+              "bounds": [0, 0, 1, 1],
+              "marks": 1556,
+              "removedCells": 898,
+              "addedCells": 505,
+              "changedInks": 0
+            },
+            "face 1": {
+              "bounds": [
+                0.2973332345485688, 0.20472655897369477, 0.7276398777961731,
+                0.6896410534476363
+              ],
+              "marks": 581,
+              "removedCells": 145,
+              "addedCells": 144,
+              "changedInks": 0
+            },
+            "face 2": {
+              "bounds": [
+                -1.3970329523086547, 1.7939739803352006, -0.9384412229061125,
+                2.2903795978281556
+              ],
+              "marks": 0,
+              "removedCells": 0,
+              "addedCells": 0,
+              "changedInks": 0
+            },
+            "face 3": {
+              "bounds": [
+                0.03930189609527596, 1.6706980639478055, 0.5713009178638458,
+                2.182077978714937
+              ],
+              "marks": 0,
+              "removedCells": 0,
+              "addedCells": 0,
+              "changedInks": 0
+            },
+            "left wall": {
+              "bounds": [0.02, 0.1, 0.27, 0.56],
+              "marks": 69,
+              "removedCells": 114,
+              "addedCells": 53,
+              "changedInks": 0
+            }
+          },
+          "foregroundEstimated": true,
+          "backgroundPixels": 37896,
+          "marks": 1556,
+          "face": [
+            {
+              "marks": 581,
+              "assignedPaper": 0.3093449519230769,
+              "meanPreparedLumaShift": 0,
+              "meanAssignmentLumaShift": 65.89265365084188
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            },
+            {
+              "marks": 0,
+              "assignedPaper": null,
+              "meanPreparedLumaShift": null,
+              "meanAssignmentLumaShift": null
+            }
+          ],
+          "artworkInches": [7.43801652892562, 8.181818181818182],
+          "diameterMm": [2.6, 2.6],
+          "gapMm": 0.548760330578492,
+          "inkCoverage": 0.21041261476979065,
+          "paperFraction": 0.6070707070707071,
+          "palette": [
+            ["93", "#090c0f"],
+            ["48", "#331b15"],
+            ["46", "#47231c"],
+            ["35", "#44331e"],
+            ["45", "#453539"],
+            ["17", "#6c1b35"],
+            ["18", "#4b5f71"],
+            ["100", "#44969b"],
+            ["8", "#efa2af"],
+            ["27", "#eea878"]
+          ]
+        }
+      }
+    }
+  ],
+  "external": []
+}
