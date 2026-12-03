@@ -190,6 +190,7 @@ test("Subject-aware dither allows manual correction, zero reduction and an exact
   await colored.click();
   await expect(pdfButton(page)).toBeEnabled();
   const original = await artwork(page).innerHTML();
+  const originalMarks = await marks(page).count();
 
   await subjectAware.check();
   await reduction.fill("0");
@@ -202,8 +203,13 @@ test("Subject-aware dither allows manual correction, zero reduction and an exact
   await subjectAware.check();
   await reduction.fill("100");
   await expect(pdfButton(page)).toBeEnabled();
-  const reduced = await artwork(page).innerHTML();
-  expect(reduced).not.toBe(original);
+  // A fallback preview can be ready before local subject detection finishes.
+  await expect
+    .poll(async () => (await marks(page).count()) || Infinity, {
+      timeout: 30_000,
+    })
+    .toBeLessThan(originalMarks);
+  await expect(pdfButton(page)).toBeEnabled();
   await page.getByRole("button", { name: "Edit importance map" }).click();
   const importance = page.getByRole("img", {
     name: "Importance map; drag to paint priority",
