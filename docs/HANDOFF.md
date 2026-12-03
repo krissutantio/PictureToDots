@@ -1,22 +1,15 @@
 # Handoff
 
-## Eyeglass sampling review
+## Eyeglass research closed
 
-The [fixed-palette experiment](research/RIM_SAMPLING.md) held regular dot
-geometry and Threshold occupancy fixed. Majority sampling changed 5 of 13
-traced cells and darkest sampling changed 9. Neither resolved the glasses.
-Lower coverage added one near-temple dot and introduced marks on bare skin
-and fabric. Production behavior remains at the previous checkpoint. Review
-the comparisons before further Shape mask work.
-
-## Eyeglass diagnostic checkpoint
-
-The [thin-feature diagnostic](SHAPE_MASK.md#thin-feature-diagnostic) found
-the main reflective rim already occupied in Threshold. A binary edge union
-cannot resolve these rim cells from the adjacent eye and skin. The follow-up
-stopped before implementation and before subject-aware dither, pale-detail
-tuning and physical-print pages. Compare rim color sampling at fixed centers
-before revisiting adaptive placement.
+Whole-cell averaging stays. Neither majority-cluster nor darkest-pixel
+sampling made the rim read as a line. At 0.79–0.95 cell wide, the bright rim
+and darker eye can share a cell with only one dot. Weighting all 13 traced
+cells at 8 and testing each of 51 unused markers separated no merged pair.
+Lower coverage recovered one near-temple dot, left the far temple blank and
+added 20 bare-face and 40 pale-fabric dots. We rejected that rule. Finer local
+sampling with adaptive spacing is deferred until physical print review.
+[Matched sampling results](research/RIM_SAMPLING.md).
 
 ## Shape mask
 

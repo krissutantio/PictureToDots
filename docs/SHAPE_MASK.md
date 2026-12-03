@@ -60,16 +60,20 @@ along the rim.
 A binary edge union could add the missing temple cells. It cannot distinguish
 the main rim from adjacent occupied cells. The worker averages source color
 over each cell before choosing its marker, and adaptive spacing represents
-only some occupied cells. A focused next experiment would compare colors
-sampled along the visible rim with the current footprint average at identical
-regular dot positions, then inspect the same cells under adaptive placement.
+only some occupied cells.
 See the [six labeled samples and final marks](research/shape-mask-rim-diagnostic.png).
 After generating the close proof fields below, reproduce the figure with
 `python3 scripts/research/render-shape-mask-rim.py /tmp/mask-close /tmp/rim.png`
 using the existing Pillow research environment.
 
-The [fixed-palette sampling trial](research/RIM_SAMPLING.md) compares the whole-cell
-mean, majority-cluster color and darkest edge sample. None produced a continuous rim.
+Whole-cell averaging stays. Neither majority-cluster nor darkest-pixel
+sampling made the rim read as a line. At 0.79–0.95 cell wide, the bright rim
+and darker eye can share a cell with only one dot. Weighting all 13 traced
+cells at 8 and testing each of 51 unused markers separated no merged pair.
+Lower coverage recovered one near-temple dot, left the far temple blank and
+added 20 bare-face and 40 pale-fabric dots. We rejected that rule. Finer local
+sampling with adaptive spacing is deferred until physical print review.
+[Fixed-palette sampling trial](research/RIM_SAMPLING.md).
 
 ## Matched photo proofs
 
