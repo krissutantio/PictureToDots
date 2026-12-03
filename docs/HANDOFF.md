@@ -1,5 +1,13 @@
 # Handoff
 
+## Awaiting physical print review
+
+Print the [three test sheets at actual size](research/PRINT_TEST.md). Each
+is a single 8 × 10 inch page. The production build, 65 unit tests and 33
+Chromium scenarios passed; all 21 archived regular proof results matched
+their replays byte for byte. Real-marker readability and ink merging are
+unverified. Subject-aware dither and the pale-detail sweep await review.
+
 ## Eyeglass research closed
 
 Whole-cell averaging stays. Neither majority-cluster nor darkest-pixel
