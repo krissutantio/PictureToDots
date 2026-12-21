@@ -43,8 +43,11 @@ estimate, reproduced ordinary Dither exactly.
 ## Relationship to Shape-first dots
 
 Use **Shape mask** for automatic source-colored dots and white space. Use
-**Shape-first dots** to edit connected color regions, choose an outline ink,
-and fill a turtle's head or one shell band by hand. The two workflows are
+**Shape-first dots** to trace connected color regions and match their fills
+automatically. New Shape-first designs also match outline dots to source colors.
+Long, narrow shapes orient their fill rows along their length.
+Open **Adjust colors** to change the turtle’s head, leave a
+shell band blank, or choose another outline ink. The two workflows are
 mutually exclusive. Existing projects open with their saved artwork and
 settings; Shape mask is opt-in.
 

@@ -1,5 +1,6 @@
 import { labelLength, labelFootprint } from "./symbols";
 import { freeDotMarks } from "./free-dots";
+import { shapeMarkInks } from "./shape-auto-fill";
 import type { Artwork, Project, Settings } from "./types";
 import { letter } from "./types";
 
@@ -48,15 +49,11 @@ export function dotMarks(
 ): DotMark[] {
   if (a.shapeDots) {
     const { contours, interiors } = a.shapeDots;
-    const ink = project?.shapeOutline ?? 0;
-    const outline = contours.map((mark) => ({ ...mark, color: ink }));
-    if (!project?.shapeFills) return outline;
-    return outline.concat(
-      interiors.flatMap((mark) => {
-        const color = project.shapeFills?.[mark.region!];
-        return color === undefined ? [] : [{ ...mark, color }];
-      }),
-    );
+    const ink = shapeMarkInks(a, project);
+    return [...contours, ...interiors].flatMap((mark) => {
+      const color = ink(mark);
+      return color === undefined ? [] : [{ ...mark, color }];
+    });
   }
   const masked = a.shapeMaskVersion === 1;
   const adaptiveMask = usesAdaptiveShapeMask(a, s);

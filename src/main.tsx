@@ -1,3 +1,4 @@
+import { autoShapeFills } from "./shape-auto-fill";
 import { portraitPriority } from "./portrait";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -664,7 +665,10 @@ function App() {
             ...p,
             art: nextArt,
             ...(nextArt.shapeDots && p.art !== nextArt
-              ? { shapeFills: undefined, shapeOutline: undefined }
+              ? {
+                  shapeFills: autoShapeFills(nextArt, p.settings.colors),
+                  shapeOutline: undefined,
+                }
               : {}),
             edits:
               clearEdits || (nextArt.shapeDots && p.art !== nextArt)
@@ -1632,16 +1636,16 @@ function App() {
                 )}
                 <p className="hint">
                   {s.shapeDots
-                    ? "Shape-first uses its own placement. Set region and outline inks in the shape editor."
+                    ? "Open the shape editor to preview or change the colors."
                     : s.mode === "dots"
-                      ? "Little letters. Colorful dots. One lovely reveal."
+                      ? "Shape-first traces the picture and fills its shapes with matching marker colors."
                       : "Enclosed shapes, ready for your brush-tip markers."}
                 </p>
                 {s.shapeDots && (
                   <p className="hint">
                     Changing the crop, page size, active marker colors, sampling
-                    or dot sizes rebuilds the outline and resets its ink
-                    choices.
+                    or dot sizes rebuilds the outline and matches the colors
+                    again. Undo restores your previous design.
                   </p>
                 )}
                 <label className="field">

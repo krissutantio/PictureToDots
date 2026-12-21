@@ -185,6 +185,19 @@ Photos and projects are processed locally. Model/SDK/WASM files are bundled unde
 
 ## Choosing a conversion and page size
 
+### Shape-first dots
+
+After framing your picture, choose **Continue to shape-first dots**. For an
+existing Dot Art page, open **Style & detail → Shape-first dots**. The editor
+traces the shapes, matches their colors to your enabled markers, and shows the
+dotted result. Choose **Generate shape-first dots** to use it immediately.
+
+Open **Adjust colors** for optional changes. To change the turtle’s head or a
+single rainbow band, choose a marker and tap that shape. **Leave blank** clears
+a shape. **Clear all fills** gives you just the outlines, and **Use automatic
+colors** restores the suggested fills. Reopening a saved design keeps its colors
+and deliberately blank areas.
+
 Illustrated contour/hatching Line Art remains deferred. The supplied dog/pickup/flowers/pumpkins illustration is documented as a future contour-and-hatching mode in [LINE_ART_REFERENCE](docs/LINE_ART_REFERENCE.md) and [ROADMAP](docs/ROADMAP.md). The present segmented line-art algorithm remains in place.
 
 For the separate detail-preserving approach, choose **Style & detail → Conversion priority → Portrait Simplification**. It smooths minor tonal variation and preserves observed eye, glasses, nose and mouth contrast with reference spacing. Updated placement keeps nearby skin tones coherent, follows measured feature strokes and uses tighter spacing between supported detail dots. Older portrait projects offer **Review updated portrait detail → Use updated portrait**; Undo restores the previous artwork and edits. **Strategies** compares it against Color Accuracy and Maximum Recognizability at the same settings. See [PORTRAIT_SIMPLIFICATION](docs/PORTRAIT_SIMPLIFICATION.md) for matched proof results and remaining limitations; small faces and glasses can still lose detail.

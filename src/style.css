@@ -1261,6 +1261,27 @@ footer span {
   line-height: 1.6;
   color: #385376;
 }
+.crop-face-widths {
+  margin: 12px 0;
+  color: #385376;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.crop-face-widths ul {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.crop-face-widths li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+}
+.crop-face-widths li span {
+  grid-column: 2;
+}
 .subject-summary {
   padding: 10px;
   background: #eaeef4;
@@ -2279,4 +2300,54 @@ input[type="checkbox"] {
   .shape-dots-panels svg {
     height: clamp(8rem, 30vh, 16rem);
   }
+}
+
+.shape-dots-tools {
+  margin-block: 0.8rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #cdd7df;
+  border-radius: 8px;
+  background: white;
+}
+
+.shape-dots-tools summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.shape-dots-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-height: 10rem;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+.shape-dots-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 2.25rem;
+}
+
+.shape-dots-swatch-color {
+  display: inline-block;
+  flex: 0 0 1.1rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 1px solid #0003;
+}
+
+.shape-dots-tools button[aria-pressed="true"] {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+  background: var(--navy-tint);
+}
+
+.shape-dots-panels [data-shape-region]:focus-visible {
+  stroke: var(--navy);
+  stroke-width: 3px;
 }

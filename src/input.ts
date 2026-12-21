@@ -1,6 +1,10 @@
 import { loadImage } from "./samples";
 import { artworkRatio, cropRect, legacyFrame } from "./crop";
-import type { Project } from "./types";
+import type { Project, Settings } from "./types";
+export function sampleGridDimensions(s: Settings) {
+  const width = s.mode === "dots" ? s.columns : s.lineDetail;
+  return { width, height: Math.max(8, Math.round(width / artworkRatio(s))) };
+}
 export async function prepareInput(project: Project) {
   const s = project.settings,
     image = await loadImage(project.image),
@@ -13,8 +17,7 @@ export async function prepareInput(project: Project) {
   rc.rotate((s.rotation * Math.PI) / 180);
   rc.drawImage(image, -image.width / 2, -image.height / 2);
   const ratio = artworkRatio(s),
-    width = s.mode === "dots" ? s.columns : s.lineDetail,
-    height = Math.max(8, Math.round(width / ratio)),
+    { width, height } = sampleGridDimensions(s),
     rect = cropRect(
       rotated.width,
       rotated.height,

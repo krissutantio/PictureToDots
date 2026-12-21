@@ -99,6 +99,7 @@ export type Settings = {
 export type Region = {
   id: number;
   color: number;
+  sourceLab?: number[];
   cells: number[];
   paths: string[];
   label: [number, number];
@@ -115,6 +116,7 @@ export type ShapeDotMark = {
   color: number;
   kind: "outline" | "fill";
   region?: number;
+  adjacentRegion?: number;
 };
 export type Artwork = {
   width: number;
@@ -124,7 +126,7 @@ export type Artwork = {
   regions: Region[];
   mode: "dots" | "lines";
   shapeDots?: {
-    version: 1;
+    version: 1 | 2;
     contours: ShapeDotMark[];
     interiors: ShapeDotMark[];
   };

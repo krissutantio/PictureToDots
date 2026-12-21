@@ -73,6 +73,14 @@ test("mixed face preview cancels, applies, and persists in source space", async 
   );
   await page.getByRole("button", { name: "Center / 1×", exact: true }).click();
   await page.getByLabel("Crop editor zoom").fill("0.8");
+  const scale = page.getByRole("region", {
+    name: "Estimated face width on paper",
+    exact: true,
+  });
+  await expect(scale.getByRole("listitem")).toHaveText([
+    /Face 1.*cm.*dot pitches/,
+    /Face 2.*cm.*dot pitches/,
+  ]);
   await acceptCrop(page);
   await page.getByRole("button", { name: "Colored", exact: true }).click();
   await page.getByRole("button", { name: "Leave blank", exact: true }).click();

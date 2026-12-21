@@ -1,5 +1,6 @@
 import { captureTextLimit, isSwatchHex, swatchesPerSheet } from "./calibration";
 import { maxFaceAnchors } from "./face-treatment";
+import { shapeMarkInks } from "./shape-auto-fill";
 import { isSymbol, markerLabel } from "./symbols";
 import { openDB } from "idb";
 import {
@@ -342,7 +343,7 @@ function validateProjectData(p: unknown): p is Project {
       if (
         !shape ||
         a.mode !== "dots" ||
-        shape.version !== 1 ||
+        (shape.version !== 1 && shape.version !== 2) ||
         !Array.isArray(shape.contours) ||
         !Array.isArray(shape.interiors) ||
         shape.contours.length + shape.interiors.length > 80000
@@ -364,9 +365,14 @@ function validateProjectData(p: unknown): p is Project {
             mark.cell < 0 ||
             mark.cell >= a.assignments.length ||
             mark.kind !== kind ||
-            (kind === "fill"
-              ? mark.region === undefined || !regionIds.has(mark.region)
-              : mark.region !== undefined) ||
+            (kind === "outline" && shape.version === 1
+              ? mark.region !== undefined
+              : mark.region === undefined || !regionIds.has(mark.region)) ||
+            (kind === "outline" && shape.version === 2
+              ? mark.adjacentRegion === undefined ||
+                mark.adjacentRegion === mark.region ||
+                !regionIds.has(mark.adjacentRegion)
+              : mark.adjacentRegion !== undefined) ||
             [mark.x, mark.y, mark.diameter, mark.font, mark.footprint].some(
               (n) => !Number.isFinite(n) || n < 0,
             ) ||
@@ -460,6 +466,12 @@ function validateProjectData(p: unknown): p is Project {
       (r) =>
         Number.isInteger(r.id) &&
         validColor(r.color) &&
+        (r.sourceLab === undefined ||
+          (Array.isArray(r.sourceLab) &&
+            r.sourceLab.length === 3 &&
+            Number.isFinite(r.sourceLab[0]) &&
+            Number.isFinite(r.sourceLab[1]) &&
+            Number.isFinite(r.sourceLab[2]))) &&
         Array.isArray(r.cells) &&
         r.cells.every(
           (i) => Number.isInteger(i) && i >= 0 && i < a.assignments.length,
@@ -485,6 +497,7 @@ function validateProjectData(p: unknown): p is Project {
   )
     return false;
   const shapeArt = x.art?.shapeDots ? x.art : undefined;
+  const shapeRegionIds = new Set(shapeArt?.regions.map(({ id }) => String(id)));
   const enabled = new Map(
     x.palette.markers
       .filter((marker) => marker.enabled)
@@ -512,9 +525,7 @@ function validateProjectData(p: unknown): p is Project {
       typeof x.shapeFills !== "object" ||
       !Object.entries(x.shapeFills).every(
         ([key, index]) =>
-          /^\d+$/.test(key) &&
-          shapeArt.regions.some(({ id }) => String(id) === key) &&
-          paletteIndex(index),
+          /^\d+$/.test(key) && shapeRegionIds.has(key) && paletteIndex(index),
       ))
   )
     return false;
@@ -530,13 +541,11 @@ function validateProjectData(p: unknown): p is Project {
   )
     return false;
   const shape = shapeArt?.shapeDots;
-  if (shape) {
+  if (shape && shapeArt) {
+    const inkForMark = shapeMarkInks(shapeArt, x);
     const used = new Set<number>();
     for (const mark of [...shape.contours, ...shape.interiors]) {
-      const selected =
-        mark.kind === "outline"
-          ? (x.shapeOutline ?? 0)
-          : x.shapeFills?.[mark.region!];
+      const selected = inkForMark(mark);
       if (selected === undefined) continue;
       const ink = x.edits[mark.id] ?? x.edits[mark.cell] ?? selected;
       if (ink >= 0) {

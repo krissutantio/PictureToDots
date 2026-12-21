@@ -6,12 +6,14 @@ import {
   tonePixels,
 } from "./processing";
 import { labelFootprint } from "./symbols";
-import type { Artwork, Marker, Settings, ShapeDotMark } from "./types";
+import { colorShapeContours, isPaperShape } from "./shape-auto-fill";
+import type { Artwork, Marker, Region, Settings, ShapeDotMark } from "./types";
 
 const pointsPerMm = 72 / 25.4;
 const clearance = 0.45 * pointsPerMm;
 type Point = [number, number];
 type Edge = { a: number; b: number; cost: number };
+type ShapeVersion = NonNullable<Artwork["shapeDots"]>["version"];
 
 function sourceRegions(pixels: number[][], w: number, h: number) {
   const parent = pixels.map((_, i) => i);
@@ -76,10 +78,11 @@ function sourceRegions(pixels: number[][], w: number, h: number) {
   return pixels.map((_, i) => root(i));
 }
 
-function contourChains(art: Artwork): Point[][] {
+function contourChains(art: Artwork, version: ShapeVersion) {
   const { width: w, height: h } = art;
   const stride = w + 1;
   const edges = new Map<number, Set<number>>();
+  const owners = new Map<number, Map<number, Region[]>>();
   const code = ([x, y]: Point) => y * stride + x;
   const point = (v: number): Point => [v % stride, Math.floor(v / stride)];
   for (const region of art.regions)
@@ -102,6 +105,14 @@ function contourChains(art: Artwork): Point[][] {
         if (!edges.has(end)) edges.set(end, new Set());
         edges.get(start)!.add(end);
         edges.get(end)!.add(start);
+        if (version === 2) {
+          const left = Math.min(start, end);
+          const right = Math.max(start, end);
+          if (!owners.has(left)) owners.set(left, new Map());
+          const links = owners.get(left)!;
+          if (!links.has(right)) links.set(right, []);
+          links.get(right)!.push(region);
+        }
       });
     }
   const junctions = new Set(
@@ -122,9 +133,37 @@ function contourChains(art: Artwork): Point[][] {
     } while (next >= 0);
     return points;
   }
-  const chains: Point[][] = [];
+  const chains: {
+    points: Point[];
+    region?: number;
+    adjacentRegion?: number;
+  }[] = [];
   for (const vertex of [...junctions, ...edges.keys()])
-    for (const next of edges.get(vertex)!) chains.push(follow(vertex, next));
+    for (const next of edges.get(vertex)!) {
+      const points = follow(vertex, next);
+      if (version === 1) {
+        chains.push({ points });
+        continue;
+      }
+      // Simplification pins vertices where three or more source regions meet.
+      // One measured region pair therefore owns the whole traced chain.
+      const pair = owners
+        .get(Math.min(vertex, next))
+        ?.get(Math.max(vertex, next));
+      if (
+        !pair ||
+        pair.length !== 2 ||
+        pair.every((region) => isPaperShape(region))
+      )
+        continue;
+      const [first, second] = pair;
+      const [owner, neighbor] =
+        !isPaperShape(first) &&
+        (isPaperShape(second) || first.sourceLab![0] <= second.sourceLab![0])
+          ? pair
+          : [second, first];
+      chains.push({ points, region: owner.id, adjacentRegion: neighbor.id });
+    }
   return chains;
 }
 
@@ -154,7 +193,66 @@ function roundCorners(chain: Point[]): Point[] {
   return points;
 }
 
-function packShapes(art: Artwork, settings: Settings, regionAt: number[]) {
+function elongatedFillFrame(region: Region, width: number, pitch: number) {
+  const n = region.cells.length;
+  let x = 0,
+    y = 0,
+    xx = 0,
+    yy = 0,
+    xy = 0;
+  for (const cell of region.cells) {
+    const cx = (cell % width) + 0.5,
+      cy = Math.floor(cell / width) + 0.5;
+    x += cx;
+    y += cy;
+    xx += cx * cx;
+    yy += cy * cy;
+    xy += cx * cy;
+  }
+  x /= n;
+  y /= n;
+  // Include the continuous unit-square footprint in the covariance.
+  xx = xx / n - x * x + 1 / 12;
+  yy = yy / n - y * y + 1 / 12;
+  xy = xy / n - x * y;
+  const difference = Math.hypot(xx - yy, 2 * xy);
+  if (xx + yy + difference < 4 * (xx + yy - difference)) return;
+  const angle = Math.atan2(2 * xy, xx - yy) / 2;
+  const cos = Math.cos(angle),
+    sin = Math.sin(angle);
+  let minU = Infinity,
+    maxU = -Infinity,
+    minV = Infinity,
+    maxV = -Infinity;
+  for (const cell of region.cells) {
+    const dx = (cell % width) + 0.5 - x,
+      dy = Math.floor(cell / width) + 0.5 - y;
+    const u = dx * cos + dy * sin,
+      v = dy * cos - dx * sin;
+    minU = Math.min(minU, u);
+    maxU = Math.max(maxU, u);
+    minV = Math.min(minV, v);
+    maxV = Math.max(maxV, v);
+  }
+  const halfCell = (Math.abs(cos) + Math.abs(sin)) / 2;
+  return {
+    x: x * pitch,
+    y: y * pitch,
+    cos,
+    sin,
+    minU: (minU - halfCell) * pitch,
+    maxU: (maxU + halfCell) * pitch,
+    minV: (minV - halfCell) * pitch,
+    maxV: (maxV + halfCell) * pitch,
+  };
+}
+
+function packShapes(
+  art: Artwork,
+  settings: Settings,
+  regionAt: number[],
+  version: ShapeVersion,
+) {
   const g = geometry(settings, art.width, art.height);
   const contourDiameter = settings.minDot * pointsPerMm;
   const fillDiameter = settings.diameter * pointsPerMm;
@@ -184,6 +282,7 @@ function packShapes(art: Artwork, settings: Settings, regionAt: number[]) {
     y: number,
     kind: ShapeDotMark["kind"],
     region?: number,
+    adjacentRegion?: number,
   ) {
     const properties = kind === "outline" ? outlineStyle : fillStyle;
     const radius = properties.footprint / 2;
@@ -207,6 +306,7 @@ function packShapes(art: Artwork, settings: Settings, regionAt: number[]) {
       y: y + g.top,
       kind,
       region,
+      ...(adjacentRegion === undefined ? {} : { adjacentRegion }),
       color: region === undefined ? 0 : art.regions[region].color,
       ...properties,
     };
@@ -217,7 +317,11 @@ function packShapes(art: Artwork, settings: Settings, regionAt: number[]) {
   }
 
   const step = outlineStyle.footprint + clearance + 0.16;
-  for (const chain of contourChains(art).map(roundCorners)) {
+  for (const { points, region, adjacentRegion } of contourChains(
+    art,
+    version,
+  )) {
+    const chain = roundCorners(points);
     // Oversample the traced path so the packer can follow curves without crowding.
     let offset = step / 2;
     for (let i = 1; i < chain.length; i++) {
@@ -230,6 +334,8 @@ function packShapes(art: Artwork, settings: Settings, regionAt: number[]) {
           (ax + (bx - ax) * t) * g.pitch,
           (ay + (by - ay) * t) * g.pitch,
           "outline",
+          region,
+          adjacentRegion,
         );
       }
       offset -= segment;
@@ -237,42 +343,66 @@ function packShapes(art: Artwork, settings: Settings, regionAt: number[]) {
   }
   const fillStep = fillStyle.footprint + clearance + 1.2;
   const rr = fillStyle.footprint / 2 + clearance / 2;
-  for (
-    let row = 0, y = rr;
-    y + rr <= height;
-    row++, y += (fillStep * Math.sqrt(3)) / 2
-  )
+  const rowStep = (fillStep * Math.sqrt(3)) / 2;
+  function tryFill(x: number, y: number, accepts: (region: number) => boolean) {
+    if (x < rr || y < rr || x + rr > width || y + rr > height) return;
+    const cx = Math.floor(x / g.pitch),
+      cy = Math.floor(y / g.pitch);
+    const region = regionAt[cy * art.width + cx];
+    if (!accepts(region)) return;
+    for (
+      let py = Math.floor((y - rr) / g.pitch);
+      py <= Math.floor((y + rr) / g.pitch);
+      py++
+    )
+      for (
+        let px = Math.floor((x - rr) / g.pitch);
+        px <= Math.floor((x + rr) / g.pitch);
+        px++
+      ) {
+        const dx = Math.max(px * g.pitch - x, 0, x - (px + 1) * g.pitch);
+        const dy = Math.max(py * g.pitch - y, 0, y - (py + 1) * g.pitch);
+        if (
+          dx * dx + dy * dy < rr * rr &&
+          regionAt[py * art.width + px] !== region
+        )
+          return;
+      }
+    add(x, y, "fill", region);
+  }
+
+  const elongated = new Map(
+    art.regions.flatMap((region) => {
+      if (version === 1) return [];
+      const frame = elongatedFillFrame(region, art.width, g.pitch);
+      return frame ? [[region.id, frame] as const] : [];
+    }),
+  );
+  const broad = (region: number) => !elongated.has(region);
+  for (let row = 0, y = rr; y + rr <= height; row++, y += rowStep)
     for (
       let x = rr + ((row % 2) * fillStep) / 2;
       x + rr <= width;
       x += fillStep
-    ) {
-      const cx = Math.floor(x / g.pitch),
-        cy = Math.floor(y / g.pitch);
-      const region = regionAt[cy * art.width + cx];
-      let fits = true;
+    )
+      tryFill(x, y, broad);
+
+  for (const [region, frame] of elongated) {
+    const { minU, maxU, minV, maxV, x, y, cos, sin } = frame;
+    const belongs = (candidate: number) => candidate === region;
+    for (let row = Math.ceil(minV / rowStep); row * rowStep <= maxV; row++) {
+      const v = row * rowStep;
+      const offset = (Math.abs(row % 2) * fillStep) / 2;
       for (
-        let py = Math.floor((y - rr) / g.pitch);
-        fits && py <= Math.floor((y + rr) / g.pitch);
-        py++
-      )
-        for (
-          let px = Math.floor((x - rr) / g.pitch);
-          px <= Math.floor((x + rr) / g.pitch);
-          px++
-        ) {
-          const dx = Math.max(px * g.pitch - x, 0, x - (px + 1) * g.pitch);
-          const dy = Math.max(py * g.pitch - y, 0, y - (py + 1) * g.pitch);
-          if (
-            dx * dx + dy * dy < rr * rr &&
-            regionAt[py * art.width + px] !== region
-          ) {
-            fits = false;
-            break;
-          }
-        }
-      if (fits) add(x, y, "fill", region);
+        let col = Math.ceil((minU - offset) / fillStep);
+        col * fillStep + offset <= maxU;
+        col++
+      ) {
+        const u = col * fillStep + offset;
+        tryFill(x + u * cos - v * sin, y + u * sin + v * cos, belongs);
+      }
     }
+  }
   return { contours, interiors };
 }
 
@@ -282,6 +412,7 @@ export function processShapeDots(
   h: number,
   settings: Settings,
   markers: Marker[],
+  version: ShapeVersion = 2,
 ): Artwork {
   const pixels = tonePixels(data, w, h, settings).map(lab);
   const sourceLabels = sourceRegions(pixels, w, h);
@@ -302,11 +433,11 @@ export function processShapeDots(
   if (!palette.length) throw Error("Enable at least one valid marker swatch.");
   const labs = palette.map((m) => lab(rgb(m.hex)));
   regions.forEach((region) => {
+    const sourceLab = means[region.id];
+    region.sourceLab = sourceLab;
     region.color = labs.reduce(
       (best, ink, i) =>
-        distance(ink, means[region.id]) < distance(labs[best], means[region.id])
-          ? i
-          : best,
+        distance(ink, sourceLab) < distance(labs[best], sourceLab) ? i : best,
       0,
     );
   });
@@ -318,6 +449,7 @@ export function processShapeDots(
     palette,
     assignments: regionAt.map((region) => regions[region].color),
   };
-  art.shapeDots = { version: 1, ...packShapes(art, settings, regionAt) };
+  art.shapeDots = { version, ...packShapes(art, settings, regionAt, version) };
+  if (version === 2) colorShapeContours(art, settings.colors, regionAt);
   return art;
 }

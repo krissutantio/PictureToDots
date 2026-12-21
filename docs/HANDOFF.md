@@ -1,5 +1,9 @@
 # Handoff
 
+## Shape-first and crop release
+
+New Shape-first drafts use source-colored fills and contours with rows aligned to each shape. Saved colors and blank regions are retained. The crop editor shows approximate face width when detected. Local verification passed with 78 unit tests, a production build and 37 Chromium tests. Physical print review remains pending. Research prototypes remain on the working branch.
+
 ## Subject-aware Dither ready for digital review
 
 Dither now has an optional subject-aware background reduction control. At

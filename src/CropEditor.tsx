@@ -17,8 +17,46 @@ import {
   clamp,
   rotateBox,
 } from "./crop";
-import type { Project } from "./types";
-import type { CropFrame } from "./subject-types";
+import { estimateFaceWidths } from "./crop-face-width";
+import type { Project, Settings } from "./types";
+import type { Box, CropFrame, Face } from "./subject-types";
+
+function FaceWidths({
+  faces,
+  rect,
+  settings,
+}: {
+  faces: Face[];
+  rect: Box;
+  settings: Settings;
+}) {
+  const measurements = estimateFaceWidths(faces, rect, settings);
+  if (!measurements) return null;
+  return (
+    <section
+      className="crop-face-widths"
+      aria-label="Estimated face width on paper"
+    >
+      <strong>Estimated face width on paper</strong>
+      <ul>
+        {measurements.map(({ cm, pitches, visible, partial }, i) => (
+          <li key={i}>
+            <strong>Face {i + 1}</strong>
+            <span>
+              {visible
+                ? `${cm.toFixed(1)} cm · ${pitches.toFixed(1)} dot pitches`
+                : "Outside crop"}
+            </span>
+            {visible && partial && (
+              <span>Partly outside crop · visible width</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function CropEditor({
   project,
   status,
@@ -32,8 +70,13 @@ export function CropEditor({
   onDismiss: () => void;
   onRetry: () => void;
 }) {
-  const [size, setSize] = useState({ width: 600, height: 800 }),
-    [source, setSource] = useState(project.image),
+  const [cropImage, setCropImage] = useState<{
+      width: number;
+      height: number;
+      source: string;
+      original: string;
+      rotation: number;
+    }>(),
     [draft, setDraft] = useState<CropFrame>(
       project.framing || { cx: 0.5, cy: 0.5, zoom: 1, allowOutside: true },
     ),
@@ -46,7 +89,13 @@ export function CropEditor({
       frame: CropFrame;
       resize: boolean;
     } | null>(null);
+  const { rotation } = project.settings;
   const ratio = artworkRatio(project.settings);
+  const currentCropImage =
+    cropImage?.original === project.image && cropImage.rotation === rotation
+      ? cropImage
+      : undefined;
+  const size = currentCropImage || { width: 600, height: 800 };
   useEffect(() => {
     let live = true;
     loadImage(project.image).then((image) => {
@@ -59,15 +108,20 @@ export function CropEditor({
       ctx.translate(c.width / 2, c.height / 2);
       ctx.rotate((project.settings.rotation * Math.PI) / 180);
       ctx.drawImage(image, -image.width / 2, -image.height / 2);
-      setSource(c.toDataURL());
-      setSize({ width: c.width, height: c.height });
+      setCropImage({
+        source: c.toDataURL(),
+        width: c.width,
+        height: c.height,
+        original: project.image,
+        rotation,
+      });
       if (!project.framing)
         setDraft(legacyFrame(c.width, c.height, project.settings));
     });
     return () => {
       live = false;
     };
-  }, [project.image, project.settings.rotation]);
+  }, [project.image, rotation]);
   const suggestion = project.analysis
     ? suggestCrop(
         project.analysis,
@@ -242,7 +296,11 @@ export function CropEditor({
                   height={size.height + 2 * pad}
                   fill="#fff"
                 />
-                <image href={source} width={size.width} height={size.height} />
+                <image
+                  href={currentCropImage?.source ?? project.image}
+                  width={size.width}
+                  height={size.height}
+                />
                 <rect
                   x={-pad}
                   y={-pad}
@@ -328,6 +386,15 @@ export function CropEditor({
                 project.analysis?.message ||
                 "Review your framing before conversion."}
             </div>
+            {currentCropImage &&
+              project.settings.mode === "dots" &&
+              !!project.analysis?.faces.length && (
+                <FaceWidths
+                  faces={project.analysis.faces}
+                  rect={rect}
+                  settings={project.settings}
+                />
+              )}
             {suggestion && (
               <>
                 <p className="hint">{suggestion.reason}</p>
