@@ -11,7 +11,7 @@ test("adaptive letters, all 60 colors, edits and exports survive backups", async
   await page.goto("/");
   await studio(page);
   const pdfButton = page.getByRole("button", {
-    name: "Download PDF",
+    name: "Download blank template PDF",
     exact: true,
   });
   await expect(pdfButton).toBeEnabled();
@@ -107,7 +107,7 @@ test("adaptive letters, all 60 colors, edits and exports survive backups", async
     fullPage: true,
   });
   for (const [button, file] of [
-    ["Download PDF", "adaptive-template.pdf"],
+    ["Download blank template PDF", "adaptive-template.pdf"],
     ["SVG", "adaptive.svg"],
     ["PNG · 300 dpi", "adaptive.png"],
     ["Download color key", "adaptive-key.pdf"],
@@ -124,7 +124,9 @@ test("adaptive letters, all 60 colors, edits and exports survive backups", async
   expect(keys.getPageCount()).toBe(4);
   await page.getByRole("button", { name: "Colored", exact: true }).click();
   const colored = page.waitForEvent("download");
-  await pdfButton.click();
+  await page
+    .getByRole("button", { name: "Download colored reference PDF" })
+    .click();
   await (await colored).saveAs("test-results/adaptive-colored.pdf");
   await page.getByRole("button", { name: "Save project", exact: true }).click();
   await page.getByRole("button", { name: "My Projects", exact: true }).click();
@@ -183,7 +185,10 @@ test("adaptive placement preserves the real-photo crop and feature settings", as
   await page
     .getByLabel("Letter placement", { exact: true })
     .selectOption("adaptive");
-  const pdf = page.getByRole("button", { name: "Download PDF", exact: true });
+  const pdf = page.getByRole("button", {
+    name: "Download blank template PDF",
+    exact: true,
+  });
   await expect(pdf).toBeEnabled();
   await expect(page.locator(".artwork [data-cell]").first()).toBeVisible();
   await expect(page.getByLabel("Grid resolution", { exact: true })).toHaveValue(
@@ -198,7 +203,9 @@ test("adaptive placement preserves the real-photo crop and feature settings", as
   await (await pending).saveAs("test-results/adaptive-portrait-template.pdf");
   await page.getByRole("button", { name: "Colored", exact: true }).click();
   pending = page.waitForEvent("download");
-  await pdf.click();
+  await page
+    .getByRole("button", { name: "Download colored reference PDF" })
+    .click();
   await (await pending).saveAs("test-results/adaptive-portrait-colored.pdf");
   await page.screenshot({
     path: "test-results/adaptive-portrait.png",
@@ -212,7 +219,10 @@ test("only untouched legacy demo preferences upgrade to the 60-color starter", a
   await page.goto("/");
   await studio(page);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   const { default: data } = await import("../../src/legacy-demo-palette.json", {
     with: { type: "json" },
@@ -333,7 +343,10 @@ test("old IndexedDB adaptive pages retain their layout until explicitly upgraded
     .getByRole("button", { name: "Use reference-style spacing", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   expect(
     await page

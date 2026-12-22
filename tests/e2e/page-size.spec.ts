@@ -41,7 +41,7 @@ test("page size presets keep conversion limits and export the selected dimension
   await expect(colors).toHaveValue("12");
 
   const pdfButton = page.getByRole("button", {
-    name: "Download PDF",
+    name: "Download blank template PDF",
     exact: true,
   });
   await expect(pdfButton).toBeEnabled();

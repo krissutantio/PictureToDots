@@ -14,7 +14,10 @@ test("generate four original sample projects and printable examples", async ({
       .getByRole("button", { name: `Load ${name} sample`, exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Download PDF", exact: true }),
+      page.getByRole("button", {
+        name: "Download blank template PDF",
+        exact: true,
+      }),
     ).toBeEnabled();
     for (const [mode, button] of [
       ["dots", "Dot Art"],
@@ -22,12 +25,15 @@ test("generate four original sample projects and printable examples", async ({
     ]) {
       await page.getByRole("button", { name: button, exact: true }).click();
       await expect(
-        page.getByRole("button", { name: "Download PDF", exact: true }),
+        page.getByRole("button", {
+          name: "Download blank template PDF",
+          exact: true,
+        }),
       ).toBeEnabled();
       await page.getByRole("button", { name: "Template", exact: true }).click();
       for (const [label, ext] of [
         ["SVG", "svg"],
-        ["Download PDF", "pdf"],
+        ["Download blank template PDF", "pdf"],
       ]) {
         const pending = page.waitForEvent("download");
         await page.getByRole("button", { name: label, exact: true }).click();
@@ -63,7 +69,10 @@ test("generate four original sample projects and printable examples", async ({
     .getByRole("button", { name: "Load flowers sample", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   const dismiss = page.getByRole("button", { name: "Dismiss message" });
   if (await dismiss.isVisible()) await dismiss.click();

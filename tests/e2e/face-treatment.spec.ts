@@ -57,7 +57,10 @@ async function acceptCrop(page: Page) {
     .selectOption("Subject Silhouette");
   await page.getByLabel("Maximum colors", { exact: true }).fill("12");
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
 }
 

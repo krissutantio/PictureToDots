@@ -262,6 +262,8 @@ function App() {
   const notebook = activeNotebook?.notebook ?? untitledNotebook;
   const [preview, setPreview] = useState("Colored");
   const [busy, setBusy] = useState(false);
+  const [conversionAttempt, setConversionAttempt] = useState(0);
+  const [failedConversion, setFailedConversion] = useState<string>();
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<Project[]>([]);
@@ -288,6 +290,9 @@ function App() {
   const readyHistory = useRef(new WeakSet<Project>());
   const [exporting, setExporting] = useState(false);
   const [ready, setReady] = useState(false);
+  const [storageAttempt, setStorageAttempt] = useState(0);
+  const [storageFailed, setStorageFailed] = useState(false);
+  const notebookWrite = useRef(0);
   const [calibrationSheet, setCalibrationSheet] = useState(1);
   const [calibrationBusy, setCalibrationBusy] = useState(false);
   const [calibrationDraft, setCalibrationDraft] = useState<{
@@ -346,9 +351,16 @@ function App() {
   const backgroundDotReduction =
     s.backgroundDotReduction ?? s.backgroundSimplification;
   const useMaskForeground = subjectAwareMask && backgroundDotReduction > 0;
-  const art = editedArt(project);
+  const currentArtwork =
+    !!project.art && processedKey.current === processingKey;
+  const canSaveProject =
+    ready &&
+    !busy &&
+    !exporting &&
+    (currentArtwork || (project.cropReview && !project.art));
+  const art = currentArtwork ? editedArt(project) : undefined;
   const placedDots =
-    project.art && s.mode === "dots"
+    currentArtwork && project.art && s.mode === "dots"
       ? dotMarks(
           project.art,
           s,
@@ -513,6 +525,8 @@ function App() {
     }
   }
   useEffect(() => {
+    setStorageFailed(false);
+    setError("");
     Promise.all([
       getProjects(),
       getPreference("palette"),
@@ -546,8 +560,11 @@ function App() {
         }
         setReady(true);
       })
-      .catch(report);
-  }, []);
+      .catch((error) => {
+        setStorageFailed(true);
+        report(error);
+      });
+  }, [storageAttempt]);
   useEffect(() => {
     if (!notice) return;
     const id = setTimeout(() => setNotice(""), 5000);
@@ -631,6 +648,7 @@ function App() {
     const reductionBase = reductionSource.current;
     const job = ++revision.current;
     setBusy(true);
+    setFailedConversion(undefined);
     setComparisons({});
     setError("");
     const timer = setTimeout(async () => {
@@ -682,7 +700,10 @@ function App() {
         }
         if (result.comparisons) setComparisons(result.comparisons);
       } catch (e) {
-        if (!controller.signal.aborted) report(e);
+        if (!controller.signal.aborted) {
+          setFailedConversion(key);
+          report(e);
+        }
       } finally {
         if (!controller.signal.aborted) setBusy(false);
       }
@@ -693,6 +714,7 @@ function App() {
     };
   }, [
     processingKey,
+    conversionAttempt,
     project.cropReview,
     shapeDotsOpen,
     preview === "Strategies",
@@ -712,8 +734,9 @@ function App() {
       readyHistory.current.add(snapshot);
   }
   function restoreHistory(snapshot: Project) {
-    if (readyHistory.current.has(snapshot))
-      processedKey.current = variantKey(snapshot);
+    processedKey.current = readyHistory.current.has(snapshot)
+      ? variantKey(snapshot)
+      : undefined;
     setProject(snapshot);
   }
   function edit(change: (p: Project) => Project) {
@@ -798,6 +821,8 @@ function App() {
     setShapeDotsOpen(false);
   }
   async function save() {
+    if (!canSaveProject)
+      throw Error("Wait for the current artwork before saving.");
     await saveProject({ ...project, updated: Date.now() });
     setSaved(await getProjects());
     setNotice("Project saved on this device");
@@ -860,7 +885,8 @@ function App() {
     setTab((current) => (current === "Notebook Builder" ? "Home" : current));
     report(Error("This notebook is no longer in your local library."));
   }
-  function storeNotebook(data: Notebook, id?: string) {
+  async function storeNotebook(data: Notebook, id?: string) {
+    const write = ++notebookWrite.current;
     const entry = {
       id: id ?? crypto.randomUUID(),
       updated: Date.now(),
@@ -870,18 +896,41 @@ function App() {
       entry,
       ...items.filter((item) => item.id !== entry.id),
     ]);
-    saveNotebookEntry(entry, id === undefined)
-      .then(({ entries, changed }) => {
+    try {
+      const { entries, changed } = await saveNotebookEntry(
+        entry,
+        id === undefined,
+      );
+      if (write === notebookWrite.current) {
         if (!changed) missingNotebook(entries);
-      })
-      .catch(report);
+        else setNotebookLibrary(entries);
+      }
+      if (!changed) return false;
+      return true;
+    } catch (error) {
+      if (write === notebookWrite.current) {
+        try {
+          const entries = await getNotebooks(initialNotebook);
+          if (write === notebookWrite.current) setNotebookLibrary(entries);
+        } catch {
+          if (write === notebookWrite.current) {
+            setNotebookLibrary([]);
+            setReady(false);
+            setStorageFailed(true);
+          }
+        }
+      }
+      report(error);
+      return false;
+    }
   }
   function setNotebook(change: (current: Notebook) => Notebook) {
-    if (ready) storeNotebook(change(notebook), activeNotebook?.id);
+    return ready
+      ? storeNotebook(change(notebook), activeNotebook?.id)
+      : Promise.resolve(false);
   }
-  function newNotebook() {
-    storeNotebook(untitledNotebook);
-    setTab("Notebook Builder");
+  async function newNotebook() {
+    if (await storeNotebook(untitledNotebook)) setTab("Notebook Builder");
   }
   async function editNotebook(entry: NotebookEntry) {
     try {
@@ -929,6 +978,7 @@ function App() {
           edits: restored.edits,
         },
       };
+    processedKey.current = restored.art ? variantKey(restored) : undefined;
     setProject(restored);
     setActiveStep(2);
     setMobilePanel("preview");
@@ -950,7 +1000,8 @@ function App() {
           )
         )
           throw Error("Invalid notebook backup.");
-        storeNotebook({ ...initialNotebook, ...value.notebook });
+        if (!(await storeNotebook({ ...initialNotebook, ...value.notebook })))
+          return;
         setTab("Notebook Builder");
       } else {
         if (!validateProject(value))
@@ -1063,7 +1114,8 @@ function App() {
     }
   }
   function clickArtwork(e: React.PointerEvent<HTMLDivElement>) {
-    if (preview === "Original" || busy || s.shapeDots) return;
+    if (preview === "Original" || busy || !currentArtwork || s.shapeDots)
+      return;
     const target = (e.target as Element).closest("[data-cell],[data-region]");
     if (!target) return;
     const id = Number(
@@ -1154,13 +1206,27 @@ function App() {
           onClick={() =>
             action(async () =>
               download(
-                await artworkPDF([project], preview === "Colored"),
-                `${project.title}.pdf`,
+                await artworkPDF([project], false),
+                `${project.title}-template.pdf`,
               ),
             )
           }
         >
-          <Download size={16} /> Download PDF
+          <Download size={16} /> Download blank template PDF
+        </button>
+        <button
+          className="full"
+          disabled={!exportAllowed || dotBlocked}
+          onClick={() =>
+            action(async () =>
+              download(
+                await artworkPDF([project], true),
+                `${project.title}-reference.pdf`,
+              ),
+            )
+          }
+        >
+          Download colored reference PDF
         </button>
         <div className="button-row">
           <button
@@ -1184,6 +1250,7 @@ function App() {
             PNG · 300 dpi
           </button>
         </div>
+        <p className="hint">SVG and PNG follow your selected preview.</p>
         <button
           className="text-button"
           disabled={!exportAllowed}
@@ -1409,6 +1476,14 @@ function App() {
           <button aria-label="Dismiss message">×</button>
         </div>
       )}
+      {storageFailed && (
+        <section className="page-content">
+          <p>Local storage could not be loaded.</p>
+          <button onClick={() => setStorageAttempt((attempt) => attempt + 1)}>
+            Retry local storage
+          </button>
+        </section>
+      )}
       {tab === "Home" && (
         <Home
           notebooks={notebookLibrary}
@@ -1430,22 +1505,22 @@ function App() {
             <div className="heading-actions">
               <button
                 onClick={() => action(save, "Project saved on this device")}
-                disabled={busy}
+                disabled={!canSaveProject}
               >
                 <Save size={16} /> Save project
               </button>
               <button
                 className="dark"
                 disabled={!ready || !exportAllowed || dotBlocked}
-                onClick={() => {
-                  setNotebook((n) => ({
+                onClick={async () => {
+                  const added = await setNotebook((n) => ({
                     ...n,
                     pages: [
                       ...n.pages,
                       structuredClone({ ...project, id: crypto.randomUUID() }),
                     ],
                   }));
-                  setNotice("Page added to your notebook");
+                  if (added) setNotice("Page added to your notebook");
                 }}
               >
                 <Plus size={16} /> Add to notebook
@@ -2228,6 +2303,13 @@ function App() {
                   </button>
                 </div>
               </div>
+              {failedConversion === processingKey && !currentArtwork && (
+                <button
+                  onClick={() => setConversionAttempt((attempt) => attempt + 1)}
+                >
+                  Retry artwork conversion
+                </button>
+              )}
               <div className="preview-meta">
                 <span>
                   <i className={busy ? "working" : ""} />
@@ -2354,10 +2436,13 @@ function App() {
                                 clickArtwork(e);
                             }}
                             dangerouslySetInnerHTML={{
-                              __html: artworkSVG(
-                                project,
-                                preview === "Colored" || preview === "Compare",
-                              ),
+                              __html: currentArtwork
+                                ? artworkSVG(
+                                    project,
+                                    preview === "Colored" ||
+                                      preview === "Compare",
+                                  )
+                                : "",
                             }}
                           />
                         )}
@@ -2382,7 +2467,9 @@ function App() {
                         <div
                           className="paper"
                           dangerouslySetInnerHTML={{
-                            __html: artworkSVG(project, false),
+                            __html: currentArtwork
+                              ? artworkSVG(project, false)
+                              : "",
                           }}
                         />
                         <div className="paper-caption">
@@ -2654,7 +2741,10 @@ function App() {
               >
                 <FolderOpen size={16} /> Import project or notebook
               </button>
-              <button onClick={() => action(save, "Project saved")}>
+              <button
+                disabled={!canSaveProject}
+                onClick={() => action(save, "Project saved")}
+              >
                 Save current project
               </button>
             </div>
@@ -3058,7 +3148,9 @@ function App() {
                     </button>
                     <button
                       className="text-button"
-                      disabled={busy || dotBlocked || project.id !== p.id}
+                      disabled={
+                        !exportAllowed || dotBlocked || project.id !== p.id
+                      }
                       onClick={() =>
                         setNotebook((n) => ({
                           ...n,
@@ -3265,9 +3357,12 @@ function App() {
                 Export notebook backup
               </button>
               <p className="hint">
-                10 files: interior, cover, backing, protective sheet, keys,
-                calibration chart, colored preview, guide, bill of materials and
-                project backup.
+                9 production files: interior, cover, backing, protective sheet,
+                keys, calibration chart, colored preview, guide and bill of
+                materials. Export the separate notebook backup to keep an
+                editable copy, including original photos. Review notebook and
+                page titles before sharing with a supplier; page titles can come
+                from photo filenames.
               </p>
             </aside>
           </div>

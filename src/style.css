@@ -1629,6 +1629,9 @@ body,
 .details-export .full {
   margin-top: 0;
 }
+.details-export .full + .full {
+  margin-top: 6px;
+}
 .details-export .text-button {
   padding: 7px 0;
 }

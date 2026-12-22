@@ -226,7 +226,9 @@ test("automatic turtle fills preserve independent paper and ink corrections", as
   await page.getByRole("button", { name: "Template", exact: true }).click();
   await expect(artwork.locator(contours).first()).toBeVisible();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download PDF", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Download blank template PDF", exact: true })
+    .click();
   const file = await download;
   await file.saveAs(testInfo.outputPath("turtle-symbols.pdf"));
   const pdf = await PDFDocument.load(await readFile((await file.path())!));
@@ -306,7 +308,10 @@ for (const [photo, columns] of [
       await expect(launch).toBeEnabled();
       const artwork = page.locator(".artwork svg");
       await expect(
-        page.getByRole("button", { name: "Download PDF", exact: true }),
+        page.getByRole("button", {
+          name: "Download blank template PDF",
+          exact: true,
+        }),
       ).toBeEnabled();
       const original = await artwork.innerHTML();
       await launch.click();

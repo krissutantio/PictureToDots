@@ -242,20 +242,20 @@ export async function artworkPDF(
       );
     }
     if (bleed) {
-      for (const [xx, yy] of [
-        [bleed, bleed],
-        [bleed + g.width, bleed],
-        [bleed, bleed + g.height],
-        [bleed + g.width, bleed + g.height],
+      for (const [xx, yy, dx, dy] of [
+        [bleed, bleed, -1, -1],
+        [bleed + g.width, bleed, 1, -1],
+        [bleed, bleed + g.height, -1, 1],
+        [bleed + g.width, bleed + g.height, 1, 1],
       ]) {
         page.drawLine({
-          start: { x: xx - bleed * 0.8, y: yy },
-          end: { x: xx - bleed * 0.2, y: yy },
+          start: { x: xx + dx * bleed * 0.8, y: yy },
+          end: { x: xx + dx * bleed * 0.2, y: yy },
           thickness: 0.3,
         });
         page.drawLine({
-          start: { x: xx, y: yy - bleed * 0.8 },
-          end: { x: xx, y: yy - bleed * 0.2 },
+          start: { x: xx, y: yy + dy * bleed * 0.8 },
+          end: { x: xx, y: yy + dy * bleed * 0.2 },
           thickness: 0.3,
         });
       }
@@ -595,10 +595,6 @@ export async function notebookZIP(n: Notebook) {
   zip.file(
     "bill_of_materials.csv",
     `Item,Quantity per notebook,Unit assumption USD,Notes\nInterior paper,${n.pages.length},${n.paperCost},${n.paperGsm} gsm uncoated single sided\nCover,1,${n.coverCost},Confirm stock\nChipboard,1,${n.boardCost},${n.boardMm} mm\nPP or PET insert,1,${n.plasticCost},${n.protective}\nTop binding,1,${n.bindingCost},Confirm pitch and diameter\nCutting and assembly,1,${n.laborCost},User estimate\n`,
-  );
-  zip.file(
-    "project.json",
-    JSON.stringify({ version: 1, notebook: n }, null, 2),
   );
   download(await zip.generateAsync({ type: "blob" }), `${n.title}.zip`);
 }

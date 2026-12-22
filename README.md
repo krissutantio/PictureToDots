@@ -56,7 +56,7 @@ Build before running the full browser suite: it also tests `dist/` under `/Pictu
 - IndexedDB project storage, reopen, title editing, duplication, deletion and JSON backup/import. No accounts or backend.
 - Imported/custom palettes, swatch exclusion and editing, printable calibration charts, cropped-scan median sampling, white-reference correction and named paper profiles.
 - Notebook ordering, duplication, per-page titles/settings, a title cover, color-key overview by page, individual marker keys, a reusable protective-sheet cutting/instruction page, backing specifications, manufacturing instructions and editable cost assumptions.
-- A ten-file manufacturing ZIP, entirely generated in the browser.
+- A nine-file manufacturing ZIP, entirely generated in the browser.
 - Responsive layouts, labeled controls, keyboard focus styles, live error/status messages and production-only offline asset caching.
 
 ## Marker accuracy
@@ -95,7 +95,11 @@ Example palette schema:
 
 ## Print and manufacturing files
 
-The notebook ZIP contains:
+Choose the blank template PDF or the colored reference PDF directly from the studio. Switching previews leaves those two downloads unchanged.
+
+Use **Export notebook backup** to keep an editable copy. Keep that JSON private because it can include original photos and their metadata. Older manufacturing ZIPs may also contain this backup as `project.json`. Regenerate those packages before sharing. Review visible artwork and titles first, since a page title can come from a photo filename.
+
+The manufacturing ZIP contains:
 
 1. `interior_print_ready.pdf`
 2. `front_cover.pdf`
@@ -106,7 +110,6 @@ The notebook ZIP contains:
 7. `colored_preview.pdf`
 8. `manufacturing_guide.pdf`
 9. `bill_of_materials.csv`
-10. `project.json`
 
 PDF points use 72 points per inch. The default is 360 × 504 points (5 × 7 inches). Optional 0.125-inch bleed adds 9 points per side and a PDF trim box. Artwork is intentionally kept in the safe area; bleed does not invent extended image content. These are RGB files with standard PDF Helvetica, not certified CMYK/separation files.
 

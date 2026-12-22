@@ -32,7 +32,10 @@ test("photo crop, rotated brush, comparisons and backups preserve source edits",
   await page.getByLabel("Grid resolution", { exact: true }).selectOption("24");
   await page.getByLabel("Maximum colors", { exact: true }).fill("4");
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Importance", exact: true }).click();
   const svg = page.getByRole("img", {
@@ -86,7 +89,10 @@ test("photo crop, rotated brush, comparisons and backups preserve source edits",
   await page.getByRole("button", { name: "Dot Art", exact: true }).click();
   await page.getByRole("button", { name: "Colored", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Save project", exact: true }).click();
   await page.getByRole("button", { name: "My Projects", exact: true }).click();
@@ -136,7 +142,10 @@ test("crop drag, keyboard, resize and rejection work at 1×", async ({
   await page.goto("/");
   await studio(page);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await step(page, 1);
   await page

@@ -1,5 +1,11 @@
 # Handoff
 
+## Milestone 1 · release candidate
+
+Supplier ZIPs now contain nine files. Keep editable backups private and regenerate older packages before sharing. Template and colored PDFs have separate buttons, and bleed marks face outward. Saving and exporting require matching artwork, with a save exception for an unrendered crop draft. Failed conversions and storage startup can be retried. Notebook writes now confirm persistence and roll back on failure.
+
+An isolated copy preserved existing examples. `npm test` passed 80/80, `npm run build` passed and `npm run test:e2e` passed 41/41 Chromium scenarios, including interrupted imports. Changed source and tests passed Prettier. Physical prints and real-device checks remain pending. Portrait controls are unchanged. Deployment remains pending.
+
 ## Shape-first and crop release
 
 New Shape-first drafts use source-colored fills and contours with rows aligned to each shape. Saved colors and blank regions are retained. The crop editor shows approximate face width when detected. Local verification passed with 78 unit tests, a production build and 37 Chromium tests. Physical print review remains pending. Research prototypes remain on the working branch.

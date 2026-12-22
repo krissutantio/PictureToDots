@@ -48,7 +48,10 @@ test("Home creates and reopens separate local notebooks; editor steps and page f
     "true",
   );
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page
     .getByRole("button", { name: "Add to notebook", exact: true })
@@ -309,7 +312,10 @@ test("mobile studio keeps the page fixed with reachable steps, preview and expor
     .getByRole("button", { name: "Colors & export", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page
     .locator(".mobile-workspace-tabs")

@@ -8,7 +8,10 @@ const artwork = (page: Page) => page.locator(".artwork svg");
 const marks = (page: Page) => artwork(page).locator("[data-cell]");
 const mask = (page: Page) => page.getByLabel("Shape mask", { exact: true });
 const pdfButton = (page: Page) =>
-  page.getByRole("button", { name: "Download PDF", exact: true });
+  page.getByRole("button", {
+    name: "Download blank template PDF",
+    exact: true,
+  });
 
 async function setup(page: Page) {
   await page.goto("/");

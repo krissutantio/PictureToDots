@@ -42,7 +42,13 @@ async function notebookTransaction() {
     notebookConnection = undefined;
     throw error;
   });
-  return (await notebookConnection).transaction("preferences", "readwrite");
+  const connection = await notebookConnection;
+  try {
+    return connection.transaction("preferences", "readwrite");
+  } catch (error) {
+    notebookConnection = undefined;
+    throw error;
+  }
 }
 
 async function writeNotebookLibrary(
@@ -50,16 +56,25 @@ async function writeNotebookLibrary(
   entries: NotebookEntry[],
 ) {
   const active = entries[0];
-  await Promise.all([
-    tx.store.put(entries, "notebooks"),
-    active
-      ? tx.store.put(active.id, "activeNotebook")
-      : tx.store.delete("activeNotebook"),
-    active
-      ? tx.store.put(active.notebook, "notebook")
-      : tx.store.delete("notebook"),
-    tx.done,
-  ]);
+  try {
+    await tx.store.put(entries, "notebooks");
+    if (active) {
+      await tx.store.put(active.id, "activeNotebook");
+      await tx.store.put(active.notebook, "notebook");
+    } else {
+      await tx.store.delete("activeNotebook");
+      await tx.store.delete("notebook");
+    }
+    await tx.done;
+  } catch (error) {
+    try {
+      tx.abort();
+    } catch {
+      // The transaction may already have aborted.
+    }
+    await tx.done.catch(() => {});
+    throw error;
+  }
 }
 
 export async function getNotebooks(

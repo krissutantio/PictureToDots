@@ -2,7 +2,12 @@ import { studio, step } from "./helpers";
 import { test, expect } from "@playwright/test";
 import { readFile, mkdir } from "node:fs/promises";
 import JSZip from "jszip";
-import { PDFDocument } from "pdf-lib";
+import {
+  PDFDocument,
+  PDFArray,
+  PDFRawStream,
+  decodePDFRawStream,
+} from "pdf-lib";
 test("full local workflow: modes, edits, saving and all exports", async ({
   page,
 }) => {
@@ -20,19 +25,28 @@ test("full local workflow: modes, edits, saving and all exports", async ({
   await page.goto("/");
   await studio(page);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await expect(page.locator("[data-cell]").first()).toBeVisible();
   await page
     .getByLabel("Letter placement", { exact: true })
     .selectOption("regular");
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   const count = await page.locator("[data-cell]").count();
   await page.getByLabel("Difficulty", { exact: true }).selectOption("Beginner");
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   expect(await page.locator("[data-cell]").count()).toBe(count);
   await page.getByRole("button", { name: "Template", exact: true }).click();
@@ -44,14 +58,20 @@ test("full local workflow: modes, edits, saving and all exports", async ({
   await page.getByRole("button", { name: "Line Art", exact: true }).click();
   await expect(page.locator("[data-region]").first()).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page.getByLabel("Coloring style").selectOption("traditional");
   await expect(page.locator("[data-region] text")).toHaveCount(0);
   await page.getByRole("button", { name: "Dot Art", exact: true }).click();
   await expect(page.getByLabel("Grid resolution")).toHaveValue("36");
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Save project", exact: true }).click();
   await page.getByRole("button", { name: "My Projects", exact: true }).click();
@@ -65,10 +85,14 @@ test("full local workflow: modes, edits, saving and all exports", async ({
   ).toBeVisible();
   await page.getByRole("button", { name: "Open", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   for (const name of [
-    "Download PDF",
+    "Download blank template PDF",
+    "Download colored reference PDF",
     "SVG",
     "PNG · 300 dpi",
     "Download color key",
@@ -102,23 +126,83 @@ test("full local workflow: modes, edits, saving and all exports", async ({
   await mkdir("examples", { recursive: true });
   await d.saveAs("examples/notebook-manufacturing.zip");
   const zip = await JSZip.loadAsync(await readFile((await d.path())!));
-  expect(Object.keys(zip.files)).toHaveLength(10);
+  expect(Object.keys(zip.files).sort()).toEqual([
+    "back_cover_spec.pdf",
+    "bill_of_materials.csv",
+    "color_key.pdf",
+    "colored_preview.pdf",
+    "front_cover.pdf",
+    "interior_print_ready.pdf",
+    "manufacturing_guide.pdf",
+    "marker_swatch_calibration.pdf",
+    "protective_sheet_template.pdf",
+  ]);
   const pdf = await PDFDocument.load(
     await zip.file("interior_print_ready.pdf")!.async("uint8array"),
   );
   expect(pdf.getPageCount()).toBe(2);
   expect(pdf.getPage(0).getSize()).toEqual({ width: 360, height: 504 });
-  const backup = JSON.parse(await zip.file("project.json")!.async("string"));
+  const reference = await PDFDocument.load(
+    await zip.file("colored_preview.pdf")!.async("uint8array"),
+  );
+  expect(reference.getPageCount()).toBe(2);
+  expect(reference.getPage(0).getSize()).toEqual(pdf.getPage(0).getSize());
+  const backupPending = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Export notebook backup", exact: true })
+    .click();
+  const backupDownload = await backupPending;
+  const backup = JSON.parse(
+    await readFile((await backupDownload.path())!, "utf8"),
+  );
   expect(backup.notebook.pages[0].title).toBe("Second page");
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
+});
+test("PDF downloads have explicit output types independent of preview", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await studio(page);
+  const download = async (name: string, suffix: string) => {
+    const button = page.getByRole("button", { name, exact: true });
+    await expect(button).toBeEnabled();
+    const pending = page.waitForEvent("download");
+    await button.click();
+    const file = await pending;
+    expect(file.suggestedFilename()).toMatch(new RegExp(`${suffix}\\.pdf$`));
+    const pdf = await PDFDocument.load(await readFile((await file.path())!));
+    const paper = pdf.getPage(0);
+    const contents = paper.node.Contents();
+    expect(contents).toBeInstanceOf(PDFArray);
+    const array = contents as PDFArray;
+    return Array.from({ length: array.size() }, (_, i) =>
+      Buffer.from(
+        decodePDFRawStream(array.lookup(i, PDFRawStream)).decode(),
+      ).toString("ascii"),
+    ).join("\n");
+  };
+  const template = "Download blank template PDF";
+  const reference = "Download colored reference PDF";
+  await page.getByRole("button", { name: "Colored", exact: true }).click();
+  const coloredViewTemplate = await download(template, "-template");
+  const coloredViewReference = await download(reference, "-reference");
+  await page.getByRole("button", { name: "Template", exact: true }).click();
+  const templateViewTemplate = await download(template, "-template");
+  const templateViewReference = await download(reference, "-reference");
+  expect(coloredViewTemplate).toEqual(templateViewTemplate);
+  expect(coloredViewReference).toEqual(templateViewReference);
+  expect(templateViewReference).not.toEqual(templateViewTemplate);
 });
 test("mobile layout and marker management", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await studio(page);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   expect(
     await page.evaluate(
@@ -144,7 +228,10 @@ test("uploads a local photo and round-trips a project backup", async ({
   await page.goto("/");
   await studio(page);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   const source = await page.locator(".upload-card img").getAttribute("src");
   const bytes = Buffer.from(source!.split(",")[1], "base64");
@@ -159,7 +246,10 @@ test("uploads a local photo and round-trips a project backup", async ({
       .getByRole("button", { name: "Keep current crop", exact: true })
       .click();
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Save project", exact: true }).click();
   await page.getByRole("button", { name: "My Projects", exact: true }).click();
@@ -174,7 +264,10 @@ test("uploads a local photo and round-trips a project backup", async ({
   });
   await expect(page.getByLabel("Artwork title")).toHaveValue("my-local-photo");
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
 });
 
@@ -187,7 +280,10 @@ test("merged regions survive import, label changes, save and reopen", async ({
   await page.goto("/");
   await studio(page);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   const source = await page.locator(".upload-card img").getAttribute("src");
   const assignments = Array(96 * 112).fill(0);

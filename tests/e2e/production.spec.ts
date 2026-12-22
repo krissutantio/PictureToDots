@@ -66,7 +66,10 @@ test("production works under a repository path and reloads offline", async ({
   expect(bytes.readUInt32BE(16)).toBe(180);
   expect(bytes.readUInt32BE(20)).toBe(180);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -74,7 +77,10 @@ test("production works under a repository path and reloads offline", async ({
   await page.reload();
   await studio(page);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   // Load models under the production CSP and repository subpath, then repeat offline.
   await page
@@ -89,7 +95,10 @@ test("production works under a repository path and reloads offline", async ({
     .getByRole("button", { name: "Accept crop & create artwork", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page.evaluate(async () => {
     const keys = await caches.keys();
@@ -111,7 +120,10 @@ test("production works under a repository path and reloads offline", async ({
   await page.reload();
   await studio(page);
   await expect(
-    page.getByRole("button", { name: "Download PDF", exact: true }),
+    page.getByRole("button", {
+      name: "Download blank template PDF",
+      exact: true,
+    }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Line Art", exact: true }).click();
   await expect(page.locator("[data-region]").first()).toBeVisible();
