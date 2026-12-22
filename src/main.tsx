@@ -81,7 +81,12 @@ import { ShapeMaskControls } from "./ShapeMaskControls";
 import { convertArtwork } from "./convert";
 import { prepareInput, originalData } from "./input";
 import { analyzeSource } from "./analysis";
-import { comparisonPriorities, priorities, portraitPreset } from "./features";
+import {
+  comparisonPriorities,
+  priorities,
+  portraitPreset,
+  portraitStartingPoint,
+} from "./features";
 import { rotatePoint } from "./crop";
 import type { Box, SubjectKind } from "./subject-types";
 import type { Marker } from "./types";
@@ -333,6 +338,13 @@ function App() {
     dragging = useRef(false);
   const s = project.settings;
   const maskActive = s.mode === "dots" && !!s.shapeMask;
+  const ordinaryDotArt = s.mode === "dots" && !s.shapeDots && !maskActive;
+  const matchesPreset = (preset: Partial<Settings>) =>
+    Object.entries(preset).every(
+      ([key, value]) => s[key as keyof Settings] === value,
+    );
+  const portraitStartingPointActive = matchesPreset(portraitStartingPoint);
+  const featurePortraitPresetActive = matchesPreset(portraitPreset);
   const subjectAwareMask =
     s.mode === "dots" &&
     s.shapeMask?.mode === "dither" &&
@@ -425,7 +437,7 @@ function App() {
           : []),
       ]
     : [];
-  const settings = (patch: Partial<Settings>) => {
+  const settings = (patch: Partial<Settings>, remember = false) => {
     const keys = Object.keys(patch);
     const reductionOnly =
       !maskActive && keys.length === 1 && keys[0] === "backgroundDotReduction";
@@ -433,7 +445,12 @@ function App() {
     if (!presentationOnly)
       reductionSource.current = reductionOnly ? project.art : undefined;
     setPaint(null);
-    if (project.settings.shapeDots || maskActive || "shapeMask" in patch) {
+    if (
+      remember ||
+      project.settings.shapeDots ||
+      maskActive ||
+      "shapeMask" in patch
+    ) {
       const snapshot = structuredClone(project);
       rememberReadyArtwork(snapshot);
       setPast((history) => [...history.slice(-29), snapshot]);
@@ -1775,13 +1792,42 @@ function App() {
                       Review updated subject
                     </button>
                   )}
-                <button
-                  className="text-button"
-                  disabled={maskActive}
-                  onClick={() => settings(portraitPreset)}
-                >
-                  Portrait optimization preset
-                </button>
+                {(ordinaryDotArt || s.mode === "lines") && (
+                  <div className="portrait-starting-point">
+                    {ordinaryDotArt && (
+                      <>
+                        <button
+                          aria-pressed={portraitStartingPointActive}
+                          disabled={portraitStartingPointActive}
+                          onClick={() => settings(portraitStartingPoint, true)}
+                        >
+                          Portrait Simplification · 8 × 10 in
+                        </button>
+                        <p className="hint">
+                          Medium · 36 columns. Advanced · up to 12 colors.
+                          Review your crop after resizing. Undo restores
+                          previous coloring.
+                        </p>
+                        {portraitStartingPointActive && (
+                          <button
+                            className="text-button"
+                            onClick={() => setCropOpen(true)}
+                          >
+                            Review portrait crop
+                          </button>
+                        )}
+                      </>
+                    )}
+                    <button
+                      className="text-button"
+                      aria-pressed={featurePortraitPresetActive}
+                      disabled={featurePortraitPresetActive}
+                      onClick={() => settings(portraitPreset, true)}
+                    >
+                      Feature Preservation portrait preset
+                    </button>
+                  </div>
+                )}
                 <p className="hint">
                   {maskActive
                     ? "Shape mask uses the cropped source. Photo conversion priorities are available with the mask off."

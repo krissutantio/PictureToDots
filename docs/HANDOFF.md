@@ -1,5 +1,9 @@
 # Handoff
 
+## Milestone 2 · release candidate
+
+The opt-in Portrait Simplification shortcut applies 8 × 10 in, Medium (36 columns) and Advanced (up to 12 colors). The earlier preset now names Feature Preservation. Both support Undo. On the astronaut fixture the shortcut and manual selections produced identical colored SVGs. An isolated run passed 82/82 unit tests, the production build and 42/42 Chromium scenarios, including Undo, Redo and reopening. The user's portrait and physical print remain untested in this run.
+
 ## Milestone 1 · release candidate
 
 Supplier ZIPs now contain nine files. Keep editable backups private and regenerate older packages before sharing. Template and colored PDFs have separate buttons, and bleed marks face outward. Saving and exporting require matching artwork, with a save exception for an unrendered crop draft. Failed conversions and storage startup can be retried. Notebook writes now confirm persistence and roll back on failure.

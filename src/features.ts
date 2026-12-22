@@ -5,7 +5,7 @@ import {
 } from "./subject-simplify";
 import { portraitPriority, simplifyPortrait } from "./portrait";
 import { clamp, cropPoint, rotateBox, unrotatePoint } from "./crop";
-import { defaults, type Settings, type Artwork } from "./types";
+import { defaults, difficulty, type Settings, type Artwork } from "./types";
 import type {
   SubjectAnalysis,
   ImportanceStroke,
@@ -61,6 +61,14 @@ export const portraitPreset: Partial<Settings> = {
   minFeatureSize: 1.2,
   preserveHair: true,
   subjectKind: "Portrait",
+};
+export const portraitStartingPoint: Partial<Settings> = {
+  width: 8,
+  height: 10,
+  columns: 36,
+  priority: portraitPriority,
+  difficulty: "Advanced",
+  ...difficulty.Advanced,
 };
 const sample = (map: number[], w: number, h: number, p: Point) =>
   p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1
