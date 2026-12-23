@@ -56,6 +56,7 @@ export type FeatureMetrics = {
   warnings: string[];
   eyeSeparationCells?: number;
   faceSamples: number;
+  cropFaceRecovery?: boolean;
 };
 export type FeatureData = {
   importance: Float32Array;

@@ -123,11 +123,14 @@ export function StrategyComparison({
                 <p>{busy ? "Processing…" : "Waiting for comparison"}</p>
               )}
               {priority === portraitPriority &&
-                (project.art?.dotField?.portraitV1 ||
-                  (project.art?.dotField?.portraitV2 &&
-                    project.settings.dotLayout === "adaptive" &&
-                    project.settings.dotLayoutVersion === 3)) &&
-                !project.art.dotField.portraitV3 && (
+                ((art?.diagnostics?.metrics.cropFaceRecovery &&
+                  art.dotField?.portraitV3 &&
+                  !project.art?.diagnostics?.metrics.cropFaceRecovery) ||
+                  (!project.art?.dotField?.portraitV3 &&
+                    (project.art?.dotField?.portraitV1 ||
+                      (project.art?.dotField?.portraitV2 &&
+                        project.settings.dotLayout === "adaptive" &&
+                        project.settings.dotLayoutVersion === 3)))) && (
                   <>
                     <p>
                       Review the updated portrait. Applying it resets manual dot

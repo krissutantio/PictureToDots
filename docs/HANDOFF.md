@@ -1,5 +1,11 @@
 # Handoff
 
+## Milestone 8B · release candidate
+
+[Portrait Simplification](../README.md) retries local face detection only when the accepted crop contains no original face center. Recovery is limited to the portrait conversion and its diagnostics. Saved pages can opt in through Strategies with undo and redo. No group-wide face search.
+
+Isolated checks passed 100/100 unit tests, production build, 54/54 Chromium tests and Prettier for changed source and tests. All 16 sample SVG and colored PNG exports matched Milestone 5 byte for byte. All 26 colored and lettered benchmark pages matched the Milestone 8 experiment at 8 × 10, Medium, Advanced. Four crops from two photos recovered faces and nine crops stayed unchanged. Real-device performance and print remain unverified. Milestone 8C is on hold.
+
 ## Milestone 5 · release candidate
 
 [Marker Sets](../README.md) adds search, status filters, local saved copies and optional digital color comparisons. Studio swatches show usage and color source. Rendering algorithms are unchanged. Isolated checks passed 90/90 unit tests, production build, 52/52 Chromium scenarios and Prettier for changed source and tests. All 16 sample SVG and colored PNG files matched Milestone 4 byte for byte. Reviewed desktop and emulated phone screenshots. Physical ink, real devices and Safari remain unverified. Milestone 6 is on hold.

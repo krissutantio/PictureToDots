@@ -1,3 +1,4 @@
+import { portraitPriority } from "./portrait";
 import { averageMaskColors, shapeMask } from "./shape-mask";
 import { processShapeDots } from "./shape-dots";
 import { processPixels } from "./processing";
@@ -166,6 +167,13 @@ self.onmessage = ({ data: job }) => {
           settings,
           job.data,
         );
+      // Strategy comparisons share a job, but only the portrait arm may use
+      // crop landmarks. Keep the original saliency, subject box and source data.
+      const recovered =
+        settings.priority === portraitPriority && job.cropFaces?.length;
+      const analysis = recovered
+        ? { ...job.analysis, faces: job.cropFaces }
+        : job.analysis;
       const prepared = featurePrepare(
         job.data,
         job.inputWidth,
@@ -173,7 +181,7 @@ self.onmessage = ({ data: job }) => {
         job.width,
         job.height,
         settings,
-        job.analysis,
+        analysis,
         job.strokes || [],
         job.rect,
         job.originalFaceAnchors,
@@ -193,11 +201,12 @@ self.onmessage = ({ data: job }) => {
           art,
           prepared.data,
           prepared.features,
-          job.analysis,
+          analysis,
           job.rect,
           settings,
         ),
       };
+      if (recovered) art.diagnostics.metrics.cropFaceRecovery = true;
       return detailField(
         art,
         settings,

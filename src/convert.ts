@@ -1,12 +1,14 @@
 import type { prepareInput } from "./input";
 import type { Artwork, Project } from "./types";
+import { recoverCropFaces } from "./crop-recovery";
 
-export function convertArtwork(
+export async function convertArtwork(
   project: Project,
   input: Awaited<ReturnType<typeof prepareInput>>,
   signal: AbortSignal,
   compare = false,
 ): Promise<{ art: Artwork; comparisons?: Record<string, Artwork> }> {
+  const cropFaces = await recoverCropFaces(project, input.rect, signal);
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
       reject(new DOMException("Conversion canceled", "AbortError"));
@@ -43,6 +45,7 @@ export function convertArtwork(
           settings: project.settings,
           markers: project.palette.markers,
           analysis: project.analysis,
+          cropFaces,
           strokes: project.importanceStrokes || [],
           originalFaceAnchors: project.originalFaceAnchors,
           compare,

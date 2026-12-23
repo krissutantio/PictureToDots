@@ -11,11 +11,11 @@ const union = (boxes: Box[]): Box => {
   };
 };
 export async function analyzeSource(
-  src: string,
+  src: string | HTMLCanvasElement,
   signal: AbortSignal,
   progress: (message: string) => void,
 ): Promise<SubjectAnalysis> {
-  const image = await loadImage(src);
+  const image = typeof src === "string" ? await loadImage(src) : src;
   if (signal.aborted) throw new DOMException("Cancelled", "AbortError");
   const scale = Math.min(1, 192 / Math.max(image.width, image.height)),
     canvas = document.createElement("canvas");

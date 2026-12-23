@@ -1790,6 +1790,12 @@ function App() {
                                 ? "Give the strongest emphasis to edges and important shapes."
                                 : "Match the colors in your picture to your enabled markers."}
                 </p>
+                {art?.diagnostics?.metrics.cropFaceRecovery && (
+                  <p className="hint">
+                    Face detail detected in the accepted crop. Check the eyes
+                    and mouth in the preview.
+                  </p>
+                )}
                 {showFaceTreatmentControls && (
                   <button
                     disabled={!canAdjustFaces}

@@ -217,6 +217,10 @@ In Dot Art with Shape mask off and Shape-first inactive, choose **Style & detail
 
 To change only the conversion priority, choose **Style & detail → Conversion priority → Portrait Simplification**. It smooths minor tonal variation and preserves observed eye, glasses, nose and mouth contrast with reference spacing. Updated placement keeps nearby skin tones coherent, follows measured feature strokes and uses tighter spacing between supported detail dots. Older portrait projects offer **Review updated portrait detail → Use updated portrait**; Undo restores the previous artwork and edits. **Strategies** compares it against Color Accuracy and Maximum Recognizability at the same settings. See [PORTRAIT_SIMPLIFICATION](docs/PORTRAIT_SIMPLIFICATION.md) for matched proof results and remaining limitations; small faces and glasses can still lose detail.
 
+For Portrait Simplification in Dot Art, the app checks the accepted crop on your device if no detected face center falls inside it. Existing detections inside the crop take priority. This can help when you frame one person from a group. It does not search for additional faces once one is in frame. If the check finds no face, the original analysis remains in use.
+
+Saved pages keep their artwork when opened. In **Strategies**, choose **Use updated portrait** if a newly detected face improves the preview. Applying it clears manual dot colors. Undo restores your previous artwork and edits.
+
 **Subject Silhouette** blurs fine face detail, retains broad dark shapes such as
 some glasses frames, and keeps the setting visible with
 quieter background tones. In reference adaptive spacing, **Background tone
