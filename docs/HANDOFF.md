@@ -1,5 +1,9 @@
 # Handoff
 
+## Milestone 5 · release candidate
+
+[Marker Sets](../README.md) adds search, status filters, local saved copies and optional digital color comparisons. Studio swatches show usage and color source. Rendering algorithms are unchanged. Isolated checks passed 90/90 unit tests, production build, 52/52 Chromium scenarios and Prettier for changed source and tests. All 16 sample SVG and colored PNG files matched Milestone 4 byte for byte. Reviewed desktop and emulated phone screenshots. Physical ink, real devices and Safari remain unverified. Milestone 6 is on hold.
+
 ## Milestone 4 · release candidate
 
 Built on the local Milestone 3 changes. The [mobile studio](../README.md) adds touch navigation, a resizable phone panel, side-by-side tablet controls and persistent crop actions. Isolated checks passed 82/82 unit tests, the production build and 49/49 Chromium scenarios. All 16 sample SVG and colored PNG files matched Milestone 3 byte for byte. Chromium emulation covered 320 × 568, 390 × 844, 844 × 390 and 820 × 1180. Physical devices, Safari and print remain unverified.

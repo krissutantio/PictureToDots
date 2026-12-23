@@ -1,0 +1,89 @@
+.marker-review-groups {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.marker-review-groups details {
+  border: 1px solid #d5dce5;
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.marker-review-groups summary {
+  cursor: pointer;
+  min-height: 32px;
+  padding: 7px 0;
+  font-weight: 600;
+}
+
+.marker-review-groups summary span {
+  float: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.marker-review-groups ul {
+  display: grid;
+  list-style: none;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 4px;
+  max-height: 300px;
+  overflow: auto;
+}
+
+.marker-review-groups li {
+  padding: 6px 0;
+  border-top: 1px solid #d5dce5;
+}
+
+.marker-review .marker-review-color {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.marker-review-swatch {
+  flex: 0 0 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #29364630;
+}
+
+.marker-review-name {
+  display: block;
+}
+
+.marker-review-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+}
+
+.marker-review-pair > small {
+  grid-column: 1 / -1;
+}
+
+.marker-review small {
+  font-size: 11px;
+}
+
+.marker-review-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+
+.marker-review-target input[type="color"] {
+  width: 44px;
+  height: 44px;
+}
+
+.marker-review > .hint {
+  margin-bottom: 0;
+}

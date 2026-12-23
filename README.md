@@ -28,7 +28,11 @@ Open the local URL printed by Vite (normally `http://127.0.0.1:5173/`). On Home,
 
 In the studio, **Picture & paper** groups framing and page size. Under **Style & detail**, open **Shape tools** for Shape mask or Shape-first editing. Select **Custom** resolution to enter an exact column count. **More views** contains Compare, Importance and Strategies when available. On desktop, **Hide panels** gives the preview more room and exits manual painting.
 
-The **On page** swatches show inks used by the artwork. Switch to the full artwork palette to recolor with another assigned marker. Page keys and exports retain their previous layout.
+The **On page** swatches show usage counts for each ink. Select a swatch to see whether its color comes from the retailer chart, a custom value or a paper calibration. Switch to the full artwork palette to recolor with another assigned marker. Page keys and exports retain their previous layout.
+
+In **Marker Sets**, search by name or code and filter by status. **Save copy** keeps an independent collection in this browser. Export the active collection for a portable backup. Save your artwork before changing active colors or enabling different markers because rebuilding can reset coloring edits.
+
+**Compare colors** flags duplicate and similar screen colors. **Check a color** finds the nearest enabled marker and shows a disabled one if it is closer. These checks leave the artwork and collection unchanged. They compare digital values and cannot predict how physical ink will look on your paper.
 
 On phones and smaller tablets, use **Picture**, **Style**, **Colors**, **Edit** and **Export** along the bottom. In portrait on a phone, drag the handle to resize the controls or select **Preview** to close them. Scroll within a panel for additional controls. Wider tablets and landscape phones place the controls beside the page. **Menu** opens projects, marker sets, notebooks and the manufacturing guide.
 

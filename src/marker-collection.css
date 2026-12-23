@@ -1,0 +1,193 @@
+.marker-page .marker-overview {
+  display: grid;
+  grid-template-columns: 1.55fr minmax(180px, 1fr);
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid #d2deea;
+  border-radius: 12px;
+  background: #e9f0f9;
+  margin: 0 0 20px;
+}
+.marker-page .marker-overview dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.marker-page .marker-overview dl > div {
+  margin: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 4px;
+  border-radius: 7px;
+  background: #ffffffb5;
+  padding: 11px;
+}
+.marker-page .marker-overview dt {
+  color: #546b82;
+  font-size: 11px;
+}
+.marker-page .marker-overview dd {
+  margin: 0;
+  color: #173251;
+  font-size: 25px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.marker-overview-note {
+  align-self: center;
+  color: #173251;
+}
+.marker-overview-note p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+  color: #4e657f;
+  font-size: 12px;
+}
+.marker-page .marker-collection {
+  margin-top: 24px;
+}
+.marker-collection-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.marker-collection-heading h2 {
+  color: #173251;
+  margin-bottom: 6px;
+  font-size: 21px;
+}
+.marker-collection-heading p {
+  color: #546b82;
+  font-size: 12px;
+  margin: 0;
+}
+.marker-collection-heading button {
+  white-space: nowrap;
+  min-height: 44px;
+}
+.marker-collection-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(115px, 180px) auto;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #d6dee9;
+  border-radius: 9px;
+}
+.marker-collection-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #465c75;
+  font-size: 12px;
+}
+.marker-collection-filters input,
+.marker-collection-filters select,
+.marker-collection-filters button {
+  min-height: 44px;
+}
+.marker-search {
+  position: relative;
+}
+.marker-search svg {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  color: #6a7f96;
+  pointer-events: none;
+}
+.marker-search input {
+  padding-left: 35px;
+}
+.marker-result-count {
+  margin: 10px 0;
+  font-size: 12px;
+  color: #4e657f;
+}
+.marker-page .marker-editor {
+  gap: 12px;
+  padding: 13px;
+  align-items: flex-start;
+}
+.marker-page .marker-editor[data-enabled="false"] {
+  background: #f3f5f8;
+}
+.marker-page .marker-editor-swatch {
+  flex: 0 0 72px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.marker-page .marker-editor-swatch input[type="color"] {
+  width: 70px;
+  height: 71px;
+  border: 1px solid #d6dee9;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.marker-page .marker-editor-swatch small {
+  color: #586f87;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.marker-page .marker-editor-fields {
+  display: grid;
+  gap: 6px;
+}
+.marker-page .marker-editor-fields label {
+  display: grid;
+  gap: 2px;
+  color: #586f87;
+  font-size: 11px;
+}
+.marker-page .marker-editor-fields input:not([type]) {
+  background: white;
+  border: 1px solid #d6dee9;
+  padding: 7px;
+  min-height: 34px;
+  font-size: 13px;
+}
+.marker-page .marker-editor-fields input::placeholder {
+  font-size: 12px;
+}
+.marker-page .marker-editor-fields .marker-editor-enable {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  gap: 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.marker-page .marker-editor-enable input {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 850px) {
+  .marker-page .marker-overview {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .marker-page .marker-overview dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .marker-page .marker-overview {
+    padding: 12px;
+    gap: 12px;
+  }
+  .marker-page .marker-collection-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .marker-collection-filters label:first-child {
+    grid-column: 1 / -1;
+  }
+  .marker-page .marker-editor-fields input:not([type]) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

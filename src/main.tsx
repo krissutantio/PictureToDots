@@ -112,6 +112,10 @@ import {
   type MobilePanel,
 } from "./MobileStudio";
 import { Home } from "./Home";
+import { MarkerCollection, MarkerSummary } from "./MarkerCollection";
+import { MarkerLibrary } from "./MarkerLibrary";
+import { inkCounts, editedPalette, colorSource } from "./markerUsage";
+import { MarkerReview } from "./MarkerReview";
 import { PreviewTabs } from "./PreviewTabs";
 import "./style.css";
 import "./studio.css";
@@ -416,12 +420,12 @@ function App() {
     art?.assignments[mark.cell] ??
     -1;
   const visibleDots = placedDots.filter((mark) => inkForDot(mark) >= 0);
-  const usedInks = new Set(
+  const usedInks = inkCounts(
     s.mode === "dots"
       ? visibleDots.map(inkForDot)
-      : art?.regions
+      : (art?.regions
           .map((region) => region.color)
-          .filter((index) => index >= 0),
+          .filter((index) => index >= 0) ?? []),
   );
   const fontRange = visibleDots.reduce(
     (range, mark) => [
@@ -1083,6 +1087,12 @@ function App() {
   }
   const updatePalette = (p: Palette) => {
     const identity = paletteIdentity(project.palette.markers);
+    if (identity !== paletteIdentity(p.markers)) {
+      setPaint(null);
+      setMerge(false);
+      setFirstRegion(null);
+      setShowPalette(false);
+    }
     if (identity === paletteIdentity(p.markers)) {
       const refresh = (items: Project[]) =>
         items.map((item) => {
@@ -2626,9 +2636,11 @@ function App() {
                     </div>
                   </dl>
                   <p className="unverified">
-                    {project.palette.verified
-                      ? "User-verified palette."
-                      : "Estimated chart colors. Calibrate on your paper."}
+                    {project.palette.calibration?.captures.length
+                      ? "Includes recorded swatches. Check them on your paper."
+                      : project.palette.verified
+                        ? "User-verified palette."
+                        : "Screen colors are approximate. Check inks on paper."}
                   </p>
                   {art &&
                     !s.shapeDots &&
@@ -2660,8 +2672,8 @@ function App() {
                             className={paint === i ? "chosen" : ""}
                             disabled={!!s.shapeDots}
                             key={m.id}
-                            aria-label={`${markerLabel(m, i)} marker ${m.code || "code not entered"} ${symbolDescription(m, i)}`}
-                            title={`${markerLabel(m, i)} · marker ${m.code || "code not entered"} · ${m.name}`}
+                            aria-label={`${markerLabel(m, i)} marker ${m.code || "code not entered"} ${symbolDescription(m, i)}, ${usedInks.get(i) ?? 0} ${s.mode === "dots" ? "dots" : "regions"}`}
+                            title={`${markerLabel(m, i)} · marker ${m.code || "code not entered"} · ${m.name} · ${colorSource(m, project.palette)}`}
                             onClick={() => {
                               setPaint(paint === i ? null : i);
                               setMerge(false);
@@ -2683,16 +2695,25 @@ function App() {
                               {m.name}
                               <small>{m.code || "Custom / unverified"}</small>
                             </span>
+                            <small className="ink-count">
+                              {usedInks.get(i) ?? 0}
+                            </small>
                             {paint === i && <Check size={14} />}
                           </button>
                         ),
                     )}
                   </div>
                   <p className="hint marker-key-hint">
-                    Numbers identify markers. Symbols identify marks.
+                    Marker code, symbol and{" "}
+                    {s.mode === "dots" ? "dot" : "region"} count. Select an ink
+                    to recolor.
                   </p>
                   {paint !== null && paint >= 0 && art?.palette[paint] && (
                     <label className="field marker-code-editor">
+                      <span className="ink-info">
+                        {art.palette[paint].name} ·{" "}
+                        {colorSource(art.palette[paint], project.palette)}
+                      </span>
                       Marker number for {markerLabel(art.palette[paint], paint)}
                       <input
                         aria-label="Selected marker number"
@@ -2974,29 +2995,48 @@ function App() {
         </main>
       )}
       {tab === "Marker Sets" && (
-        <main className="page-content">
+        <main className="page-content marker-page">
           <div className="page-title">
-            <div className="eyebrow">FROM SCREEN TO REAL INK</div>
-            <h1>Meet your colors.</h1>
-            <p>Make a palette that belongs to the markers on your desk.</p>
+            <h1>Marker sets</h1>
+            <p>{project.palette.name}</p>
+          </div>
+          <MarkerSummary palette={project.palette} />
+          <div className="marker-jumps">
+            {[
+              ["marker-collection-title", "Manage markers"],
+              ["marker-review-title", "Compare colors"],
+              ["set-settings", "Saved sets"],
+              ["set-calibration", "Calibrate"],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => {
+                  const target = document.getElementById(id);
+                  if (!target) return;
+                  target.tabIndex = -1;
+                  target.focus({ preventScroll: true });
+                  target.scrollIntoView({ block: "start" });
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </div>
           <div className="marker-layout">
             <section className="card">
-              <h2>Ohuhu Maui · 60-color dual-tip set</h2>
-              <p>
-                Water-based markers with fine and brush tips. Product identity
-                is from your supplied retailer link; official color codes and
-                ink values have not been independently verified.
-              </p>
-              <a
-                className="link"
-                href={paletteData.purchase}
-                target="_blank"
-                rel="noreferrer"
-              >
-                View the product at Target ↗
-              </a>
-              <div className="warning">{paletteData.note}</div>
+              <h2 id="set-settings">Collection settings</h2>
+              <details className="chart-source" open>
+                <summary>About the default Maui 60 chart</summary>
+                <p>{paletteData.note}</p>
+                <a
+                  className="link"
+                  href={paletteData.purchase}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  View the product at Target ↗
+                </a>
+              </details>
               <label className="field">
                 Your collection name
                 <input
@@ -3031,28 +3071,13 @@ function App() {
                   Export palette
                 </button>
               </div>
-              <button
-                className="text-button"
-                onClick={() =>
-                  updatePalette({
-                    ...project.palette,
-                    markers: [
-                      ...project.palette.markers,
-                      {
-                        id: crypto.randomUUID(),
-                        name: "My marker",
-                        hex: "#808080",
-                        enabled: true,
-                      },
-                    ],
-                  })
-                }
-              >
-                <Plus size={14} /> Add a marker
-              </button>
+              <MarkerLibrary
+                palette={project.palette}
+                onApply={updatePalette}
+              />
             </section>
             <section className="card">
-              <h2>Calibrate on your paper</h2>
+              <h2 id="set-calibration">Calibrate on your paper</h2>
               {s.shapeDots && (
                 <p className="hint">
                   Changing active marker colors rebuilds this shape-first page
@@ -3141,65 +3166,13 @@ function App() {
               )}
             </section>
           </div>
-          <div className="swatch-grid">
-            {project.palette.markers.map((m, i) => (
-              <div className="marker-editor" key={m.id}>
-                <input
-                  aria-label={`Enable ${m.name}`}
-                  type="checkbox"
-                  checked={m.enabled}
-                  onChange={(e) =>
-                    updatePalette({
-                      ...project.palette,
-                      markers: project.palette.markers.map((v, j) =>
-                        i === j ? { ...v, enabled: e.target.checked } : v,
-                      ),
-                    })
-                  }
-                />
-                <input
-                  aria-label={`Swatch ${m.name}`}
-                  type="color"
-                  value={m.hex}
-                  onChange={(e) =>
-                    updatePalette({
-                      ...project.palette,
-                      markers: project.palette.markers.map((v, j) =>
-                        i === j ? { ...v, hex: e.target.value } : v,
-                      ),
-                    })
-                  }
-                />
-                <div>
-                  <input
-                    aria-label={`Marker ${i + 1} name`}
-                    value={m.name}
-                    onChange={(e) =>
-                      updatePalette({
-                        ...project.palette,
-                        markers: project.palette.markers.map((v, j) =>
-                          i === j ? { ...v, name: e.target.value } : v,
-                        ),
-                      })
-                    }
-                  />
-                  <input
-                    aria-label={`Marker ${i + 1} manufacturer code`}
-                    placeholder="Manufacturer code (if known)"
-                    value={m.code || ""}
-                    onChange={(e) =>
-                      updatePalette({
-                        ...project.palette,
-                        markers: project.palette.markers.map((v, j) =>
-                          i === j ? { ...v, code: e.target.value } : v,
-                        ),
-                      })
-                    }
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          <MarkerReview palette={project.palette} />
+          <MarkerCollection
+            palette={project.palette}
+            onChange={(next) =>
+              updatePalette(editedPalette(project.palette, next))
+            }
+          />
         </main>
       )}
       {tab === "Notebook Builder" && (

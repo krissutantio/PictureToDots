@@ -775,3 +775,28 @@ function validateProjectData(p: unknown): p is Project {
   delete x.variants;
   return true;
 }
+
+// One key per saved copy keeps independent tabs from overwriting the whole library.
+const collectionKey = (name: string) =>
+  "marker-set:" + name.trim().toLowerCase();
+export async function savedMarkerSets(): Promise<Palette[]> {
+  const values = await (
+    await db()
+  ).getAll(
+    "preferences",
+    IDBKeyRange.bound("marker-set:", "marker-set;", false, true),
+  );
+  return values.filter(validateNativePalette);
+}
+export async function saveMarkerSet(palette: Palette) {
+  if (
+    !palette.name.trim() ||
+    !validateNativePalette(palette) ||
+    !palette.markers.some((m) => m.enabled)
+  )
+    throw Error("Check the collection name, marker values and enabled colors.");
+  await (await db()).add("preferences", palette, collectionKey(palette.name));
+}
+export async function removeMarkerSet(name: string) {
+  await (await db()).delete("preferences", collectionKey(name));
+}

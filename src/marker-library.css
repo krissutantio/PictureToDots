@@ -1,0 +1,91 @@
+.marker-library {
+  border-top: 1px solid #d7e0eb;
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.marker-library h3 {
+  margin: 0 0 6px;
+}
+.marker-library p {
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 9px;
+}
+.marker-library form,
+.saved-set-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-block: 8px;
+}
+.marker-library :is(input, select) {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+  font-size: 12px;
+}
+.marker-library button {
+  font-size: 12px;
+  padding: 8px;
+  white-space: nowrap;
+}
+.marker-library [role="alert"] {
+  color: #963b24;
+}
+.marker-library [role="status"] {
+  color: #216452;
+}
+@media (max-width: 900px) {
+  .marker-library :is(button, input, select) {
+    min-height: 44px;
+  }
+  .marker-library input {
+    font-size: 16px;
+  }
+}
+.marker-jumps {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.marker-jumps button {
+  color: #183c60;
+  background: #fff;
+  font-size: 12px;
+}
+.marker-page h2 {
+  scroll-margin-top: 18px;
+}
+.marker-page .chart-source {
+  margin: 10px 0;
+  color: #47688c;
+  font-size: 12px;
+}
+.marker-page summary {
+  cursor: pointer;
+}
+.marker-page .chart-source p {
+  margin-top: 8px;
+}
+.details .legend .ink-count {
+  display: block;
+  font-size: 10px;
+  line-height: 1.1;
+  color: #475d78;
+  font-variant-numeric: tabular-nums;
+}
+.details .ink-info {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  color: #455d76;
+}
+@media (max-width: 600px) {
+  .marker-jumps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .marker-jumps button {
+    min-height: 44px;
+  }
+}
