@@ -1,4 +1,4 @@
-import { studio, step } from "./helpers";
+import { studio, step, moreView } from "./helpers";
 import { test, expect } from "@playwright/test";
 import { readFile, mkdir } from "node:fs/promises";
 import JSZip from "jszip";
@@ -209,6 +209,7 @@ test("mobile layout and marker management", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page.getByRole("button", { name: "Marker Sets", exact: true }).click();
   await page.getByRole("button", { name: "Add a marker", exact: true }).click();
   await expect(page.getByLabel("Marker 61 name", { exact: true })).toHaveValue(
@@ -314,7 +315,7 @@ test("merged regions survive import, label changes, save and reopen", async ({
       buffer: Buffer.from(JSON.stringify(project)),
     });
   await expect(page.locator("[data-region]")).toHaveCount(1);
-  await page.getByRole("button", { name: "Strategies", exact: true }).click();
+  await moreView(page, "Strategies");
   await expect(page.locator(".comparison-art svg")).toHaveCount(3);
   await expect(
     page.getByRole("button", { name: "Download comparison proof PDF" }),

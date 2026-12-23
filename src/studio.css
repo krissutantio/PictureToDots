@@ -1,0 +1,133 @@
+/* Give the printable artwork most of the desktop workspace. */
+@media (min-width: 901px) {
+  .is-editor .workspace {
+    grid-template-columns: clamp(224px, 18vw, 260px) minmax(0, 1fr) clamp(
+        208px,
+        17vw,
+        232px
+      );
+  }
+}
+
+.workspace .details section {
+  padding: 12px;
+}
+
+.details .project-title-field {
+  margin: 0 0 14px;
+}
+
+.details .section-title {
+  margin: 0 0 4px;
+}
+
+.details .marker-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 9px 0;
+}
+
+.details .marker-summary div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  margin: 0;
+  background: #f3f5f8;
+  border-radius: 5px;
+}
+
+.details .marker-summary dt {
+  font-size: 10px;
+}
+
+.details .marker-summary dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.details .unverified {
+  margin: 6px 0 8px;
+}
+
+.details .marker-key-hint {
+  margin: 6px 0;
+}
+
+.details .optional-details summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.details .optional-details details[open] summary {
+  margin-bottom: 8px;
+}
+
+.details .optional-details dl {
+  margin-bottom: 0;
+}
+
+.details-export {
+  padding: 10px 12px;
+}
+
+.details-export .full {
+  line-height: 1.25;
+  min-height: 32px;
+  padding: 7px 6px;
+}
+
+.details-export .text-button {
+  padding: 5px 0;
+}
+.ink-filter {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #edf2f7;
+  border-radius: 8px;
+  margin: 10px 0 6px;
+}
+.ink-filter button {
+  flex: 1;
+  padding: 6px 2px;
+  font-size: 11px;
+  background: transparent;
+  border: 0;
+}
+.ink-filter button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 3px #23334d24;
+  font-weight: 600;
+}
+.details .legend {
+  max-height: 180px;
+}
+.details-export .button-row button {
+  font-size: 11px;
+  padding-inline: 4px;
+}
+.controls .portrait-starting-point button:first-child {
+  display: block;
+  text-align: center;
+  padding: 9px 3px;
+  text-wrap: balance;
+}
+.controls .portrait-starting-point button span {
+  white-space: nowrap;
+}
+.preview-meta span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+  display: block;
+}
+.preview-meta span:last-child {
+  flex-shrink: 0;
+}

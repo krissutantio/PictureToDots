@@ -1,0 +1,229 @@
+.home-page .home-start {
+  max-width: 1200px;
+  margin: 0 auto 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 24px;
+}
+.home-page .home-picture,
+.home-page .home-samples {
+  border: 1px solid #d6dee9;
+  border-radius: 14px;
+  padding: clamp(18px, 3vw, 36px);
+}
+.home-page .home-picture {
+  background: #e9f0f9;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.home-page .home-picture h1 {
+  color: #173251;
+  max-width: 420px;
+  font-size: clamp(27px, 3.2vw, 43px);
+  line-height: 1.13;
+  margin: 0 0 10px;
+}
+.home-page .home-picture p {
+  color: #4e657f;
+  line-height: 1.6;
+  margin: 0 0 19px;
+}
+.home-page .home-choose-picture {
+  min-height: 46px;
+  padding-inline: 19px;
+  font-weight: 600;
+}
+.home-page .home-quick-actions,
+.home-page .home-notebook-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.home-page .home-quick-actions {
+  margin-top: 10px;
+}
+.home-page .home-quick-actions button {
+  background: transparent;
+  border-color: #b9c9dc;
+  min-height: 38px;
+}
+.home-page .home-quick-actions button:hover {
+  background: #f9fbff;
+}
+.home-page .home-samples {
+  background: white;
+  align-content: center;
+}
+.home-page .home-samples h2 {
+  font-size: 17px;
+  color: #173251;
+  margin: 0 0 15px;
+}
+.home-page .home-sample-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.home-page .home-sample {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #f7f9fb;
+  border-radius: 9px;
+  text-align: left;
+  font-size: 12px;
+}
+.home-page .home-sample:hover {
+  border-color: #65809f;
+  background: #e9f0f9;
+}
+.home-page .home-sample img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.home-page .home-sample span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 7px;
+}
+.home-page .home-section-heading,
+.home-page .notebook-gallery,
+.home-page .home-privacy,
+.home-page .install-help {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+.home-page .home-section-heading {
+  gap: 10px;
+}
+.home-page .home-notebook-actions {
+  justify-content: flex-end;
+}
+@media (max-width: 850px) {
+  .home-page .home-start {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .home-page .home-picture,
+  .home-page .home-samples {
+    padding: 16px;
+  }
+  .home-page .home-sample img {
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 520px) {
+  .home-page.home-page {
+    padding: 14px;
+  }
+  .home-page .home-picture h1 {
+    font-size: 27px;
+  }
+  .home-page .home-picture p {
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .home-page .home-choose-picture {
+    width: 100%;
+  }
+  .home-page .home-quick-actions {
+    width: 100%;
+  }
+  .home-page .home-quick-actions button {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .home-page .home-samples h2 {
+    margin-bottom: 8px;
+  }
+  .home-page .home-sample-grid {
+    gap: 6px;
+  }
+  .home-page .home-sample span {
+    justify-content: center;
+    font-size: 11px;
+    padding: 8px 2px;
+  }
+  .home-page .home-sample span svg {
+    display: none;
+  }
+  .home-page .home-section-heading {
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .home-page .home-notebook-actions span {
+    display: none;
+  }
+  .home-page .home-notebook-actions button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .home-page .notebook-card {
+    padding: 10px;
+  }
+  .home-page .notebook-cover {
+    height: 112px;
+  }
+  .home-page .notebook-card h3 {
+    margin-top: 8px;
+  }
+}
+.recent-pages {
+  max-width: 1200px;
+  margin: 0 auto 28px;
+}
+.recent-pages h2 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.recent-pages > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 10px;
+}
+.recent-pages button {
+  background: white;
+  padding: 10px;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.recent-pages img {
+  width: 48px;
+  height: 52px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.recent-pages span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.recent-pages small {
+  display: block;
+  margin-top: 4px;
+  color: #526b86;
+}
+.recent-pages svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.home-page .notebook-card-actions button {
+  font-size: 12px;
+  padding: 8px;
+}

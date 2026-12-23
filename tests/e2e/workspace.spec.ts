@@ -261,6 +261,9 @@ test("mobile studio keeps the page fixed with reachable steps, preview and expor
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
+    page.getByRole("button", { name: "Choose a picture", exact: true }),
+  ).toBeInViewport();
+  await expect(
     page.getByRole("button", {
       name: "Delete notebook Little moments in color",
       exact: true,
@@ -286,10 +289,7 @@ test("mobile studio keeps the page fixed with reachable steps, preview and expor
   await expect(
     page.getByLabel("Conversion priority", { exact: true }),
   ).toBeVisible();
-  await page
-    .locator(".mobile-workspace-tabs")
-    .getByRole("button", { name: "Preview", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(page.locator(".paper")).toBeVisible();
   await expect(page.locator(".artwork [data-cell]").first()).toBeVisible();
   await expect
@@ -309,7 +309,7 @@ test("mobile studio keeps the page fixed with reachable steps, preview and expor
   await page.screenshot({ path: "test-results/mobile-workspace.png" });
   await page
     .locator(".mobile-workspace-tabs")
-    .getByRole("button", { name: "Colors & export", exact: true })
+    .getByRole("button", { name: "Export", exact: true })
     .click();
   await expect(
     page.getByRole("button", {
@@ -319,7 +319,7 @@ test("mobile studio keeps the page fixed with reachable steps, preview and expor
   ).toBeEnabled();
   await page
     .locator(".mobile-workspace-tabs")
-    .getByRole("button", { name: "Steps", exact: true })
+    .getByRole("button", { name: "Style", exact: true })
     .click();
   await page.locator(".step-toggle").nth(2).click();
   await expect(page.getByLabel("Dot diameter", { exact: true })).toBeVisible();

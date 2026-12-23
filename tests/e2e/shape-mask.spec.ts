@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import type { Project } from "../../src/types";
-import { step, studio } from "./helpers";
+import { step, studio, shapeTools } from "./helpers";
 
 const artwork = (page: Page) => page.locator(".artwork svg");
 const marks = (page: Page) => artwork(page).locator("[data-cell]");
@@ -33,6 +33,7 @@ async function setup(page: Page) {
   await page.getByLabel("Grid resolution", { exact: true }).selectOption("36");
   await page.getByLabel("Maximum colors", { exact: true }).fill("12");
   await expect(pdfButton(page)).toBeEnabled();
+  await shapeTools(page);
 }
 
 async function backup(page: Page): Promise<Project> {

@@ -1,0 +1,151 @@
+.crop-backdrop.modal-backdrop {
+  padding: max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+
+.crop-backdrop .crop-dialog {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  max-height: 94dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.crop-backdrop .crop-dialog-heading {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
+.crop-backdrop .crop-layout {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  align-items: start;
+  padding-bottom: 10px;
+}
+
+.crop-backdrop .crop-preview {
+  min-width: 0;
+}
+
+.crop-backdrop .crop-layout aside {
+  min-width: 0;
+  padding-bottom: 0;
+}
+
+.crop-backdrop .crop-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  flex-shrink: 0;
+  padding-top: 10px;
+  border-top: 1px solid #d7dee8;
+}
+
+.crop-backdrop .crop-actions .full {
+  margin: 0;
+  min-width: 0;
+}
+
+.crop-resize-hit-target {
+  stroke-width: 0;
+}
+
+@media (pointer: coarse), (max-width: 650px) {
+  .crop-backdrop button {
+    min-height: 44px;
+  }
+
+  .crop-backdrop .crop-dialog-heading button,
+  .crop-backdrop .crop-nudge button {
+    min-width: 44px;
+  }
+
+  .crop-backdrop input[type="range"] {
+    height: 28px;
+    margin-top: 6px;
+  }
+
+  .crop-backdrop .check {
+    min-height: 44px;
+  }
+
+  .crop-backdrop .check input {
+    min-width: 20px;
+    min-height: 20px;
+  }
+
+  .crop-resize-hit-target {
+    stroke-width: 44px;
+  }
+}
+
+@media (max-width: 650px) and (orientation: portrait) {
+  .crop-backdrop .crop-dialog {
+    padding: 12px;
+    max-height: calc(100dvh - 16px);
+  }
+
+  .crop-backdrop .crop-layout {
+    gap: 10px;
+  }
+
+  .crop-backdrop .crop-canvas svg {
+    height: clamp(150px, 40dvh, 340px);
+  }
+
+  .crop-backdrop .crop-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .crop-backdrop .crop-actions .primary {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  .crop-backdrop .crop-dialog {
+    width: 100%;
+    padding: 10px 12px;
+    max-height: calc(100dvh - 16px);
+  }
+
+  .crop-backdrop .crop-dialog-heading {
+    margin-bottom: 6px;
+  }
+
+  .crop-backdrop .crop-dialog-heading .eyebrow {
+    display: none;
+  }
+
+  .crop-backdrop .crop-dialog-heading h2 {
+    font-size: 21px;
+  }
+
+  .crop-backdrop .crop-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 0.8fr);
+    gap: 12px;
+  }
+
+  .crop-backdrop .crop-preview {
+    position: sticky;
+    top: 0;
+  }
+
+  .crop-backdrop .crop-canvas svg {
+    height: max(100px, calc(100dvh - 175px));
+  }
+
+  .crop-backdrop .crop-preview > .hint {
+    margin-bottom: 0;
+  }
+
+  .crop-backdrop .crop-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-top: 6px;
+  }
+}

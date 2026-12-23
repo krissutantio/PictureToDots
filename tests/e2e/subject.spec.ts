@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { studio } from "./helpers";
+import { studio, moreView } from "./helpers";
 
 test("subject silhouette compares, exports and restores without changing budgets", async ({
   page,
@@ -38,7 +38,7 @@ test("subject silhouette compares, exports and restores without changing budgets
   await expect(
     page.getByLabel("Letter placement", { exact: true }),
   ).toHaveValue("adaptive");
-  await page.getByRole("button", { name: "Strategies", exact: true }).click();
+  await moreView(page, "Strategies");
   await expect(
     page.getByRole("heading", { name: "Subject Silhouette", exact: true }),
   ).toBeVisible();
@@ -105,7 +105,7 @@ test("subject silhouette compares, exports and restores without changing budgets
     page.getByRole("button", { name: "Review updated subject", exact: true }),
   ).toBeVisible();
   const oldIDs = await markIDs();
-  await page.getByRole("button", { name: "Strategies", exact: true }).click();
+  await moreView(page, "Strategies");
   const upgrade = page.getByRole("button", {
     name: "Use updated subject",
     exact: true,

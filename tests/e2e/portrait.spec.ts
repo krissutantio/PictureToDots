@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { studio } from "./helpers";
+import { studio, moreView } from "./helpers";
 
 test("portrait option compares, exports and restores feature-aware dots without changing budgets", async ({
   page,
@@ -38,7 +38,7 @@ test("portrait option compares, exports and restores feature-aware dots without 
   await expect(
     page.getByLabel("Letter placement", { exact: true }),
   ).toHaveValue("adaptive");
-  await page.getByRole("button", { name: "Strategies", exact: true }).click();
+  await moreView(page, "Strategies");
   await expect(
     page.getByRole("heading", { name: "Maximum Recognizability", exact: true }),
   ).toBeVisible();

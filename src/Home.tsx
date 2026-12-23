@@ -1,6 +1,17 @@
-import { BookOpen, Plus, ImagePlus, Trash2 } from "lucide-react";
+import {
+  BookOpen,
+  Plus,
+  ImagePlus,
+  Trash2,
+  FolderOpen,
+  ArrowUpRight,
+} from "lucide-react";
 import { useRef, useState } from "react";
-import type { NotebookEntry } from "./types";
+import type { NotebookEntry, Project } from "./types";
+import { sampleImage } from "./samples";
+import "./home.css";
+
+const sampleNames = ["Flowers", "Animal", "Landscape", "Portrait"];
 export function Home({
   notebooks,
   ready,
@@ -8,6 +19,12 @@ export function Home({
   onEdit,
   onDelete,
   onPage,
+  onChoosePicture,
+  onDropPicture,
+  onSample,
+  onProjects,
+  recent,
+  onResume,
 }: {
   notebooks: NotebookEntry[];
   ready: boolean;
@@ -15,8 +32,17 @@ export function Home({
   onEdit: (entry: NotebookEntry) => void;
   onDelete: (entry: NotebookEntry) => Promise<boolean>;
   onPage: () => void;
+  onChoosePicture: () => void;
+  onDropPicture: (file?: File) => void;
+  onSample: (name: string) => void;
+  onProjects: () => void;
+  recent: Project[];
+  onResume: (p: Project) => void;
 }) {
   const [deleting, setDeleting] = useState(false);
+  const [samples] = useState(() =>
+    sampleNames.map((name) => ({ name, image: sampleImage(name) })),
+  );
   const heading = useRef<HTMLHeadingElement>(null);
 
   async function confirmDeletion(entry: NotebookEntry, title: string) {
@@ -33,35 +59,91 @@ export function Home({
 
   return (
     <main className="home-page">
-      <section className="home-welcome">
-        <div>
-          <p className="eyebrow">YOUR LOCAL COLORING LIBRARY</p>
-          <h1>A little space for your next idea.</h1>
+      <div className="home-start">
+        <section
+          className="home-picture"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            if (!deleting) onDropPicture(e.dataTransfer.files[0]);
+          }}
+        >
+          <h1>Turn a picture into a coloring page.</h1>
           <p>
-            Create a notebook, return to a work in progress, or start a new
-            page.
+            Choose a photo or drop it here. Create printable dots or outlines
+            right in your browser.
           </p>
-        </div>
-        <div className="button-row">
           <button
-            className="primary"
-            disabled={!ready || deleting}
-            onClick={onNew}
+            className="primary home-choose-picture"
+            disabled={deleting}
+            onClick={onChoosePicture}
           >
-            <Plus size={17} />
-            Create notebook
+            <ImagePlus size={19} /> Choose a picture
           </button>
-          <button disabled={deleting} onClick={onPage}>
-            <ImagePlus size={17} />
-            New page
-          </button>
-        </div>
-      </section>
+          <div className="home-quick-actions">
+            <button disabled={deleting} onClick={onPage}>
+              <Plus size={16} /> New page
+            </button>
+            <button disabled={deleting} onClick={onProjects}>
+              <FolderOpen size={16} /> Open saved projects
+            </button>
+          </div>
+        </section>
+        <section className="home-samples" aria-labelledby="home-sample-heading">
+          <h2 id="home-sample-heading">Try a sample</h2>
+          <div className="home-sample-grid">
+            {samples.map(({ name, image }) => (
+              <button
+                key={name}
+                className="home-sample"
+                aria-label={`Load ${name.toLowerCase()} sample`}
+                disabled={deleting}
+                onClick={() => onSample(name)}
+              >
+                <img src={image} alt="" />
+                <span>
+                  {name}
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+      {recent.length > 0 && (
+        <section className="recent-pages">
+          <h2>Recent pages</h2>
+          <div>
+            {recent.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => onResume(p)}
+                disabled={deleting}
+              >
+                <img src={p.image} alt="" />
+                <span>
+                  {p.title || "Untitled page"}
+                  <small>
+                    {p.settings.width} × {p.settings.height} in ·{" "}
+                    {p.settings.mode === "dots" ? "Dot Art" : "Line Art"}
+                  </small>
+                </span>
+                <ArrowUpRight size={16} />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="home-section-heading">
         <h2 ref={heading} tabIndex={-1}>
           Your notebooks
         </h2>
-        <span>Saved automatically on this device</span>
+        <div className="home-notebook-actions">
+          <span>Saved automatically on this device</span>
+          <button disabled={!ready || deleting} onClick={onNew}>
+            <Plus size={16} /> Create notebook
+          </button>
+        </div>
       </div>
       {ready && !notebooks.length && <p>No notebooks yet.</p>}
       <div className="notebook-gallery">

@@ -1,5 +1,13 @@
 # Handoff
 
+## Milestone 4 · release candidate
+
+Built on the local Milestone 3 changes. The [mobile studio](../README.md) adds touch navigation, a resizable phone panel, side-by-side tablet controls and persistent crop actions. Isolated checks passed 82/82 unit tests, the production build and 49/49 Chromium scenarios. All 16 sample SVG and colored PNG files matched Milestone 3 byte for byte. Chromium emulation covered 320 × 568, 390 × 844, 844 × 390 and 820 × 1180. Physical devices, Safari and print remain unverified.
+
+## Milestone 3 · release candidate
+
+Home opens pictures, samples and recent pages directly. The desktop studio groups paper with framing, keeps three main previews, moves specialist views and shape tools into menus, filters swatches by page usage and can hide both panels. See the [studio workflow](../README.md). An isolated run passed 82/82 unit tests, the production build and 45/45 Chromium scenarios. All eight sample SVGs and eight colored PNGs matched Milestone 2 byte for byte. Narrow desktop panels still scroll. Real-device Safari and physical prints remain unverified.
+
 ## Milestone 2 · release candidate
 
 The opt-in Portrait Simplification shortcut applies 8 × 10 in, Medium (36 columns) and Advanced (up to 12 colors). The earlier preset now names Feature Preservation. Both support Undo. On the astronaut fixture the shortcut and manual selections produced identical colored SVGs. An isolated run passed 82/82 unit tests, the production build and 42/42 Chromium scenarios, including Undo, Redo and reopening. The user's portrait and physical print remain untested in this run.

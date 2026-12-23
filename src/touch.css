@@ -1,0 +1,268 @@
+.app-header .nav-links {
+  display: contents;
+}
+.app-header .nav-toggle {
+  display: none;
+}
+@media (max-width: 900px) {
+  .app-shell {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+  .app-header {
+    position: relative;
+    z-index: 12;
+    padding: 0 10px;
+    gap: 5px;
+  }
+  .app-header .brand {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .app-header nav {
+    position: relative;
+    gap: 3px;
+    align-items: center;
+  }
+  .app-header nav button {
+    display: flex;
+    gap: 5px;
+    width: auto;
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .app-header nav button span {
+    display: inline;
+  }
+  .app-header .nav-toggle {
+    display: flex;
+  }
+  .app-header .nav-links {
+    display: none;
+  }
+  .app-header .nav-links.expanded {
+    display: grid;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    width: min(250px, 85vw);
+    max-height: calc(100dvh - 70px);
+    overflow: auto;
+    background: var(--navy);
+    padding: 7px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 9px 24px #0c1d3833;
+  }
+  .app-header .nav-links button {
+    justify-content: flex-start;
+    gap: 12px;
+  }
+  .app-header .local-badge {
+    display: none;
+  }
+  .is-editor .workspace-heading {
+    padding: 5px 12px;
+    min-height: 54px;
+  }
+  .is-editor .workspace-heading > div:first-child {
+    min-width: 0;
+  }
+  .is-editor .workspace-heading p {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .is-editor .workspace-heading .heading-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .is-editor .workspace-heading .heading-actions button {
+    font-size: 12px;
+    padding: 6px 10px;
+    min-height: 44px;
+    gap: 5px;
+  }
+  .workspace .preview-area {
+    container-type: inline-size;
+  }
+  .workspace .preview-toolbar {
+    padding: 3px 6px;
+  }
+  .workspace .preview-tabs button {
+    min-height: 44px;
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 3px;
+    color: #365373;
+  }
+  .workspace .view-choices {
+    max-height: min(220px, 55dvh);
+    overflow: auto;
+    width: min(221px, 87cqw);
+    top: 100%;
+  }
+  .workspace .view-choices button {
+    font-size: 13px;
+  }
+  .workspace .view-choices small {
+    font-size: 11px;
+  }
+  .workspace .preview-meta {
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+  .workspace .canvas-bottom {
+    padding: 2px 6px;
+  }
+  .workspace .zoom button,
+  .workspace .undo button {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 12px;
+    padding: 5px;
+  }
+  .workspace .zoom svg,
+  .workspace .undo svg {
+    width: 18px;
+    height: 18px;
+  }
+  .workspace .canvas-stage {
+    padding: 8px 12px 16px;
+  }
+  .workspace .paper-wrap {
+    margin-top: 6px;
+  }
+  .workspace .paper-caption {
+    font-size: 10px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .workspace .undo {
+    position: absolute;
+    bottom: 3px;
+    right: 6px;
+  }
+  .workspace .preview-tabs {
+    flex: 1;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .workspace .preview-tabs > button,
+  .workspace .view-picker {
+    flex: 1;
+  }
+  .workspace .view-picker > button {
+    width: 100%;
+    white-space: nowrap;
+  }
+  .workspace .canvas-stage.compare {
+    display: flex;
+    gap: 12px;
+  }
+}
+@media (min-width: 585px) and (max-width: 900px) {
+  .app-header .brand > span:last-child {
+    display: inline;
+  }
+}
+@media (max-width: 520px) {
+  .heading-actions .action-extra {
+    display: none;
+  }
+  .is-editor .workspace-heading h1 {
+    font-size: 16px;
+    letter-spacing: -0.35px;
+  }
+  .is-editor .workspace-heading .heading-actions button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 365px) {
+  .app-header nav button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .is-editor .workspace-heading {
+    padding-inline: 7px;
+  }
+  .is-editor .workspace-heading h1 {
+    font-size: 14px;
+  }
+}
+@media (max-width: 900px) and (max-height: 500px) and (min-width: 510px) {
+  .is-editor .app-header {
+    padding-right: 174px;
+  }
+  .is-editor .app-header .brand > span:last-child,
+  .is-editor .workspace-heading > div:first-child,
+  .is-editor .heading-actions .action-extra {
+    display: none;
+  }
+  .is-editor .workspace-heading {
+    position: absolute;
+    right: env(safe-area-inset-right);
+    top: env(safe-area-inset-top);
+    z-index: 13;
+    min-height: 49px;
+    padding: 2px 6px;
+  }
+  .is-editor .workspace .preview-meta,
+  .workspace .paper-caption {
+    display: none;
+  }
+  .workspace .preview-toolbar {
+    padding-block: 0;
+  }
+  .workspace .canvas-stage {
+    padding: 2px 6px;
+  }
+  .workspace .paper-wrap {
+    margin-top: 1px;
+  }
+}
+@container (max-width:340px) {
+  .workspace .preview-tabs button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  .workspace .view-picker > button svg {
+    display: none;
+  }
+}
+@media (max-width: 365px), (max-height: 500px) and (max-width: 900px) {
+  .heading-actions .book-label {
+    display: none;
+  }
+}
+@media (min-width: 366px) and (max-width: 520px) {
+  .is-editor .workspace-heading h1 {
+    font-size: 15px;
+  }
+  .is-editor .workspace-heading {
+    padding-inline: 8px;
+  }
+}
+@media (pointer: coarse) and (min-width: 901px) {
+  .app-header nav button,
+  .workspace .step-toggle,
+  .workspace .details button,
+  .workspace .controls select,
+  .workspace .controls button,
+  .workspace .preview-tabs button,
+  .workspace .zoom button,
+  .workspace .undo button {
+    min-height: 44px;
+  }
+  .workspace .zoom button,
+  .workspace .undo button {
+    min-width: 44px;
+  }
+  .workspace .controls input[type="range"] {
+    height: 26px;
+    margin-top: 6px;
+  }
+  .workspace .artwork.paint {
+    touch-action: none;
+  }
+}

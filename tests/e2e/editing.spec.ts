@@ -1,4 +1,4 @@
-import { studio, step } from "./helpers";
+import { studio, step, moreView } from "./helpers";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -37,7 +37,7 @@ test("photo crop, rotated brush, comparisons and backups preserve source edits",
       exact: true,
     }),
   ).toBeEnabled();
-  await page.getByRole("button", { name: "Importance", exact: true }).click();
+  await moreView(page, "Importance");
   const svg = page.getByRole("img", {
     name: "Importance map; drag to paint priority",
   });
@@ -55,7 +55,7 @@ test("photo crop, rotated brush, comparisons and backups preserve source edits",
   await step(page, 1);
   await page.getByRole("button", { name: "Rotate 90°", exact: true }).click();
   await step(page, 2);
-  await page.getByRole("button", { name: "Strategies", exact: true }).click();
+  await moreView(page, "Strategies");
   await expect(page.locator(".comparison-art svg")).toHaveCount(3);
   await expect(
     page.getByRole("button", { name: "Download comparison proof PDF" }),
@@ -114,7 +114,7 @@ test("photo crop, rotated brush, comparisons and backups preserve source edits",
   await page.reload();
   await page.getByRole("button", { name: "My Projects", exact: true }).click();
   await page.getByRole("button", { name: "Open", exact: true }).click();
-  await page.getByRole("button", { name: "Importance", exact: true }).click();
+  await moreView(page, "Importance");
   await expect(
     page.getByRole("button", { name: "Undo brush stroke", exact: true }),
   ).toBeEnabled();

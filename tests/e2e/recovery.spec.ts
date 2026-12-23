@@ -8,6 +8,10 @@ test("a failed conversion cannot save stale artwork and can be retried", async (
   await studio(page);
   const save = page.getByRole("button", { name: "Save project", exact: true });
   await expect(save).toBeEnabled();
+  await page
+    .getByLabel("Grid resolution", { exact: true })
+    .selectOption("custom");
+  await expect(save).toBeEnabled();
   await page.evaluate(() => {
     const OriginalWorker = window.Worker;
     window.Worker = class extends OriginalWorker {

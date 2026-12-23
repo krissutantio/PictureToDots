@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import type { Project } from "../../src/types";
-import { step, studio } from "./helpers";
+import { step, studio, shapeTools } from "./helpers";
 
 async function turtlePhoto(page: Page) {
   const source = await readFile(
@@ -115,6 +115,7 @@ test("automatic turtle fills preserve independent paper and ink corrections", as
   await page.getByLabel("Grid resolution", { exact: true }).selectOption("60");
   await page.getByLabel("Maximum colors", { exact: true }).fill("12");
 
+  await shapeTools(page);
   const launch = page.getByRole("button", {
     name: /^(Edit shape-first dots|Shape-first dots)$/,
   });
@@ -301,6 +302,7 @@ for (const [photo, columns] of [
       await page
         .getByLabel("Grid resolution", { exact: true })
         .selectOption(grid);
+      await shapeTools(page);
       const launch = page.getByRole("button", {
         name: "Shape-first dots",
         exact: true,
@@ -390,6 +392,7 @@ test("shape painting honors the maximum ink budget", async ({ page }) => {
   await step(page, 2);
   await page.getByLabel("Grid resolution", { exact: true }).selectOption("60");
   await page.getByLabel("Maximum colors", { exact: true }).fill("2");
+  await shapeTools(page);
   await page
     .getByRole("button", { name: "Shape-first dots", exact: true })
     .click();

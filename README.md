@@ -24,7 +24,13 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://127.0.0.1:5173/`). Home lists your local notebooks; create/edit one, or choose New page to open the studio.
+Open the local URL printed by Vite (normally `http://127.0.0.1:5173/`). On Home, choose or drop a picture, try one of four samples, or reopen a recent saved page. **New page** opens the studio without choosing a file. Your notebooks remain below the samples.
+
+In the studio, **Picture & paper** groups framing and page size. Under **Style & detail**, open **Shape tools** for Shape mask or Shape-first editing. Select **Custom** resolution to enter an exact column count. **More views** contains Compare, Importance and Strategies when available. On desktop, **Hide panels** gives the preview more room and exits manual painting.
+
+The **On page** swatches show inks used by the artwork. Switch to the full artwork palette to recolor with another assigned marker. Page keys and exports retain their previous layout.
+
+On phones and smaller tablets, use **Picture**, **Style**, **Colors**, **Edit** and **Export** along the bottom. In portrait on a phone, drag the handle to resize the controls or select **Preview** to close them. Scroll within a panel for additional controls. Wider tablets and landscape phones place the controls beside the page. **Menu** opens projects, marker sets, notebooks and the manufacturing guide.
 
 For an iPhone Home Screen installation, see [INSTALL](docs/INSTALL.md). After deploying this version, use Safari → Share → Add to Home Screen → Open as Web App (if shown) → Add.
 
@@ -44,7 +50,7 @@ Build before running the full browser suite: it also tests `dist/` under `/Pictu
 - Reviewable subject-focused crop suggestions and a draggable, resizable crop editor with keyboard nudging. Enable white paper margins to move in both axes at 1×.
 - Optional self-hosted face landmarks, object detection and scene classification, with generic saliency fallback. Color Accuracy, Balanced, Feature Preservation and Maximum Recognizability priorities share your selected grid and physical marker limits.
 - Source-coordinate importance brush, measured-feature protection and three-strategy comparison thumbnails with a printable comparison PDF. No generated facial landmarks or promised likeness.
-- A Home library for multiple local notebooks, with confirmed deletion that preserves separately saved projects, and a compact shared navigation bar. The studio fits the viewport with one open step, crop-to-style progression, internally scrollable settings/lists, and mobile Steps/Preview/Export panels.
+- A Home library for multiple local notebooks, with confirmed deletion that preserves separately saved projects, and a compact shared navigation bar. The studio fits the viewport with one open step, crop-to-style progression, internally scrollable settings/lists, and mobile editing panels and a dedicated Export view.
 - Dot art with regular/staggered placement or **Reference · spaced symbols**. Adaptive marks use continuous positions, independent IDs and individual sizes, with whitespace around individual marks and coarse-to-fine placement, rather than filling every gap. A higher-resolution measured field preserves more observed detail; preview/print share the same geometry. New pages default to reference-style spacing with a 2–3.2 mm mark range; older pages retain their layout and sizes until explicitly upgraded. Choose it under **Letter placement**; **Advanced settings → Dot diameter** controls its maximum size, and **Minimum usable dot** controls its minimum.
 - Adjustable sampling resolution, physical mark sizes, light-gray letters or outlined circles, paper-white regions, cleanup and Floyd–Steinberg dithering. Small regions that cannot receive an adaptive mark are flagged for review.
 - Traditional line art and color-by-letter art, based on edge-aware color segmentation, connected components, adjacent-region merging, closed contour tracing, shared-boundary simplification and interior label placement.

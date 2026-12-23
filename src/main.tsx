@@ -16,17 +16,15 @@ import {
   Check,
   ShieldCheck,
   BookOpen,
-  SlidersHorizontal,
   Flower2,
   Grid2X2,
   PenLine,
   FolderOpen,
   ChevronRight,
+  PanelLeft,
   ZoomIn,
   ZoomOut,
   Save,
-  Leaf,
-  Home as HomeIcon,
 } from "lucide-react";
 import {
   defaults,
@@ -108,8 +106,19 @@ import {
 } from "./symbols";
 import legacyDemo from "./legacy-demo-palette.json";
 import { StepPanel } from "./StepPanel";
+import {
+  MobileStudioNav,
+  MobileSheetHeader,
+  type MobilePanel,
+} from "./MobileStudio";
 import { Home } from "./Home";
+import { PreviewTabs } from "./PreviewTabs";
 import "./style.css";
+import "./studio.css";
+import "./workflow.css";
+import "./mobile-studio.css";
+import { AppNavigation } from "./AppNavigation";
+import "./touch.css";
 const pageSizes = [
   { width: 5, height: 7, label: "5 × 7 in" },
   { width: 8, height: 10, label: "8 × 10 in" },
@@ -261,7 +270,24 @@ function App() {
   const [project, setProject] = useState<Project>(() => makeProject());
   const [tab, setTab] = useState("Home");
   const [activeStep, setActiveStep] = useState(1);
-  const [mobilePanel, setMobilePanel] = useState("steps");
+  const [mobilePanel, setMobilePanel] = useState<MobilePanel>("steps");
+  const controlsPanel = useRef<HTMLElement>(null);
+  const detailsContent = useRef<HTMLDivElement>(null);
+  const detailsPanel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (
+      mobilePanel === "export" ||
+      mobilePanel === "edit" ||
+      mobilePanel === "colors"
+    ) {
+      detailsPanel.current?.scrollTo(0, 0);
+      detailsContent.current?.scrollTo(0, 0);
+    }
+  }, [mobilePanel]);
+  useEffect(() => {
+    controlsPanel.current?.scrollTo(0, 0);
+  }, [activeStep, mobilePanel]);
+  const [mobileSheetSize, setMobileSheetSize] = useState(56);
   const [notebookLibrary, setNotebookLibrary] = useState<NotebookEntry[]>([]);
   const activeNotebook = notebookLibrary[0];
   const notebook = activeNotebook?.notebook ?? untitledNotebook;
@@ -272,6 +298,8 @@ function App() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState<Project[]>([]);
+  const [panelsHidden, setPanelsHidden] = useState(false);
+  useEffect(() => setPanelsHidden(false), [tab, project.id]);
   const [zoom, setZoom] = useState(1);
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState({ width: 600, height: 600 });
@@ -380,22 +408,21 @@ function App() {
           project,
         )
       : [];
-  const visibleDots = placedDots.filter(
-    (mark) =>
-      (project.edits[mark.id] ??
-        project.edits[mark.cell] ??
-        mark.color ??
-        art?.assignments[mark.cell] ??
-        -1) >= 0,
+  const [showPalette, setShowPalette] = useState(false);
+  const inkForDot = (mark: (typeof placedDots)[number]) =>
+    (mark.kind
+      ? mark.color
+      : (project.edits[mark.id] ?? project.edits[mark.cell] ?? mark.color)) ??
+    art?.assignments[mark.cell] ??
+    -1;
+  const visibleDots = placedDots.filter((mark) => inkForDot(mark) >= 0);
+  const usedInks = new Set(
+    s.mode === "dots"
+      ? visibleDots.map(inkForDot)
+      : art?.regions
+          .map((region) => region.color)
+          .filter((index) => index >= 0),
   );
-  const shapeInks = art?.shapeDots
-    ? new Set(
-        visibleDots.map(
-          (mark) =>
-            project.edits[mark.id] ?? project.edits[mark.cell] ?? mark.color,
-        ),
-      )
-    : undefined;
   const fontRange = visibleDots.reduce(
     (range, mark) => [
       Math.min(range[0], mark.font),
@@ -878,12 +905,35 @@ function App() {
       }));
       setPast([]);
       setFuture([]);
+      setPaint(null);
+      setMerge(false);
+      setFirstRegion(null);
+      setPreview("Colored");
+      setZoom(1);
+      setShowPalette(false);
       setTab("Create");
       setCropOpen(true);
       setActiveStep(1);
     } catch (e) {
       report(e);
     }
+  }
+  function loadSample(name: string) {
+    setShowPalette(false);
+    setProject({
+      ...makeProject(name + " study", name),
+      palette: project.palette,
+    });
+    setPast([]);
+    setFuture([]);
+    setPaint(null);
+    setMerge(false);
+    setFirstRegion(null);
+    setPreview("Colored");
+    setZoom(1);
+    setActiveStep(2);
+    setMobilePanel("preview");
+    setTab("Create");
   }
   function newPage() {
     setProject({
@@ -997,6 +1047,7 @@ function App() {
       };
     processedKey.current = restored.art ? variantKey(restored) : undefined;
     setProject(restored);
+    setShowPalette(false);
     setActiveStep(2);
     setMobilePanel("preview");
     setPast([]);
@@ -1133,7 +1184,13 @@ function App() {
   function clickArtwork(e: React.PointerEvent<HTMLDivElement>) {
     if (preview === "Original" || busy || !currentArtwork || s.shapeDots)
       return;
-    const target = (e.target as Element).closest("[data-cell],[data-region]");
+    // Touch and pen gestures can keep the first dot as their captured target.
+    const hit =
+      e.type === "pointermove"
+        ? document.elementFromPoint(e.clientX, e.clientY)
+        : (e.target as Element);
+    if (!hit || !e.currentTarget.contains(hit)) return;
+    const target = hit.closest("[data-cell],[data-region]");
     if (!target) return;
     const id = Number(
       target.getAttribute(s.mode === "dots" ? "data-cell" : "data-region"),
@@ -1348,15 +1405,36 @@ function App() {
       />
     </label>
   );
+  const compactProof = stageSize.height < 310;
   const fittedWidth = Math.max(
-    80,
+    24,
     Math.min(
       (stageSize.width - 36) / (preview === "Compare" ? 2 : 1),
-      ((stageSize.height - 55) * s.width) / s.height,
+      ((stageSize.height - (compactProof ? 16 : 55)) * s.width) / s.height,
     ),
   );
   const pageSize = pageSizes.find(
     ({ width, height }) => s.width === width && s.height === height,
+  );
+  const paperSelector = (
+    <label className="field">
+      Page size
+      <select
+        aria-label="Page size"
+        value={pageSize?.label ?? "Custom"}
+        onChange={(e) => {
+          const size = pageSizes.find(
+            ({ label }) => label === e.currentTarget.value,
+          );
+          if (size) settings({ width: size.width, height: size.height }, true);
+        }}
+      >
+        {pageSizes.map(({ label }) => (
+          <option key={label}>{label}</option>
+        ))}
+        <option disabled>Custom</option>
+      </select>
+    </label>
   );
   const comparisonSize =
     pageSize === pageSizes[1] ? pageSizes[2] : pageSizes[1];
@@ -1389,6 +1467,7 @@ function App() {
       <header className="app-header">
         <a
           className="brand"
+          aria-label="Paper & Pigment home"
           href="#"
           onClick={(e) => {
             e.preventDefault();
@@ -1402,40 +1481,7 @@ function App() {
             paper <em>&</em> pigment<small>THE COLORING STUDIO</small>
           </span>
         </a>
-        <nav aria-label="Main navigation">
-          {[
-            "Home",
-            "Create",
-            "My Projects",
-            "Marker Sets",
-            "Notebook Builder",
-            "Manufacturing Guide",
-          ].map((t) => (
-            <button
-              key={t}
-              aria-label={t}
-              title={t}
-              disabled={t === "Notebook Builder" && !ready}
-              className={tab === t ? "active" : ""}
-              onClick={() => setTab(t)}
-            >
-              {React.createElement(
-                (
-                  {
-                    Home: HomeIcon,
-                    Create: Plus,
-                    "My Projects": FolderOpen,
-                    "Marker Sets": Leaf,
-                    "Notebook Builder": BookOpen,
-                    "Manufacturing Guide": SlidersHorizontal,
-                  } as Record<string, typeof Plus>
-                )[t],
-                { size: 16 },
-              )}
-              <span>{t}</span>
-            </button>
-          ))}
-        </nav>
+        <AppNavigation tab={tab} onSelect={setTab} ready={ready} />
         <span className="local-badge">
           <ShieldCheck size={15} /> Private by design
         </span>
@@ -1509,6 +1555,17 @@ function App() {
           onEdit={editNotebook}
           onDelete={removeNotebook}
           onPage={newPage}
+          onChoosePicture={() => upload.current?.click()}
+          onSample={loadSample}
+          onProjects={() => setTab("My Projects")}
+          recent={saved.slice(0, 3)}
+          onResume={(p) => {
+            open(p);
+            setPreview("Colored");
+            setZoom(1);
+            if (p.cropReview) setCropOpen(true);
+          }}
+          onDropPicture={handleUpload}
         />
       )}
       {tab === "Create" ? (
@@ -1521,13 +1578,18 @@ function App() {
             </div>
             <div className="heading-actions">
               <button
+                aria-label="Save project"
                 onClick={() => action(save, "Project saved on this device")}
                 disabled={!canSaveProject}
               >
-                <Save size={16} /> Save project
+                <Save size={16} />{" "}
+                <span>
+                  Save<span className="action-extra"> project</span>
+                </span>
               </button>
               <button
                 className="dark"
+                aria-label="Add to notebook"
                 disabled={!ready || !exportAllowed || dotBlocked}
                 onClick={async () => {
                   const added = await setNotebook((n) => ({
@@ -1540,39 +1602,30 @@ function App() {
                   if (added) setNotice("Page added to your notebook");
                 }}
               >
-                <Plus size={16} /> Add to notebook
+                <Plus size={16} />{" "}
+                <span>
+                  Add<span className="book-label"> to notebook</span>
+                </span>
               </button>
             </div>
           </section>
-          <div className="mobile-workspace-tabs">
-            <button
-              className={mobilePanel === "steps" ? "active" : ""}
-              onClick={() =>
-                setMobilePanel(mobilePanel === "steps" ? "preview" : "steps")
-              }
-            >
-              Steps
-            </button>
-            <button
-              className={mobilePanel === "preview" ? "active" : ""}
-              onClick={() => setMobilePanel("preview")}
-            >
-              Preview
-            </button>
-            <button
-              className={mobilePanel === "export" ? "active" : ""}
-              onClick={() =>
-                setMobilePanel(mobilePanel === "export" ? "preview" : "export")
-              }
-            >
-              Colors & export
-            </button>
-          </div>
-          <main className={`workspace mobile-${mobilePanel}`}>
-            <aside className="controls">
+          <main
+            className={`workspace mobile-${mobilePanel}${panelsHidden ? " hide-panels" : ""}`}
+            style={
+              {
+                "--mobile-sheet-size": `${mobileSheetSize}%`,
+              } as React.CSSProperties
+            }
+          >
+            <aside className="controls" ref={controlsPanel}>
+              <MobileSheetHeader
+                size={mobileSheetSize}
+                onSizeChange={setMobileSheetSize}
+                onClose={() => setMobilePanel("preview")}
+              />
               <StepPanel
                 step={1}
-                title="Your photograph"
+                title="Picture & paper"
                 active={activeStep}
                 onOpen={setActiveStep}
               >
@@ -1592,31 +1645,24 @@ function App() {
                   </div>
                   <Upload size={16} />
                 </button>
-                <div className="sample-row">
-                  <span>Try a study</span>
-                  {["Flowers", "Animal", "Landscape", "Portrait"].map((k) => (
-                    <button
-                      title={`Load ${k.toLowerCase()} sample`}
-                      aria-label={`Load ${k.toLowerCase()} sample`}
-                      key={k}
-                      onClick={() => {
-                        const p = makeProject(`${k} study`, k);
-                        setProject({ ...p, palette: project.palette });
-                        setPast([]);
-                        setActiveStep(2);
-                        setMobilePanel("preview");
-                      }}
-                    >
-                      {k === "Flowers"
-                        ? "✿"
-                        : k === "Animal"
-                          ? "♧"
-                          : k === "Landscape"
-                            ? "△"
-                            : "◉"}
-                    </button>
-                  ))}
+                <div className="study-buttons">
+                  {["Flowers", "Animal", "Landscape", "Portrait"].map(
+                    (name) => (
+                      <button
+                        key={name}
+                        aria-label={"Load " + name.toLowerCase() + " sample"}
+                        onClick={() => loadSample(name)}
+                      >
+                        {name}
+                      </button>
+                    ),
+                  )}
                 </div>
+                {activeStep === 1 && paperSelector}
+                <p className="hint paper-notice">
+                  Check your crop after resizing. Undo restores previous
+                  coloring.
+                </p>
                 <button
                   className="text-button"
                   onClick={() =>
@@ -1695,51 +1741,6 @@ function App() {
                     <PenLine size={17} /> Line Art
                   </button>
                 </div>
-                {s.mode === "dots" && (
-                  <button
-                    disabled={!canOpenShapeDots || maskActive}
-                    onClick={() => setShapeDotsOpen(true)}
-                  >
-                    {s.shapeDots ? "Edit shape-first dots" : "Shape-first dots"}
-                  </button>
-                )}
-                {s.mode === "dots" && (
-                  <ShapeMaskControls
-                    mask={s.shapeMask}
-                    backgroundDotReduction={backgroundDotReduction}
-                    onBackgroundDotReduction={(value) =>
-                      settings({ backgroundDotReduction: value })
-                    }
-                    onEditImportance={() => {
-                      setPreview("Importance");
-                      setMobilePanel("preview");
-                    }}
-                    shapeFirst={!!s.shapeDots}
-                    referenceAvailable={
-                      s.dotLayout === "adaptive" && s.dotLayoutVersion >= 2
-                    }
-                    onChange={changeShapeMask}
-                  />
-                )}
-                {maskActive && (
-                  <p className="hint">
-                    Set Shape mask to Off to use Shape-first dots.
-                  </p>
-                )}
-                <p className="hint">
-                  {s.shapeDots
-                    ? "Open the shape editor to preview or change the colors."
-                    : s.mode === "dots"
-                      ? "Shape-first traces the picture and fills its shapes with matching marker colors."
-                      : "Enclosed shapes, ready for your brush-tip markers."}
-                </p>
-                {s.shapeDots && (
-                  <p className="hint">
-                    Changing the crop, page size, active marker colors, sampling
-                    or dot sizes rebuilds the outline and matches the colors
-                    again. Undo restores your previous design.
-                  </p>
-                )}
                 <label className="field">
                   Conversion priority
                   <select
@@ -1757,6 +1758,28 @@ function App() {
                     ))}
                   </select>
                 </label>
+                <p className="hint">
+                  {s.shapeDots
+                    ? "Use Shape tools to adjust regions and outlines."
+                    : maskActive
+                      ? "Shape mask uses the cropped source. Photo conversion priorities are available with the mask off."
+                      : s.priority === "Subject Silhouette"
+                        ? "Blurs fine facial detail while retaining broad connected dark shapes, such as some glasses frames. Texture removal controls the blur. Keeps quieter background tones; review glasses and face outlines in the proof."
+                        : s.priority === portraitPriority
+                          ? s.mode !== "dots"
+                            ? "Portrait simplification applies to Dot Art. Line Art uses existing feature-aware processing."
+                            : s.dotLayout !== "adaptive" ||
+                                s.dotLayoutVersion !== 3
+                              ? "Portrait tones are simplified. Choose reference-style spacing to reserve dots for facial detail."
+                              : "Smooths small tonal changes and reserves dots for observed facial detail. Review the proof at print size."
+                          : s.priority === "Balanced"
+                            ? "Keep colors close while gently emphasizing edges."
+                            : s.priority === "Feature Preservation"
+                              ? "Keep fine outlines and details as colors simplify."
+                              : s.priority === "Maximum Recognizability"
+                                ? "Give the strongest emphasis to edges and important shapes."
+                                : "Match the colors in your picture to your enabled markers."}
+                </p>
                 {showFaceTreatmentControls && (
                   <button
                     disabled={!canAdjustFaces}
@@ -1801,7 +1824,7 @@ function App() {
                           disabled={portraitStartingPointActive}
                           onClick={() => settings(portraitStartingPoint, true)}
                         >
-                          Portrait Simplification · 8 × 10 in
+                          Portrait Simplification <span>· 8 × 10 in</span>
                         </button>
                         <p className="hint">
                           Medium · 36 columns. Advanced · up to 12 colors.
@@ -1828,20 +1851,6 @@ function App() {
                     </button>
                   </div>
                 )}
-                <p className="hint">
-                  {maskActive
-                    ? "Shape mask uses the cropped source. Photo conversion priorities are available with the mask off."
-                    : s.priority === "Subject Silhouette"
-                      ? "Blurs fine facial detail while retaining broad connected dark shapes, such as some glasses frames. Texture removal controls the blur. Keeps quieter background tones; review glasses and face outlines in the proof."
-                      : s.priority === portraitPriority
-                        ? s.mode !== "dots"
-                          ? "Portrait simplification applies to Dot Art. Line Art uses existing feature-aware processing."
-                          : s.dotLayout !== "adaptive" ||
-                              s.dotLayoutVersion !== 3
-                            ? "Portrait tones are simplified. Choose reference-style spacing to reserve dots for facial detail."
-                            : "Smooths small tonal changes and reserves dots for observed facial detail. Review the proof at print size."
-                        : "Feature-aware choices prioritize observed structure. Your grid, difficulty and marker limit stay unchanged."}
-                </p>
                 <label className="field">
                   Difficulty
                   <select
@@ -1881,7 +1890,7 @@ function App() {
                       {maskActive && !maskReferenceSpacing
                         ? "Shape mask uses one centered dot per selected grid cell. The placement choice is saved for photo dots."
                         : s.dotLayout === "adaptive"
-                          ? "Individually sized symbols with breathing room, following observed shapes. Each symbol is one colored mark."
+                          ? "Dot sizes and spacing follow the picture."
                           : "Even spacing with optional staggered rows."}
                     </small>
                     {s.dotLayout === "adaptive" && s.dotLayoutVersion < 3 && (
@@ -1918,9 +1927,10 @@ function App() {
                         <option value="custom">Custom</option>
                       </select>
                     </label>
-                    {number("Columns", "columns", 12, 100, 1)}
+                    {![24, 36, 48, 60].includes(s.columns) &&
+                      number("Columns", "columns", 12, 100, 1)}
                     <p className="hint">
-                      Rows adapt to the printable area. Difficulty never changes
+                      Difficulty changes colors and smoothing. Resolution sets
                       the grid.
                     </p>
                   </>
@@ -1975,18 +1985,55 @@ function App() {
                 >
                   Use full marker set
                 </button>
-                <div className="tips">
-                  <Leaf size={16} />
-                  <span>
-                    Up to{" "}
-                    {Math.min(
-                      s.colors,
-                      project.palette.markers.filter((m) => m.enabled).length,
-                    )}{" "}
-                    enabled colors.
-                    <small>{s.tip} selected · either mode is available.</small>
-                  </span>
-                </div>
+                {s.mode === "dots" && (
+                  <details
+                    className="shape-tools"
+                    open={!!s.shapeDots || maskActive}
+                  >
+                    <summary>Shape tools</summary>
+                    <button
+                      disabled={!canOpenShapeDots || maskActive}
+                      onClick={() => setShapeDotsOpen(true)}
+                    >
+                      {s.shapeDots
+                        ? "Edit shape-first dots"
+                        : "Shape-first dots"}
+                    </button>
+                    <ShapeMaskControls
+                      mask={s.shapeMask}
+                      backgroundDotReduction={backgroundDotReduction}
+                      onBackgroundDotReduction={(value) =>
+                        settings({ backgroundDotReduction: value })
+                      }
+                      onEditImportance={() => {
+                        setPreview("Importance");
+                        setMobilePanel("preview");
+                      }}
+                      shapeFirst={!!s.shapeDots}
+                      referenceAvailable={
+                        s.dotLayout === "adaptive" && s.dotLayoutVersion >= 2
+                      }
+                      onChange={changeShapeMask}
+                    />
+                    {maskActive && (
+                      <p className="hint">
+                        Set Shape mask to Off to use Shape-first dots.
+                      </p>
+                    )}
+                    <p className="hint">
+                      {s.shapeDots
+                        ? "Open the shape editor to preview or change the colors."
+                        : "Shape-first traces the picture and fills its shapes with matching marker colors."}
+                    </p>
+                    {s.shapeDots && (
+                      <p className="hint">
+                        Changing the crop, page size, active marker colors,
+                        sampling or dot sizes rebuilds the outline and matches
+                        the colors again. Undo restores your previous design.
+                      </p>
+                    )}
+                  </details>
+                )}
                 <button className="full" onClick={() => setActiveStep(3)}>
                   Fine-tune & page settings <ChevronRight size={14} />
                 </button>
@@ -2238,25 +2285,7 @@ function App() {
                     </select>
                   </label>
                   <h3>Physical page</h3>
-                  <label className="field">
-                    Page size
-                    <select
-                      aria-label="Page size"
-                      value={pageSize?.label ?? "Custom"}
-                      onChange={(e) => {
-                        const size = pageSizes.find(
-                          ({ label }) => label === e.currentTarget.value,
-                        );
-                        if (size)
-                          settings({ width: size.width, height: size.height });
-                      }}
-                    >
-                      {pageSizes.map(({ label }) => (
-                        <option key={label}>{label}</option>
-                      ))}
-                      <option disabled>Custom</option>
-                    </select>
-                  </label>
+                  {activeStep !== 1 && paperSelector}
                   {s.mode === "dots" && (
                     <button
                       disabled={!currentDotArtReady}
@@ -2307,29 +2336,20 @@ function App() {
                 </p>
               </div>
             </aside>
-            <section className="preview-area">
+            <section
+              className={
+                compactProof ? "preview-area compact-proof" : "preview-area"
+              }
+            >
               <div className="preview-toolbar">
-                <div className="preview-tabs">
-                  {[
-                    "Original",
-                    "Template",
-                    "Colored",
-                    "Compare",
-                    ...(s.shapeDots || (maskActive && !subjectAwareMask)
-                      ? []
-                      : maskActive
-                        ? ["Importance"]
-                        : ["Importance", "Strategies"]),
-                  ].map((v) => (
-                    <button
-                      className={preview === v ? "active" : ""}
-                      key={v}
-                      onClick={() => setPreview(v)}
-                    >
-                      {v}
-                    </button>
-                  ))}
-                </div>
+                <PreviewTabs
+                  preview={preview}
+                  onChange={setPreview}
+                  showImportance={
+                    !s.shapeDots && (!maskActive || subjectAwareMask)
+                  }
+                  showStrategies={!s.shapeDots && !maskActive}
+                />
                 <div className="undo">
                   <button
                     title="Undo edit"
@@ -2360,9 +2380,7 @@ function App() {
                 <span>
                   <i className={busy ? "working" : ""} />
                   {analysisStatus ||
-                    (busy
-                      ? "Preparing your artwork…"
-                      : "Your little masterpiece, in the making")}
+                    (busy ? "Preparing your artwork…" : project.title)}
                 </span>
                 <span>
                   {s.width} × {s.height} IN
@@ -2472,6 +2490,7 @@ function App() {
                               clickArtwork(e);
                             }}
                             onPointerUp={() => (dragging.current = false)}
+                            onPointerCancel={() => (dragging.current = false)}
                             onPointerLeave={() => (dragging.current = false)}
                             onPointerMove={(e) => {
                               if (
@@ -2545,10 +2564,29 @@ function App() {
                   </button>
                 </div>
                 <span>Scroll to pan when zoomed · print at 100% scale</span>
+                <button
+                  className="panel-toggle"
+                  onClick={() => {
+                    if (!panelsHidden) {
+                      setPaint(null);
+                      setMerge(false);
+                      setFirstRegion(null);
+                    }
+                    setPanelsHidden(!panelsHidden);
+                  }}
+                >
+                  <PanelLeft size={14} />
+                  {panelsHidden ? "Show panels" : "Hide panels"}
+                </button>
               </div>
             </section>
-            <aside className="details">
-              <div className="details-content">
+            <aside className="details" ref={detailsPanel}>
+              <MobileSheetHeader
+                size={mobileSheetSize}
+                onSizeChange={setMobileSheetSize}
+                onClose={() => setMobilePanel("preview")}
+              />
+              <div className="details-content" ref={detailsContent}>
                 <section>
                   <label className="field project-title-field">
                     Artwork title
@@ -2561,24 +2599,63 @@ function App() {
                     />
                   </label>
                   <div className="section-title">
-                    <h2>Your color story</h2>
-                    <span className="count">
-                      {shapeInks?.size ?? art?.palette.length ?? 0} INKS
-                    </span>
+                    <h2>Markers</h2>
                   </div>
-                  <div className="palette-name">
-                    Your marker collection <span>Fine + brush</span>
-                  </div>
+                  <div className="palette-name">{project.palette.name}</div>
+                  <dl className="marker-summary">
+                    <div>
+                      <dt>Available</dt>
+                      <dd>{project.palette.markers.length}</dd>
+                    </div>
+                    <div>
+                      <dt>Enabled</dt>
+                      <dd>
+                        {
+                          project.palette.markers.filter((m) => m.enabled)
+                            .length
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Used</dt>
+                      <dd>{art ? usedInks.size : "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>Color limit</dt>
+                      <dd>{s.colors}</dd>
+                    </div>
+                  </dl>
                   <p className="unverified">
-                    {project.palette.name}.{" "}
                     {project.palette.verified
                       ? "User-verified palette."
-                      : "Chart color estimates — calibrate inks on your paper."}
+                      : "Estimated chart colors. Calibrate on your paper."}
                   </p>
+                  {art &&
+                    !s.shapeDots &&
+                    usedInks.size < art.palette.length && (
+                      <div className="ink-filter">
+                        <button
+                          aria-pressed={!showPalette}
+                          onClick={() => {
+                            setShowPalette(false);
+                            if (paint !== null && !usedInks.has(paint))
+                              setPaint(null);
+                          }}
+                        >
+                          On page
+                        </button>
+                        <button
+                          aria-pressed={showPalette}
+                          onClick={() => setShowPalette(true)}
+                        >
+                          All {art.palette.length} inks
+                        </button>
+                      </div>
+                    )}
                   <div className="legend">
                     {art?.palette.map(
                       (m, i) =>
-                        (!shapeInks || shapeInks.has(i)) && (
+                        ((showPalette && !s.shapeDots) || usedInks.has(i)) && (
                           <button
                             className={paint === i ? "chosen" : ""}
                             disabled={!!s.shapeDots}
@@ -2611,9 +2688,8 @@ function App() {
                         ),
                     )}
                   </div>
-                  <p className="hint">
-                    One symbol = one colored mark. Numbers inside swatches
-                    identify the physical markers.
+                  <p className="hint marker-key-hint">
+                    Numbers identify markers. Symbols identify marks.
                   </p>
                   {paint !== null && paint >= 0 && art?.palette[paint] && (
                     <label className="field marker-code-editor">
@@ -2665,102 +2741,102 @@ function App() {
                     Edit & calibrate marker set <ChevronRight size={13} />
                   </button>
                 </section>
-                <section>
-                  <h2>Finishing touches</h2>
-                  {s.shapeDots ? (
-                    <button onClick={() => setShapeDotsOpen(true)}>
-                      Change region colors
-                    </button>
-                  ) : (
-                    <>
-                      <p className="hint">
-                        Select a color above, then click{" "}
-                        {s.mode === "dots" ? "or drag across dots" : "a region"}{" "}
-                        to recolor.{" "}
-                        {paint !== null
-                          ? "Painting is on."
-                          : "Click artwork to inspect its color."}
-                      </p>
-                      <div className="button-row">
-                        <button
-                          className={paint === -1 ? "selected" : ""}
-                          onClick={() => {
-                            setPaint(paint === -1 ? null : -1);
-                            setMerge(false);
-                          }}
-                        >
-                          Leave blank
-                        </button>
-                        <button
-                          onClick={() => {
-                            setPaint(null);
-                            setMerge(false);
-                          }}
-                        >
-                          Inspect
-                        </button>
-                      </div>
-                      {s.mode === "lines" && (
-                        <button
-                          className={merge ? "selected full" : "full"}
-                          onClick={() => {
-                            setMerge(!merge);
-                            setFirstRegion(null);
-                            setPaint(null);
-                          }}
-                        >
-                          {merge
-                            ? "Select two adjacent regions"
-                            : "Merge regions / remove boundary"}
-                        </button>
-                      )}
-                    </>
-                  )}
+                <section className="optional-details edit-tools">
+                  <details open>
+                    <summary>Artwork edits</summary>
+                    {s.shapeDots ? (
+                      <button onClick={() => setShapeDotsOpen(true)}>
+                        Change region colors
+                      </button>
+                    ) : (
+                      <>
+                        <p className="hint">
+                          Select a color, then click{" "}
+                          {s.mode === "dots"
+                            ? "or drag across dots"
+                            : "a region"}{" "}
+                          to recolor.{" "}
+                          {paint !== null
+                            ? "Painting is on."
+                            : "Click artwork to inspect its color."}
+                        </p>
+                        <div className="button-row">
+                          <button
+                            className={paint === -1 ? "selected" : ""}
+                            onClick={() => {
+                              setPaint(paint === -1 ? null : -1);
+                              setMerge(false);
+                            }}
+                          >
+                            Leave blank
+                          </button>
+                          <button
+                            onClick={() => {
+                              setPaint(null);
+                              setMerge(false);
+                            }}
+                          >
+                            Inspect
+                          </button>
+                        </div>
+                        {s.mode === "lines" && (
+                          <button
+                            className={merge ? "selected full" : "full"}
+                            onClick={() => {
+                              setMerge(!merge);
+                              setFirstRegion(null);
+                              setPaint(null);
+                            }}
+                          >
+                            {merge
+                              ? "Select two adjacent regions"
+                              : "Merge regions / remove boundary"}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </details>
                 </section>
-                <section>
-                  <h2>Ready for paper</h2>
-                  <dl>
-                    <div>
-                      <dt>
-                        {s.mode === "dots" ? "Coloring dots" : "Color regions"}
-                      </dt>
-                      <dd>
-                        {art
-                          ? (s.mode === "dots"
-                              ? visibleDots.length
-                              : art.regions.length
-                            ).toLocaleString()
-                          : "—"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Finished size</dt>
-                      <dd>
-                        {s.width} × {s.height} in
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Binding</dt>
-                      <dd>Top spiral</dd>
-                    </div>
-                    <div>
-                      <dt>Guide size</dt>
-                      <dd>{art ? guideSize : "—"}</dd>
-                    </div>
-                  </dl>
+                <section className="optional-details print-tools">
+                  <details open>
+                    <summary>Print details</summary>
+                    <dl>
+                      <div>
+                        <dt>
+                          {s.mode === "dots"
+                            ? "Coloring dots"
+                            : "Color regions"}
+                        </dt>
+                        <dd>
+                          {art
+                            ? (s.mode === "dots"
+                                ? visibleDots.length
+                                : art.regions.length
+                              ).toLocaleString()
+                            : "—"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Finished size</dt>
+                        <dd>
+                          {s.width} × {s.height} in
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Binding</dt>
+                        <dd>Top spiral</dd>
+                      </div>
+                      <div>
+                        <dt>Guide size</dt>
+                        <dd>{art ? guideSize : "—"}</dd>
+                      </div>
+                    </dl>
+                  </details>
                   {warnings.map((w) => (
                     <p className="warning" key={w}>
                       {w}
                     </p>
                   ))}
-
-                  <p className="hint center">
-                    {preview === "Colored"
-                      ? "Exports the colored simulation."
-                      : "Exports the printable template."}
-                    <br />
-                    Proof your paper and markers before printing a full set.
-                  </p>
                 </section>
               </div>
               <div className="details-export">
@@ -2768,6 +2844,26 @@ function App() {
               </div>
             </aside>
           </main>
+          <MobileStudioNav
+            panel={mobilePanel}
+            step={activeStep}
+            onSelect={(panel, step) => {
+              setPanelsHidden(false);
+              setMobilePanel(panel);
+              if (panel !== "edit") {
+                setPaint(null);
+                setMerge(false);
+                setFirstRegion(null);
+              }
+              if (step !== undefined) setActiveStep(step);
+              if (
+                (panel === "edit" || panel === "colors") &&
+                preview !== "Template" &&
+                preview !== "Colored"
+              )
+                setPreview("Colored");
+            }}
+          />
         </>
       ) : null}
       {tab === "My Projects" && (

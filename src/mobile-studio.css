@@ -1,0 +1,288 @@
+.mobile-sheet-header {
+  display: none;
+}
+@media (max-width: 900px) {
+  .app-shell .mobile-studio-nav {
+    order: 2;
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-around;
+    gap: 2px;
+    margin: 0;
+    padding: 3px 5px;
+    border-top: 1px solid #d6dee9;
+    background: white;
+  }
+  .app-shell .mobile-studio-nav button {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 4px 2px;
+    font-size: 11px;
+    border: 0;
+  }
+  .app-shell .mobile-studio-nav button.active {
+    background: #e9f0f9;
+    color: #173251;
+    font-weight: 600;
+  }
+  .is-editor .workspace .controls,
+  .is-editor .workspace .details {
+    position: static;
+    flex: 0 0 min(42%, 340px);
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    box-shadow: none;
+    display: none;
+    overflow: hidden;
+  }
+  .is-editor .workspace.mobile-steps .controls,
+  .is-editor .workspace.mobile-colors .details,
+  .is-editor .workspace.mobile-edit .details,
+  .is-editor .workspace.mobile-export .details {
+    display: flex;
+  }
+  .is-editor .workspace.mobile-steps .controls {
+    border-right: 1px solid #d6dee9;
+  }
+  .is-editor .workspace .details {
+    border-left: 1px solid #d6dee9;
+  }
+  .workspace .mobile-sheet-header {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    border-bottom: 1px solid #d6dee9;
+    padding: 3px 9px;
+  }
+  .mobile-sheet-header button {
+    min-height: 44px;
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .mobile-sheet-grip {
+    display: none;
+  }
+  .workspace .step-toggle {
+    min-height: 44px;
+  }
+  .workspace .details .legend button {
+    min-height: 44px;
+  }
+  .workspace.mobile-export .details-content > section:not(.print-tools),
+  .workspace.mobile-colors .optional-details,
+  .workspace.mobile-edit .print-tools,
+  .workspace.mobile-edit
+    .details-content
+    > section:first-child
+    > :not(.ink-filter, .legend, .marker-key-hint, .marker-code-editor),
+  .workspace.mobile-edit .details-export,
+  .workspace.mobile-colors .details-export {
+    display: none;
+  }
+  .is-editor .workspace.mobile-export .details {
+    overflow: auto;
+  }
+  .workspace.mobile-export .details-content {
+    overflow: visible;
+    flex: none;
+  }
+  .workspace.mobile-export .details-export {
+    flex: none;
+  }
+  .workspace.mobile-export .mobile-sheet-header {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+  }
+  .workspace.mobile-edit .details-content {
+    display: flex;
+    flex-direction: column;
+  }
+  .workspace.mobile-edit .edit-tools {
+    order: -1;
+  }
+  .workspace .controls .privacy {
+    display: none;
+  }
+  .workspace .controls .step-toggle,
+  .workspace .controls select,
+  .workspace .controls button:not(.text-button),
+  .workspace .details button {
+    min-height: 44px;
+  }
+  .workspace .controls .text-button,
+  .workspace .controls summary {
+    min-height: 40px;
+    padding-block: 10px;
+  }
+  .workspace .controls input[type="range"] {
+    height: 28px;
+    margin-top: 4px;
+  }
+  .workspace .controls input:not([type="range"], [type="checkbox"]),
+  .workspace .details input {
+    font-size: 16px;
+  }
+  .workspace .controls .field,
+  .workspace .controls .step-toggle strong,
+  .workspace .controls .range-label {
+    font-size: 13px;
+  }
+  .workspace .controls .hint,
+  .workspace .details .hint {
+    font-size: 12px;
+  }
+  .workspace .controls .workflow-step:not(.is-open) {
+    display: none;
+  }
+  .workspace .controls .workflow-step:nth-of-type(3):not(.is-open) {
+    display: flex;
+  }
+  .workspace
+    .controls:has(.workflow-step:nth-of-type(1).is-open)
+    .workflow-step:nth-of-type(3) {
+    display: none;
+  }
+  .workspace .controls:not(:has(.is-open)) .workflow-step {
+    display: flex;
+  }
+  .is-editor .toast {
+    bottom: calc(63px + env(safe-area-inset-bottom));
+  }
+
+  .workspace.mobile-export .details-export button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .is-editor .workspace {
+    flex-direction: column;
+  }
+  .is-editor .workspace .preview-area {
+    order: -1;
+    min-height: 0;
+  }
+  .is-editor .workspace .controls,
+  .is-editor .workspace .details {
+    flex: 0 0 var(--mobile-sheet-size, 48%);
+    min-height: 112px;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid #c8d6e6;
+    border-radius: 12px 12px 0 0;
+  }
+  .workspace .mobile-sheet-header {
+    justify-content: space-between;
+  }
+  .mobile-sheet-grip {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-height: 44px;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .mobile-sheet-grip span {
+    width: 42px;
+    height: 5px;
+    border-radius: 8px;
+    background: #9cacc0;
+  }
+}
+@media (max-height: 500px) and (max-width: 900px) {
+  .app-shell .mobile-studio-nav button {
+    flex-direction: row;
+    min-height: 44px;
+  }
+  .workspace .controls .privacy {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .workspace .controls .workflow-step.is-open {
+    flex: 0 0 auto;
+  }
+  .is-editor .workspace .controls {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .workspace .controls .mobile-sheet-header {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 2;
+  }
+  .workspace .controls .step-content {
+    overflow: visible;
+  }
+  .workspace .controls .workflow-step.is-open > .step-toggle {
+    min-height: 36px;
+    padding-block: 8px;
+  }
+  .workspace .step-content .mode-switch {
+    margin-top: 8px;
+  }
+  .workspace .details .legend {
+    max-height: none;
+    overflow: visible;
+  }
+  .workspace .mobile-sheet-header {
+    background: #f7f9fb;
+  }
+  .workspace.mobile-colors .details-content > section:first-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .workspace.mobile-colors .project-title-field {
+    order: 1;
+    margin-top: 14px;
+  }
+  .workspace.mobile-colors .marker-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .workspace.mobile-colors .marker-summary div {
+    padding: 5px;
+  }
+  .workspace.mobile-colors .marker-summary dt {
+    font-size: 10px;
+  }
+  .workspace.mobile-export .print-tools dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .workspace.mobile-export .print-tools dl div {
+    display: block;
+  }
+  .workspace .artwork.paint {
+    touch-action: none;
+  }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .workspace:not(.mobile-preview) .preview-tabs,
+  .workspace:not(.mobile-preview) .preview-meta {
+    display: none;
+  }
+  .workspace:not(.mobile-preview) .preview-toolbar {
+    padding: 0;
+    border: 0;
+  }
+  .workspace:not(.mobile-preview) .canvas-stage {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+.compact-proof .paper-caption,
+.compact-proof .spiral {
+  display: none;
+}
+.compact-proof .paper-wrap {
+  margin-block: auto;
+}

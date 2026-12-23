@@ -20,6 +20,7 @@ import {
 import { estimateFaceWidths } from "./crop-face-width";
 import type { Project, Settings } from "./types";
 import type { Box, CropFrame, Face } from "./subject-types";
+import "./crop-editor.css";
 
 function FaceWidths({
   faces,
@@ -166,7 +167,7 @@ export function CropEditor({
   const nudge = (dx: number, dy: number) =>
     update({ ...draft, cx: draft.cx + dx, cy: draft.cy + dy });
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop crop-backdrop">
       <div
         className="crop-dialog"
         ref={dialog}
@@ -193,7 +194,7 @@ export function CropEditor({
         }}
       >
         <div className="crop-dialog-heading">
-          <div>
+          <div className="crop-preview">
             <div className="eyebrow">FRAME THE DETAILS THAT MATTER</div>
             <h2 id="crop-title">A better starting point.</h2>
           </div>
@@ -353,15 +354,8 @@ export function CropEditor({
                     />
                   </g>
                 ))}
-                <rect
+                <g
                   data-crop-handle="resize"
-                  x={(rect.x + rect.width) * size.width - size.width * 0.017}
-                  y={(rect.y + rect.height) * size.height - size.width * 0.017}
-                  width={size.width * 0.034}
-                  height={size.width * 0.034}
-                  fill="#e2bc68"
-                  stroke="white"
-                  strokeWidth={2}
                   onPointerDown={(e) => {
                     e.stopPropagation();
                     drag.current = {
@@ -371,7 +365,32 @@ export function CropEditor({
                     };
                     svg.current!.setPointerCapture(e.pointerId);
                   }}
-                />
+                >
+                  <rect
+                    x={(rect.x + rect.width) * size.width - size.width * 0.017}
+                    y={
+                      (rect.y + rect.height) * size.height - size.width * 0.017
+                    }
+                    width={size.width * 0.034}
+                    height={size.width * 0.034}
+                    fill="#e2bc68"
+                    stroke="white"
+                    strokeWidth={2}
+                  />
+                  <rect
+                    className="crop-resize-hit-target"
+                    x={(rect.x + rect.width) * size.width - size.width * 0.017}
+                    y={
+                      (rect.y + rect.height) * size.height - size.width * 0.017
+                    }
+                    width={size.width * 0.034}
+                    height={size.width * 0.034}
+                    fill="transparent"
+                    stroke="transparent"
+                    vectorEffect="non-scaling-stroke"
+                    aria-hidden="true"
+                  />
+                </g>
               </svg>
             </div>
             <p className="hint">
@@ -514,24 +533,24 @@ export function CropEditor({
                 inks.
               </p>
             )}
-            <button className="primary full" onClick={() => onApply(draft)}>
-              <Check size={16} />{" "}
-              {project.cropReview
-                ? "Accept crop & create artwork"
-                : "Apply crop"}
-            </button>
-            {project.cropReview && project.settings.mode === "dots" && (
-              <button className="full" onClick={() => onApply(draft, true)}>
-                Continue to shape-first dots
-              </button>
-            )}
-            <button className="full" onClick={onDismiss}>
-              Keep current crop
-            </button>
             <p className="hint">
               Cropping is reversible. Your original file is never overwritten.
             </p>
           </aside>
+        </div>
+        <div className="crop-actions">
+          <button className="primary full" onClick={() => onApply(draft)}>
+            <Check size={16} />{" "}
+            {project.cropReview ? "Accept crop & create artwork" : "Apply crop"}
+          </button>
+          {project.cropReview && project.settings.mode === "dots" && (
+            <button className="full" onClick={() => onApply(draft, true)}>
+              Continue to shape-first dots
+            </button>
+          )}
+          <button className="full" onClick={onDismiss}>
+            Keep current crop
+          </button>
         </div>
       </div>
     </div>
