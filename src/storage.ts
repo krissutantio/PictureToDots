@@ -679,6 +679,59 @@ function validateProjectData(p: unknown): p is Project {
       !x.originalFaceAnchors.every(box))
   )
     return false;
+  const validFaces = (faces: NonNullable<Project["analysis"]>["faces"]) => {
+    if (!Array.isArray(faces) || faces.length > 5) return false;
+    for (const f of faces) {
+      if (
+        !box(f.box) ||
+        !Array.isArray(f.points) ||
+        f.points.length > 500 ||
+        !f.points.every(point) ||
+        !f.groups ||
+        !Array.isArray(f.groups.eyes) ||
+        f.groups.eyes.length !== 2 ||
+        !Array.isArray(f.groups.brows) ||
+        f.groups.brows.length !== 2
+      )
+        return false;
+      for (const group of [
+        ...f.groups.eyes,
+        ...f.groups.brows,
+        f.groups.nose,
+        f.groups.mouth,
+        f.groups.oval,
+      ])
+        if (
+          !Array.isArray(group) ||
+          !group.length ||
+          group.length > 500 ||
+          !group.every(point)
+        )
+          return false;
+    }
+    return true;
+  };
+  if (x.portraitFaces !== undefined) {
+    const { faces, rect, rotation } = x.portraitFaces;
+    if (
+      !x.analysis ||
+      !validFaces(faces) ||
+      !faces.length ||
+      !Number.isFinite(rotation) ||
+      rotation % 90 !== 0 ||
+      !rect ||
+      ![rect.x, rect.y, rect.width, rect.height].every(Number.isFinite) ||
+      rect.width <= 0 ||
+      rect.height <= 0 ||
+      rect.width > 2 ||
+      rect.height > 2 ||
+      rect.x < -1.5 ||
+      rect.y < -1.5 ||
+      rect.x > 1.5 ||
+      rect.y > 1.5
+    )
+      return false;
+  }
   if (x.analysis !== undefined) {
     const a = x.analysis;
     if (
@@ -716,38 +769,9 @@ function validateProjectData(p: unknown): p is Project {
       ![...a.saliency, ...a.edges].every(
         (v) => Number.isFinite(v) && v >= 0 && v <= 1,
       ) ||
-      !Array.isArray(a.faces) ||
-      a.faces.length > 5
+      !validFaces(a.faces)
     )
       return false;
-    for (const f of a.faces) {
-      if (
-        !box(f.box) ||
-        !Array.isArray(f.points) ||
-        f.points.length > 500 ||
-        !f.points.every(point) ||
-        !f.groups ||
-        !Array.isArray(f.groups.eyes) ||
-        f.groups.eyes.length !== 2 ||
-        !Array.isArray(f.groups.brows) ||
-        f.groups.brows.length !== 2
-      )
-        return false;
-      for (const group of [
-        ...f.groups.eyes,
-        ...f.groups.brows,
-        f.groups.nose,
-        f.groups.mouth,
-        f.groups.oval,
-      ])
-        if (
-          !Array.isArray(group) ||
-          !group.length ||
-          group.length > 500 ||
-          !group.every(point)
-        )
-          return false;
-    }
   }
   if (
     x.originalFile !== undefined &&

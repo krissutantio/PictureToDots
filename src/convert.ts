@@ -1,5 +1,6 @@
 import type { prepareInput } from "./input";
 import type { Artwork, Project } from "./types";
+import { savedPortraitFaces } from "./portrait-faces";
 import { recoverCropFaces } from "./crop-recovery";
 
 export async function convertArtwork(
@@ -8,7 +9,9 @@ export async function convertArtwork(
   signal: AbortSignal,
   compare = false,
 ): Promise<{ art: Artwork; comparisons?: Record<string, Artwork> }> {
-  const cropFaces = await recoverCropFaces(project, input.rect, signal);
+  const cropFaces =
+    savedPortraitFaces(project, input.rect) ??
+    (await recoverCropFaces(project, input.rect, signal));
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
       reject(new DOMException("Conversion canceled", "AbortError"));

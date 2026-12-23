@@ -1,0 +1,116 @@
+.additional-faces {
+  --inset: clamp(12px, 2.5vw, 22px);
+  padding: 0;
+  width: min(820px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  border: 1px solid #d8e0eb;
+  border-radius: 14px;
+  background: #f5f8fc;
+  color: var(--navy);
+  box-shadow: 0 18px 66px #13274333;
+}
+
+.additional-faces[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.additional-faces::backdrop {
+  background: #14233699;
+}
+
+.face-search-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--inset);
+}
+
+.face-search-body h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.face-search-body p {
+  color: #465f7c;
+  margin: 8px 0 0;
+}
+
+.face-search-body progress {
+  width: 100%;
+  accent-color: var(--navy);
+  margin-top: 12px;
+}
+
+.face-search-views,
+.face-search-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.face-search-views {
+  margin: 12px 0;
+}
+
+.face-search-views button[aria-pressed="true"] {
+  background: #e4edf8;
+  border-color: #7896b9;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.face-search-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 16px);
+}
+
+.face-search-grid figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.face-search-grid figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.face-search-grid figcaption span {
+  color: #465f7c;
+  font-size: 12px;
+}
+
+.face-search-grid svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: max(200px, 100dvh - 320px);
+  background: white;
+  border: 1px solid #d8e0eb;
+  border-radius: 6px;
+}
+
+.face-search-actions {
+  padding: 12px var(--inset);
+  background: white;
+  border-top: 1px solid #d8e0eb;
+  justify-content: flex-end;
+}
+
+.additional-faces button {
+  min-height: 44px;
+}
+
+@media (max-width: 520px) {
+  .additional-faces button {
+    padding: 8px;
+  }
+  .face-search-actions button {
+    flex: 1;
+  }
+}

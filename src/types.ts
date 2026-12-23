@@ -156,6 +156,11 @@ export type Project = {
   originalFile?: { name: string; type: string; data: string };
   framing?: CropFrame;
   analysis?: SubjectAnalysis;
+  portraitFaces?: {
+    rect: Box;
+    rotation: number;
+    faces: SubjectAnalysis["faces"];
+  };
   importanceStrokes?: ImportanceStroke[];
   originalFaceAnchors?: Box[];
   cropReview?: boolean;

@@ -1,5 +1,11 @@
 # Handoff
 
+## Milestone 8C · release candidate
+
+[Find additional faces](../README.md) checks nine overlapping areas on demand and verifies candidates at a second scale. Whole-page and matched close-up previews support Keep current or Use enhanced. Applying is undoable. Confirmed detections are saved separately for the matching portrait crop and rotation.
+
+Isolated checks passed 112/112 unit tests, production build, 56/56 Chromium tests and Prettier for changed source and tests. All 16 sample SVG and colored PNG exports matched 8B byte for byte. In 20 framings at 8 × 10, Medium, Advanced, all 40 baseline and 40 experimental colored and lettered renders matched the earlier proofs pixel for pixel. Four framings from two photos gained faces. The spacesuit false detection was rejected. Physical devices, print and broader group photos remain unverified. Milestone 9 is on hold.
+
 ## Milestone 8B · release candidate
 
 [Portrait Simplification](../README.md) retries local face detection only when the accepted crop contains no original face center. Recovery is limited to the portrait conversion and its diagnostics. Saved pages can opt in through Strategies with undo and redo. No group-wide face search.

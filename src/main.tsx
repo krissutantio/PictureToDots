@@ -73,6 +73,7 @@ import { CropEditor } from "./CropEditor";
 import { ImportanceEditor } from "./ImportanceEditor";
 import { StrategyComparison } from "./StrategyComparison";
 import { PageSizeComparison } from "./PageSizeComparison";
+import { AdditionalFaces } from "./AdditionalFaces";
 import { FaceTreatmentEditor } from "./FaceTreatmentEditor";
 import { ShapeDotsEditor } from "./ShapeDotsEditor";
 import { ShapeMaskControls } from "./ShapeMaskControls";
@@ -221,6 +222,11 @@ const variantKey = (p: Project, settings = p.settings) => {
     settings.priority === "Color Accuracy" ? undefined : p.analysis,
     settings.priority === "Color Accuracy" ? undefined : p.importanceStrokes,
     ...(settings.mode === "dots" &&
+    settings.priority === portraitPriority &&
+    p.portraitFaces
+      ? [p.portraitFaces]
+      : []),
+    ...(settings.mode === "dots" &&
     settings.priority === "Subject Silhouette" &&
     p.originalFaceAnchors?.length
       ? [p.originalFaceAnchors]
@@ -265,6 +271,7 @@ const untitledNotebook: Notebook = {
 function App() {
   const [cropOpen, setCropOpen] = useState(false);
   const [pageComparisonOpen, setPageComparisonOpen] = useState(false);
+  const [faceSearch, setFaceSearch] = useState<Project>();
   const [faceTreatmentOpen, setFaceTreatmentOpen] = useState(false);
   const [shapeDotsOpen, setShapeDotsOpen] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState("");
@@ -808,6 +815,33 @@ function App() {
     restoreHistory(future[0]);
     setFuture((v) => v.slice(1));
   }
+  function applyAdditionalFaces(next: Project) {
+    if (
+      faceSearch !== project ||
+      !canSearchFaces ||
+      !next.art ||
+      !next.portraitFaces
+    )
+      return;
+    const updated = {
+      ...project,
+      portraitFaces: next.portraitFaces,
+      art: next.art,
+      edits: {},
+      variants: { ...project.variants, dots: undefined },
+    };
+    edit(() => updated);
+    processedKey.current = variantKey(updated);
+    setComparisons({});
+    setPaint(null);
+    setShowPalette(false);
+    setPreview("Colored");
+    setFaceSearch(undefined);
+    setMobilePanel("preview");
+    setNotice(
+      "Enhanced portrait applied. Undo restores the previous artwork and coloring.",
+    );
+  }
   function applyFaceTreatments(anchors: Box[], art: Artwork) {
     if (!canAdjustFaces) return;
     const updated = {
@@ -892,6 +926,7 @@ function App() {
         analysis: undefined,
         importanceStrokes: [],
         originalFaceAnchors: undefined,
+        portraitFaces: undefined,
         shapeFills: undefined,
         shapeOutline: undefined,
         variants: undefined,
@@ -1459,7 +1494,25 @@ function App() {
     !s.shapeDots &&
     !maskActive &&
     s.priority === "Subject Silhouette";
+  const showFaceSearch =
+    s.mode === "dots" &&
+    !s.shapeDots &&
+    !maskActive &&
+    s.priority === portraitPriority;
+  const canSearchFaces =
+    showFaceSearch &&
+    currentDotArtReady &&
+    !!project.analysis &&
+    !analysisStatus &&
+    s.featureStrength > 0;
   const canAdjustFaces = showFaceTreatmentControls && currentDotArtReady;
+  useEffect(() => {
+    if (
+      faceSearch &&
+      (faceSearch !== project || !canSearchFaces || tab !== "Create")
+    )
+      setFaceSearch(undefined);
+  }, [faceSearch, project, canSearchFaces, tab]);
   const canOpenShapeDots = ready && s.mode === "dots" && !project.cropReview;
   const dotVariant = project.variants?.dots;
   const comparisonVariant =
@@ -1690,6 +1743,7 @@ function App() {
                             ...p.settings,
                             rotation: (p.settings.rotation + 90) % 360,
                           },
+                          portraitFaces: undefined,
                           framing: next
                             ? { ...p.framing!, cx: next.x, cy: next.y }
                             : undefined,
@@ -1795,6 +1849,22 @@ function App() {
                     Face detail detected in the accepted crop. Check the eyes
                     and mouth in the preview.
                   </p>
+                )}
+                {showFaceSearch && (
+                  <>
+                    <button
+                      className="full"
+                      disabled={!canSearchFaces}
+                      onClick={() => setFaceSearch(project)}
+                    >
+                      Find additional faces
+                    </button>
+                    <p className="hint">
+                      {s.featureStrength === 0
+                        ? "Increase Feature preservation strength to search for faces."
+                        : "For group photos. Compare the result before changing your page."}
+                    </p>
+                  </>
                 )}
                 {showFaceTreatmentControls && (
                   <button
@@ -3685,6 +3755,13 @@ function App() {
           onPhotoDots={returnToPhotoDots}
         />
       )}
+      {faceSearch === project && canSearchFaces && tab === "Create" && (
+        <AdditionalFaces
+          project={project}
+          onClose={() => setFaceSearch(undefined)}
+          onApply={applyAdditionalFaces}
+        />
+      )}
       {faceTreatmentOpen && tab === "Create" && (
         <FaceTreatmentEditor
           project={project}
@@ -3719,6 +3796,14 @@ function App() {
             const update = (p: Project) => ({
               ...p,
               framing,
+              portraitFaces:
+                p.framing &&
+                framing.cx === p.framing.cx &&
+                framing.cy === p.framing.cy &&
+                framing.zoom === p.framing.zoom &&
+                framing.allowOutside === p.framing.allowOutside
+                  ? p.portraitFaces
+                  : undefined,
               cropReview: false,
               ...(p.settings.shapeDots
                 ? {

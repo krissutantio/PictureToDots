@@ -17,10 +17,13 @@ const recovered = new WeakMap<
   }
 >();
 
-async function analyzeCrop(project: Project, rect: Box, signal: AbortSignal) {
-  const image = await loadImage(project.image);
+export async function analyzeCrop(
+  image: HTMLImageElement,
+  rect: Box,
+  rotation: number,
+  signal: AbortSignal,
+) {
   signal.throwIfAborted();
-  const rotation = project.settings.rotation;
   const source = rotation ? rotateBox(rect, -rotation) : rect;
   const w = image.width * source.width,
     h = image.height * source.height;
@@ -54,6 +57,7 @@ export async function recoverCropFaces(
   project: Project,
   rect: Box,
   signal: AbortSignal,
+  image?: HTMLImageElement,
 ) {
   const { settings: s, analysis } = project;
   if (
@@ -87,7 +91,12 @@ export async function recoverCropFaces(
   signal.addEventListener("abort", cancel, { once: true });
   const timer = setTimeout(cancel, 5000);
   try {
-    const result = await analyzeCrop(project, rect, retry.signal);
+    const result = await analyzeCrop(
+      image ?? (await loadImage(project.image)),
+      rect,
+      s.rotation,
+      retry.signal,
+    );
     retry.signal.throwIfAborted();
     const faces = mapCropFaces(result.faces, rect, s.rotation);
     if (!faces.length) return;
