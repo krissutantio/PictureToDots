@@ -11,7 +11,7 @@ const random = (n: number) => {
 
 // Template whitespace between two observed detail marks, in print points.
 const detailGap = (0.45 * 72) / 25.4;
-const maxAttempts = 180000;
+export const maxAttempts = 180000;
 const ridgeNormals = [
   [1, 0],
   [0, 1],

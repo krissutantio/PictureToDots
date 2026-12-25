@@ -1,3 +1,4 @@
+import { maxAttempts } from "./free-dots";
 import { captureTextLimit, isSwatchHex, swatchesPerSheet } from "./calibration";
 import { maxFaceAnchors } from "./face-treatment";
 import { shapeMarkInks } from "./shape-auto-fill";
@@ -316,6 +317,11 @@ function validateProjectData(p: unknown): p is Project {
     mask?.adaptive === 1 &&
     x.settings.dotLayout === "adaptive" &&
     x.settings.dotLayoutVersion >= 2;
+  if (
+    x.settings.preserveWhites !== undefined &&
+    typeof x.settings.preserveWhites !== "boolean"
+  )
+    return false;
   const validArt = (a: NonNullable<Project["art"]>) => {
     if (
       !a ||
@@ -403,6 +409,28 @@ function validateProjectData(p: unknown): p is Project {
             return false;
           ids.add(mark.id);
         }
+    }
+    if (a.whiteMarksV1 !== undefined) {
+      const changes = a.whiteMarksV1;
+      const start = a.assignments.length;
+      const limit = a.dotField?.assignments?.length;
+      if (
+        a.mode !== "dots" ||
+        !limit ||
+        !Array.isArray(changes) ||
+        changes.length > maxAttempts + limit ||
+        !changes.every(
+          (pair) =>
+            Array.isArray(pair) &&
+            pair.length === 2 &&
+            Number.isInteger(pair[0]) &&
+            pair[0] >= start &&
+            pair[0] < start + maxAttempts + limit &&
+            validColor(pair[1]),
+        ) ||
+        new Set(changes.map(([id]) => id)).size !== changes.length
+      )
+        return false;
     }
     if (a.dotField !== undefined) {
       const f = a.dotField;

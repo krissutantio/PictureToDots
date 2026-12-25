@@ -131,3 +131,21 @@
 .preview-meta span:last-child {
   flex-shrink: 0;
 }
+
+.controls .check.preserve-whites {
+  min-height: 44px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.controls .preserve-whites input {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.controls .preserve-whites + .hint {
+  margin: 0 0 12px;
+}

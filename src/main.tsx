@@ -1,5 +1,6 @@
 import { autoShapeFills } from "./shape-auto-fill";
 import { portraitPriority } from "./portrait";
+import { supportsPreserveWhites } from "./white-settings";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -214,11 +215,27 @@ const variantKey = (p: Project, settings = p.settings) => {
       settings.dotLayoutVersion >= 2,
     Object.fromEntries(
       Object.entries(settings).filter(
-        ([key]) => !presentationKeys.has(key) && key !== "shapeMask",
+        ([key]) =>
+          !presentationKeys.has(key) &&
+          key !== "shapeMask" &&
+          key !== "preserveWhites",
       ),
     ),
     paletteIdentity(p.palette.markers),
     p.framing,
+    // White overrides target the packed marks. Keep legacy/off cache keys
+    // unchanged, but recompute the overrides when physical packing changes.
+    ...(settings.preserveWhites && supportsPreserveWhites(settings)
+      ? [
+          [
+            "whiteMarksV1",
+            settings.minDot,
+            settings.diameter,
+            settings.dotLayout,
+            settings.dotLayoutVersion,
+          ],
+        ]
+      : []),
     settings.priority === "Color Accuracy" ? undefined : p.analysis,
     settings.priority === "Color Accuracy" ? undefined : p.importanceStrokes,
     ...(settings.mode === "dots" &&
@@ -477,6 +494,7 @@ function App() {
     : [];
   const settings = (patch: Partial<Settings>, remember = false) => {
     const keys = Object.keys(patch);
+    const whitesOnly = keys.length === 1 && keys[0] === "preserveWhites";
     const reductionOnly =
       !maskActive && keys.length === 1 && keys[0] === "backgroundDotReduction";
     const presentationOnly = keys.every((key) => presentationKeys.has(key));
@@ -520,7 +538,7 @@ function App() {
       const resetShape =
         p.settings.shapeDots && variantKey(p, next) !== variantKey(p);
       const variants = { ...p.variants };
-      if (reductionOnly) delete variants[next.mode];
+      if (reductionOnly || whitesOnly) delete variants[next.mode];
       if (
         patch.mode &&
         !p.settings.shapeDots &&
@@ -546,6 +564,7 @@ function App() {
           !resetShape &&
           !maskChanged &&
           (p.settings.shapeDots ||
+            whitesOnly ||
             reductionOnly ||
             presentationOnly ||
             maskUnchanged)
@@ -1849,6 +1868,27 @@ function App() {
                     Face detail detected in the accepted crop. Check the eyes
                     and mouth in the preview.
                   </p>
+                )}
+                {supportsPreserveWhites(s) && (
+                  <>
+                    <label className="check preserve-whites">
+                      <input
+                        type="checkbox"
+                        checked={!!s.preserveWhites}
+                        aria-describedby="preserve-whites-hint"
+                        onChange={(e) => {
+                          settings({ preserveWhites: e.target.checked }, true);
+                          if (preview !== "Template") setPreview("Colored");
+                        }}
+                      />
+                      Preserve whites
+                    </label>
+                    <p id="preserve-whites-hint" className="hint" role="status">
+                      {s.preserveWhites && art?.whiteMarksV1?.length === 0
+                        ? "No changes for this photo and marker selection."
+                        : "Leave more paper white in light clothing and fur. Toggle to compare."}
+                    </p>
+                  </>
                 )}
                 {showFaceSearch && (
                   <>

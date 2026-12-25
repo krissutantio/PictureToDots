@@ -1,5 +1,11 @@
 # Handoff
 
+## Milestone 13C · release candidate
+
+[Preserve whites](../README.md) is opt-in for Portrait Simplification adaptive v3 dots. The worker saves sparse mark overrides. Manual edits take precedence. No suitable page neutral leaves the original intact. The implementation matched 23 of 25 research outputs, deliberately skipping brown edge-only changes on Coffee and Plant. Small pale features can still disappear. Physical prints remain unverified.
+
+Verified in an isolated main-based copy with matching src and tests. All 118 unit tests, production build and all 57 Playwright cases passed. Three saved-project PDF pairs (dog, white shirt, crew) matched the 13B artwork and templates pixel for pixel. Prettier and diff checks passed on feature files.
+
 ## Milestone 8C · release candidate
 
 [Find additional faces](../README.md) checks nine overlapping areas on demand and verifies candidates at a second scale. Whole-page and matched close-up previews support Keep current or Use enhanced. Applying is undoable. Confirmed detections are saved separately for the matching portrait crop and rotation.

@@ -12,13 +12,13 @@ async function reopen(page: Page) {
   await expect(page.locator(".artwork [data-cell]").first()).toBeVisible();
 }
 
-async function openCrew(page: Page, framing: CropFrame) {
+async function openCrew(page: Page, framing: CropFrame, recolor = true) {
   await page.goto("/");
   const image =
     "data:image/jpeg;base64," +
     (await readFile("tests/fixtures/apollo11-crew.jpg")).toString("base64");
   await page.evaluate(
-    async ({ image, framing }) => {
+    async ({ image, framing, recolor }) => {
       const load = (file: string) => import("/src/" + file);
       const { analyzeSource } = await load("analysis.ts");
       const { prepareInput } = await load("input.ts");
@@ -52,10 +52,10 @@ async function openCrew(page: Page, framing: CropFrame) {
         title: "Crew study",
         updated: Date.now(),
         art,
-        edits: { [first.id]: (ink + 1) % art.palette.length },
+        edits: recolor ? { [first.id]: (ink + 1) % art.palette.length } : {},
       });
     },
-    { image, framing },
+    { image, framing, recolor },
   );
   await reopen(page);
   return page.getByRole("dialog", { name: "Find additional faces" });
@@ -134,6 +134,96 @@ test("additional faces are optional, undoable, and saved separately from source 
   expect(snapshot).toEqual({ valid: true, source: 1, selected: 3, edits: {} });
   await reopen(page);
   expect(await coloredDots(studio)).toEqual(enhanced);
+});
+
+test("Preserve whites is opt-in, reversible, and consistent across face previews, saved artwork and templates", async ({
+  page,
+}) => {
+  const dialog = await openCrew(
+    page,
+    {
+      cx: 0.5,
+      cy: 0.5,
+      zoom: 0.716,
+      allowOutside: true,
+    },
+    false,
+  );
+  const whites = page.getByRole("checkbox", {
+    name: "Preserve whites",
+    exact: true,
+  });
+  const studio = page.locator(".artwork");
+  const save = button(page, "Save project");
+  await expect(whites).not.toBeChecked();
+  const before = await coloredDots(studio);
+  expect(before.length).toBeGreaterThan(0);
+  await whites.check();
+  await expect(save).toBeEnabled();
+  const after = await coloredDots(studio);
+  expect(after.length).toBeGreaterThan(0);
+  expect(after.length).toBeLessThan(before.length);
+
+  await button(page, "Undo edit").click();
+  await expect(whites).not.toBeChecked();
+  await expect(save).toBeEnabled();
+  expect(await coloredDots(studio)).toEqual(before);
+  await button(page, "Redo edit").click();
+  await expect(whites).toBeChecked();
+  await expect(save).toBeEnabled();
+  expect(await coloredDots(studio)).toEqual(after);
+
+  await button(page, "Find additional faces").click();
+  await expect(button(page, "Use enhanced")).toBeEnabled({ timeout: 30000 });
+  expect(
+    await coloredDots(
+      dialog.getByRole("img", { name: "Current colored page" }),
+    ),
+  ).toEqual(after);
+  await button(page, "Keep current").click();
+  await save.click();
+  await expect(page.getByText("Project saved on this device")).toBeVisible();
+  const saved = await page.evaluate(async () => {
+    const load = (file: string) => import("/src/" + file);
+    const { getProjects, validateProject } = await load("storage.ts");
+    const [project] = await getProjects();
+    return {
+      valid: validateProject(project),
+      settings: project.settings,
+      changes: project.art.whiteMarksV1?.length,
+    };
+  });
+  expect(saved.valid).toBe(true);
+  expect(saved.settings).toMatchObject({
+    preserveWhites: true,
+    priority: "Portrait Simplification",
+    width: 8,
+    height: 10,
+    columns: 36,
+    difficulty: "Advanced",
+    colors: 12,
+  });
+  expect(saved.changes).toBeGreaterThan(0);
+  await reopen(page);
+  await expect(whites).toBeChecked();
+  expect(await coloredDots(studio)).toEqual(after);
+
+  const ids = await studio
+    .locator("[data-cell]")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("data-cell")),
+    );
+  await button(page, "Template").click();
+  const pending = page.waitForEvent("download");
+  await button(page, "SVG").click();
+  const svg = await readFile(await (await pending).path(), "utf8");
+  expect(
+    [...svg.matchAll(/data-cell="(\d+)"/g)].map((match) => match[1]),
+  ).toEqual(ids);
+  await button(page, "Colored").click();
+  await whites.uncheck();
+  await expect(save).toBeEnabled();
+  expect(await coloredDots(studio)).toEqual(before);
 });
 
 test("the verification pass rejects the spacesuit beside the right astronaut", async ({

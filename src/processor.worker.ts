@@ -1,7 +1,12 @@
 import { portraitPriority } from "./portrait";
 import { averageMaskColors, shapeMask } from "./shape-mask";
 import { processShapeDots } from "./shape-dots";
-import { processPixels } from "./processing";
+import { cropPoint } from "./crop";
+import type { Face } from "./subject-types";
+import { supportsPreserveWhites } from "./white-settings";
+import { preserveWhiteMarks } from "./preserve-whites";
+import { freeDotMarks } from "./free-dots";
+import { geometry, processPixels } from "./processing";
 import {
   featurePrepare,
   featureMetrics,
@@ -207,7 +212,7 @@ self.onmessage = ({ data: job }) => {
         ),
       };
       if (recovered) art.diagnostics.metrics.cropFaceRecovery = true;
-      return detailField(
+      detailField(
         art,
         settings,
         prepared.detailData,
@@ -216,6 +221,50 @@ self.onmessage = ({ data: job }) => {
         prepared.portraitToneArea,
         prepared.detailSubjectForeground,
       );
+      if (
+        settings.preserveWhites &&
+        supportsPreserveWhites(settings) &&
+        art.dotField
+      ) {
+        const g = geometry(settings, art.width, art.height);
+        const raw = freeDotMarks(art, settings, g);
+        const faces = (analysis?.faces ?? []).map(({ box }: Face) => {
+          const a = cropPoint(box, job.rect, settings.rotation);
+          const b = cropPoint(
+            { x: box.x + box.width, y: box.y + box.height },
+            job.rect,
+            settings.rotation,
+          );
+          return {
+            box: {
+              x: Math.min(a.x, b.x),
+              y: Math.min(a.y, b.y),
+              width: Math.abs(b.x - a.x),
+              height: Math.abs(b.y - a.y),
+            },
+          };
+        });
+        const kept = preserveWhiteMarks(
+          art,
+          g,
+          raw,
+          faces,
+          job.data,
+          job.markers,
+        );
+        // Save only placement decisions. Never retain sampled photo pixels.
+        const colors = new Map(
+          kept.map((m) => [m.id, m.color ?? art.assignments[m.cell]]),
+        );
+        art.whiteMarksV1 = [];
+        if (kept.length)
+          for (const m of raw) {
+            const color = colors.get(m.id) ?? -1;
+            if (color !== (m.color ?? art.assignments[m.cell]))
+              art.whiteMarksV1.push([m.id, color]);
+          }
+      }
+      return art;
     };
     const art = run(job.settings);
     let comparisons: Record<string, Artwork> | undefined;

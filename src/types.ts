@@ -41,6 +41,7 @@ export type ShapeMaskSettings = {
 };
 
 export type Settings = {
+  preserveWhites: boolean;
   mode: "dots" | "lines";
   shapeDots?: boolean;
   shapeMask?: ShapeMaskSettings;
@@ -131,6 +132,8 @@ export type Artwork = {
     interiors: ShapeDotMark[];
   };
   shapeMaskVersion?: 1;
+  /** Sparse [mark id, page palette index] overrides. -1 leaves paper. */
+  whiteMarksV1?: [number, number][];
   dotField?: {
     width: number;
     height: number;
@@ -194,6 +197,7 @@ export type Notebook = {
   laborCost: number;
 };
 export const defaults: Settings = {
+  preserveWhites: false,
   mode: "dots",
   difficulty: "Easy",
   colors: 60,

@@ -1,3 +1,4 @@
+import { supportsPreserveWhites } from "./white-settings";
 import { labelLength, labelFootprint } from "./symbols";
 import { freeDotMarks } from "./free-dots";
 import { shapeMarkInks } from "./shape-auto-fill";
@@ -45,7 +46,8 @@ export function dotMarks(
   a: Artwork,
   s: Settings,
   g: DotGeometry,
-  project?: Pick<Project, "shapeFills" | "shapeOutline">,
+  project?: Pick<Project, "shapeFills" | "shapeOutline"> &
+    Partial<Pick<Project, "edits">>,
 ): DotMark[] {
   if (a.shapeDots) {
     const { contours, interiors } = a.shapeDots;
@@ -57,6 +59,8 @@ export function dotMarks(
   }
   const masked = a.shapeMaskVersion === 1;
   const adaptiveMask = usesAdaptiveShapeMask(a, s);
+  const whites =
+    s.preserveWhites && supportsPreserveWhites(s) && !!a.whiteMarksV1?.length;
   const key = JSON.stringify([
     s.dotLayout,
     s.dotLayoutVersion,
@@ -65,10 +69,11 @@ export function dotMarks(
     s.stagger,
     g,
     adaptiveMask,
+    whites && Object.keys(project?.edits ?? {}),
   ]);
   const existing = cache.get(a)?.get(key);
   if (existing) return existing;
-  const result: DotMark[] = [];
+  let result: DotMark[] = [];
   const labels =
     s.dotLayoutVersion === 3
       ? labelLength(a.palette)
@@ -236,6 +241,20 @@ export function dotMarks(
       }
   }
   const entries = cache.get(a) || new Map<string, DotMark[]>();
+  if (whites) {
+    const overrides = new Map(a.whiteMarksV1);
+    result = result.flatMap((mark) => {
+      // Manual recoloring takes precedence over automatic paper gaps.
+      if (
+        project?.edits?.[mark.id] !== undefined ||
+        project?.edits?.[mark.cell] !== undefined
+      )
+        return [mark];
+      const color = overrides.get(mark.id);
+      if (color === undefined) return [mark];
+      return color === -1 ? [] : [{ ...mark, color }];
+    });
+  }
   if (entries.size > 5) entries.clear();
   entries.set(key, result);
   cache.set(a, entries);
