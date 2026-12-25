@@ -1,0 +1,84 @@
+.brush-comparison {
+  --proof-inset: clamp(12px, 2vw, 20px);
+  width: min(960px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  color: var(--navy);
+  background: #f5f8fc;
+  border: 1px solid #d8e0eb;
+  border-radius: 14px;
+  box-shadow: 0 18px 66px #13274333;
+}
+.brush-comparison[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.brush-comparison::backdrop {
+  background: #14233699;
+}
+.brush-comparison-body {
+  padding: var(--proof-inset);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.brush-comparison h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.brush-comparison p {
+  margin: 6px 0;
+  color: #465f7c;
+}
+.brush-comparison-views {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.brush-comparison button {
+  min-height: 44px;
+}
+.brush-comparison button[aria-pressed="true"] {
+  background: #e4edf8;
+  border-color: #7896b9;
+  color: var(--navy);
+  font-weight: 600;
+}
+.brush-comparison-pages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 16px);
+  margin-top: 12px;
+}
+.brush-comparison-pages figure {
+  margin: 0;
+  min-width: 0;
+}
+.brush-comparison-pages figcaption {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.brush-comparison-pages svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: max(200px, 100dvh - 290px);
+  background: white;
+  border: 1px solid #d8e0eb;
+  border-radius: 6px;
+}
+.brush-comparison-actions {
+  padding: 12px var(--proof-inset);
+  background: white;
+  border-top: 1px solid #d8e0eb;
+  text-align: right;
+}
+@media (max-width: 520px) {
+  .brush-comparison button {
+    padding: 8px;
+  }
+  .brush-comparison-actions button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,126 @@
+.workspace .importance-editor {
+  grid-template-columns: 244px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 10px 16px;
+  padding: 16px;
+  align-items: start;
+}
+.importance-editor .importance-canvas {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  justify-self: center;
+  --brush-height: 68dvh;
+  max-width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.importance-editor .importance-canvas svg {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.importance-editor .importance-tools h2 {
+  margin: 0;
+}
+.importance-tools,
+.importance-actions {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 12px;
+}
+.brush-options,
+.brush-history {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.brush-options button,
+.brush-history button {
+  min-width: 0;
+  padding: 8px 2px;
+  min-height: 36px;
+  gap: 4px;
+}
+.brush-options button[aria-pressed="true"],
+.importance-actions .brush-compare {
+  color: white;
+  border-color: #18334f;
+  background: #18334f;
+}
+.brush-options i {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+}
+.preserve-dot {
+  background: #ffc343;
+}
+.simplify-dot {
+  background: #2dc9ed;
+}
+.importance-editor .brush-tip {
+  color: #405775;
+  line-height: 1.5;
+  margin: 0;
+}
+.importance-tools .brush-tip {
+  min-height: 3em;
+}
+.importance-tools .range-label {
+  margin: 0;
+  font-size: 12px;
+}
+.importance-tools .range-label span {
+  font-size: 12px;
+  color: #244565;
+}
+.importance-tools input[type="range"] {
+  margin: 3px 0 0;
+  height: 22px;
+}
+.brush-overlays label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+}
+@media (max-width: 1110px) {
+  .workspace .importance-editor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    padding: 12px;
+  }
+  .importance-editor .importance-canvas {
+    grid-column: 1;
+    grid-row: 2;
+    --brush-height: 44dvh;
+  }
+  .importance-editor .importance-tools h2 {
+    display: none;
+  }
+  .importance-tools,
+  .importance-actions {
+    gap: 6px;
+  }
+  .importance-editor button,
+  .brush-overlays label {
+    min-height: 44px;
+  }
+}
+.canvas-bottom .brush-compare-mobile {
+  display: none;
+}
+@media (max-width: 900px) {
+  .canvas-bottom .brush-return,
+  .importance-actions .brush-compare {
+    display: none;
+  }
+  .workspace .canvas-bottom .brush-compare-mobile {
+    display: inline-flex;
+    min-height: 44px;
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+}

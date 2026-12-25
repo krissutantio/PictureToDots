@@ -2,25 +2,94 @@ import { useEffect, useRef, useState } from "react";
 import type { Project } from "./types";
 import type { ImportanceStroke, Point } from "./subject-types";
 import { importanceMap } from "./features";
+import { Undo2, Redo2, Eraser } from "lucide-react";
+import "./importance-editor.css";
+
+const sizes = [
+  ["Fine", 0.015],
+  ["Medium", 0.035],
+  ["Broad", 0.08],
+] as const;
+const tools = [
+  [1, "Preserve"],
+  [-1, "Simplify"],
+  [0, "Erase"],
+] as const;
+
+function Stroke({
+  stroke,
+  w,
+  h,
+  index,
+}: {
+  stroke: ImportanceStroke;
+  w: number;
+  h: number;
+  index?: number;
+}) {
+  const { points, radius, value } = stroke;
+  const r = radius * Math.min(w, h);
+  const color = value > 0 ? "#ffc343" : "#2dc9ed";
+  return (
+    <g data-brush-stroke={index} opacity=".75">
+      {points.length === 1 ? (
+        <circle
+          cx={points[0].x * w}
+          cy={points[0].y * h}
+          r={r}
+          fill={color}
+          stroke="#183047"
+          strokeWidth="1"
+          vectorEffect="non-scaling-stroke"
+        />
+      ) : (
+        <polyline
+          points={points.map((p) => p.x * w + "," + p.y * h).join(" ")}
+          fill="none"
+          stroke={color}
+          strokeWidth={2 * r}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </g>
+  );
+}
 export function ImportanceEditor({
   project,
   onChange,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
+  onCompare,
+  canCompare,
 }: {
   project: Project;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onCompare: () => void;
+  canCompare: boolean;
   onChange: (strokes: ImportanceStroke[]) => void;
 }) {
-  const [brush, setBrush] = useState<1 | -1>(1),
+  const [brush, setBrush] = useState<1 | -1 | 0>(1),
     [radius, setRadius] = useState(0.035),
     [draft, setDraft] = useState<Point[]>([]),
     [heat, setHeat] = useState(""),
-    [showFaces, setShowFaces] = useState(true);
+    [showHeat, setShowHeat] = useState(false),
+    [showFaces, setShowFaces] = useState(false);
+  const strokes = project.importanceStrokes || [];
+  const full = strokes.length >= 500 && brush !== 0;
+  const percent = Math.round(radius * 1000) / 10 + "%";
   const svg = useRef<SVGSVGElement>(null),
-    active = useRef(false);
+    active = useRef<{ id: number; stroke: ImportanceStroke } | null>(null);
   const a = project.analysis,
     w = a?.width || 150,
     h = a?.height || 200;
   useEffect(() => {
-    if (!a) return;
+    if (!a || !showHeat) return;
     const map = importanceMap(
       w,
       h,
@@ -45,7 +114,7 @@ export function ImportanceEditor({
     }
     ctx.putImageData(pixels, 0, 0);
     setHeat(canvas.toDataURL());
-  }, [a, project.settings, project.importanceStrokes]);
+  }, [a, project.settings, project.importanceStrokes, showHeat]);
   const point = (e: React.PointerEvent) => {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
       svg.current!.getScreenCTM()!.inverse(),
@@ -55,45 +124,96 @@ export function ImportanceEditor({
       y: Math.max(0, Math.min(1, p.y / h)),
     };
   };
-  const finish = () => {
-    if (active.current && draft.length)
-      onChange([
-        ...(project.importanceStrokes || []),
-        { points: draft, radius, value: brush },
-      ]);
-    active.current = false;
+  const cancel = () => {
+    active.current = null;
     setDraft([]);
   };
+  const start = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (active.current || !e.isPrimary || e.button !== 0 || full) return;
+    if (brush === 0) {
+      const hit = (e.target as Element).closest("[data-brush-stroke]");
+      if (hit)
+        onChange(
+          strokes.filter(
+            (_, i) => i !== Number(hit.getAttribute("data-brush-stroke")),
+          ),
+        );
+      return;
+    }
+    const points = [point(e)];
+    active.current = {
+      id: e.pointerId,
+      stroke: { value: brush, radius, points },
+    };
+    setDraft(points);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: React.PointerEvent<SVGSVGElement>) => {
+    const gesture = active.current;
+    if (gesture?.id !== e.pointerId) return;
+    const { points } = gesture.stroke;
+    const p = point(e),
+      prev = points[points.length - 1];
+    if (points.length >= 5000 || (p.x === prev.x && p.y === prev.y)) return;
+    gesture.stroke.points = [...points, p];
+    setDraft(gesture.stroke.points);
+  };
+  const finish = (e: React.PointerEvent<SVGSVGElement>) => {
+    const gesture = active.current;
+    if (gesture?.id !== e.pointerId) return;
+    move(e);
+    cancel();
+    onChange([...strokes, gesture.stroke]);
+  };
   return (
-    <section className="importance-editor">
+    <section className="importance-editor" aria-label="Detail brush">
       <div className="importance-tools">
-        <div>
-          <h2>Tell the algorithm what matters.</h2>
-          <p className="hint">
-            Warm colors: higher importance. Cool colors: lower priority. Gold
-            lines: detected facial landmarks. White lines: observed
-            protected-edge candidates. Predictions are not guaranteed anatomy.
-          </p>
+        <h2>Detail brush</h2>
+        <div className="brush-options" role="group" aria-label="Brush tool">
+          {tools.map(([value, label]) => (
+            <button
+              key={label}
+              aria-pressed={brush === value}
+              onClick={() => setBrush(value)}
+            >
+              {value === 0 ? (
+                <Eraser size={13} aria-hidden />
+              ) : (
+                <i className={value === 1 ? "preserve-dot" : "simplify-dot"} />
+              )}
+              {label}
+            </button>
+          ))}
         </div>
-        <div className="button-row">
-          <button
-            className={brush === 1 ? "selected" : ""}
-            onClick={() => setBrush(1)}
-          >
-            Preserve / emphasize
-          </button>
-          <button
-            className={brush === -1 ? "selected" : ""}
-            onClick={() => setBrush(-1)}
-          >
-            Simplify / de-emphasize
-          </button>
+        <p className="brush-tip" role="status">
+          {full
+            ? "Stroke limit reached. Erase a stroke to keep painting."
+            : brush === 0
+              ? "Tap a painted mark to erase that whole stroke."
+              : brush === 1
+                ? "Tap eyes and small details. Drag along a collar or tie to keep its shape."
+                : "Brush over distracting texture to reduce detail. Objects stay in the photo."}
+        </p>
+
+        <div className="brush-options" role="group" aria-label="Brush presets">
+          {sizes.map(([name, size]) => (
+            <button
+              key={name}
+              disabled={brush === 0}
+              aria-pressed={radius === size}
+              onClick={() => setRadius(size)}
+            >
+              {name}
+            </button>
+          ))}
         </div>
         <label className="range-label">
-          Brush size<span>{Math.round(radius * 100)}%</span>
+          Brush size <span>{percent}</span>
           <input
             type="range"
             aria-label="Importance brush size"
+            disabled={brush === 0}
+            aria-valuetext={percent}
             min=".01"
             max=".15"
             step=".005"
@@ -101,65 +221,127 @@ export function ImportanceEditor({
             onChange={(e) => setRadius(Number(e.target.value))}
           />
         </label>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={showFaces}
-            onChange={(e) => setShowFaces(e.target.checked)}
-          />{" "}
-          Show detected landmarks & edges
-        </label>
-        <div className="button-row">
+      </div>
+      <div className="importance-actions">
+        <div className="brush-history">
           <button
-            disabled={!project.importanceStrokes?.length}
-            onClick={() => onChange(project.importanceStrokes!.slice(0, -1))}
+            aria-label="Undo brush stroke"
+            title="Undo brush stroke"
+            disabled={!canUndo}
+            onClick={onUndo}
           >
-            Undo brush stroke
+            <Undo2 size={16} />
           </button>
           <button
-            disabled={!project.importanceStrokes?.length}
+            aria-label="Redo brush stroke"
+            title="Redo brush stroke"
+            disabled={!canRedo}
+            onClick={onRedo}
+          >
+            <Redo2 size={16} />
+          </button>
+          <button
+            aria-label="Clear importance edits"
+            disabled={!strokes.length}
             onClick={() => onChange([])}
           >
-            Clear importance edits
+            Clear all
           </button>
         </div>
-        <p className="hint">
-          Brush strokes stay attached to the original photo across crops and
-          both art modes. “Simplify” reduces detail; it does not inpaint or
-          remove an object.
-        </p>
+        <button
+          className="brush-compare"
+          disabled={!canCompare}
+          onClick={onCompare}
+        >
+          Compare artwork
+        </button>
+        {Object.keys(project.edits).length > 0 &&
+          project.settings.priority !== "Color Accuracy" && (
+            <p className="brush-tip">
+              Changing strokes resets manual colors. Undo restores them.
+            </p>
+          )}
+        {project.settings.shapeMask &&
+          (project.settings.backgroundDotReduction ??
+            project.settings.backgroundSimplification) === 0 && (
+            <p className="brush-tip">
+              Increase background dot reduction to see brush edits in this mask.
+            </p>
+          )}
+        {project.settings.priority === "Color Accuracy" &&
+          !project.settings.shapeMask && (
+            <p className="brush-tip">
+              Color Accuracy ignores brush edits. Choose Balanced to see their
+              effect.
+            </p>
+          )}
         {project.settings.priority === "Subject Silhouette" && (
-          <p className="hint">
-            Preserve keeps the painted source tones through face blur. Dot
-            placement still depends on marker size and spacing.
+          <p className="brush-tip">
+            Preserve keeps painted tones through face blur. Marker spacing still
+            limits detail.
+          </p>
+        )}
+        <div className="brush-overlays">
+          <label>
+            <input
+              type="checkbox"
+              disabled={!a}
+              checked={showHeat}
+              onChange={(e) => setShowHeat(e.target.checked)}
+            />
+            Show heatmap
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              disabled={!a}
+              checked={showFaces}
+              onChange={(e) => setShowFaces(e.target.checked)}
+            />
+            Show detected landmarks &amp; edges
+          </label>
+        </div>
+        {showHeat && (
+          <p className="brush-tip">
+            Warm areas get more priority. Cool areas get less.
+          </p>
+        )}
+        {showFaces && (
+          <p className="brush-tip">
+            Gold lines estimate facial features. White marks show possible
+            edges.
           </p>
         )}
         {!a && (
-          <p className="warning">
-            Analyze the subject first to see the heatmap. Manual strokes still
-            work.
+          <p className="brush-tip">
+            Photo analysis is needed for overlays. You can still paint.
           </p>
         )}
+        <p className="brush-tip">
+          Your strokes follow the original photo across crops and art modes.
+        </p>
       </div>
-      <div className="importance-canvas">
+      <div
+        className="importance-canvas"
+        style={{
+          aspectRatio: w + "/" + h,
+          width: `calc(var(--brush-height) * ${w / h})`,
+        }}
+      >
         <svg
           ref={svg}
           viewBox={`0 0 ${w} ${h}`}
           role="img"
           aria-label="Importance map; drag to paint priority"
-          onPointerDown={(e) => {
-            active.current = true;
-            setDraft([point(e)]);
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            if (active.current) {
-              const p = point(e);
-              setDraft((d) => [...d, p]);
-            }
-          }}
+          onPointerDown={start}
+          onPointerMove={move}
           onPointerUp={finish}
-          onPointerCancel={finish}
+          onLostPointerCapture={(e) => {
+            if (active.current?.id === e.pointerId) cancel();
+          }}
+          onPointerCancel={(e) => {
+            if (active.current?.id === e.pointerId) cancel();
+          }}
         >
           <image
             href={project.image}
@@ -167,8 +349,8 @@ export function ImportanceEditor({
             height={h}
             preserveAspectRatio="none"
           />
-          {heat && <image href={heat} width={w} height={h} />}
-          {a && (
+          {a && showHeat && heat && <image href={heat} width={w} height={h} />}
+          {a && showHeat && (
             <rect
               x={a.box.x * w}
               y={a.box.y * h}
@@ -212,16 +394,11 @@ export function ImportanceEditor({
                 />
               ) : null,
             )}
-          {draft.length > 0 && (
-            <polyline
-              points={draft.map((p) => `${p.x * w},${p.y * h}`).join(" ")}
-              fill="none"
-              stroke={brush > 0 ? "#ffd875" : "#70cce1"}
-              strokeWidth={radius * Math.min(w, h) * 2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity=".6"
-            />
+          {strokes.map((stroke, i) => (
+            <Stroke key={i} index={i} w={w} h={h} stroke={stroke} />
+          ))}
+          {draft.length > 0 && active.current && (
+            <Stroke w={w} h={h} stroke={active.current.stroke} />
           )}
         </svg>
       </div>

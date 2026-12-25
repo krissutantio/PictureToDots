@@ -217,6 +217,10 @@ In Dot Art with Shape mask off and Shape-first inactive, choose **Style & detail
 
 To change only the conversion priority, choose **Style & detail → Conversion priority → Portrait Simplification**. It smooths minor tonal variation and preserves observed eye, glasses, nose and mouth contrast with reference spacing. Updated placement keeps nearby skin tones coherent, follows measured feature strokes and uses tighter spacing between supported detail dots. Older portrait projects offer **Review updated portrait detail → Use updated portrait**; Undo restores the previous artwork and edits. **Strategies** compares it against Color Accuracy and Maximum Recognizability at the same settings. See [PORTRAIT_SIMPLIFICATION](docs/PORTRAIT_SIMPLIFICATION.md) for matched proof results and remaining limitations; small faces and glasses can still lose detail.
 
+Open **Style & detail → Preserve or simplify details** with a feature-aware conversion, or **More views → Importance**. Tap **Fine** (1.5%) for small features, drag **Medium** (3.5%) along a collar or tie, or use **Broad** (8%) over larger areas. The slider adjusts the brush radius relative to the photo’s shorter side. **Simplify** reduces detail. **Erase** removes the whole stroke you tap. Undo and redo are available during editing. Changing strokes can reset manual ink edits, so finish brushing before recoloring.
+
+**Compare artwork** shows the accepted crop without any strokes beside the current result. Use **Last stroke detail** to inspect the same area on both pages. The brushes use the original source photo, including areas outside your crop. Strokes remain attached as you crop and rotate. Color Accuracy ignores them. For subject-aware Shape mask, use a positive background dot reduction.
+
 **Preserve whites** is off by default. In **Style & detail → Portrait Simplification**, use adaptive dot placement with the updated portrait layout and both shape modes off. Toggle the checkbox to compare light clothing, fur or other pale areas. The app leaves some paper blank and uses neutral inks already selected for the page to shade measured edges. If no suitable neutral is available, the artwork stays unchanged. Check pale backgrounds too. The setting is undoable and saves with the project. The template and colored reference use the same dot positions.
 
 For Portrait Simplification in Dot Art, the app automatically checks the accepted crop on your device if no detected face center falls inside it. Existing detections inside the crop take priority. If the check finds no face, the original analysis remains in use.
@@ -232,7 +236,7 @@ some glasses frames, and keeps the setting visible with
 quieter background tones. In reference adaptive spacing, **Background tone
 smoothing** blends estimated background colors and **Background dot reduction**
 controls how many background dots remain after placement. At zero reduction all
-placed dots remain. **Importance → Preserve / emphasize** keeps painted source
+placed dots remain. **Importance → Preserve** keeps painted source
 tones through face blur. White paper applies only to near-white pixels. Use
 **Remove background** for a cutout. These controls preserve your grid, color
 budget and physical sizes. Older saved subjects can access the current controls

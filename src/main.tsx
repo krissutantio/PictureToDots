@@ -71,6 +71,7 @@ import {
   documentPDF,
 } from "./export";
 import { CropEditor } from "./CropEditor";
+import { BrushComparison } from "./BrushComparison";
 import { ImportanceEditor } from "./ImportanceEditor";
 import { StrategyComparison } from "./StrategyComparison";
 import { PageSizeComparison } from "./PageSizeComparison";
@@ -88,7 +89,7 @@ import {
   portraitStartingPoint,
 } from "./features";
 import { rotatePoint } from "./crop";
-import type { Box, SubjectKind } from "./subject-types";
+import type { Box, SubjectKind, ImportanceStroke } from "./subject-types";
 import type { Marker } from "./types";
 import { dotMarks, dotPlacementWarnings } from "./dots";
 import { MarkerGlyph } from "./MarkerGlyph";
@@ -319,6 +320,7 @@ function App() {
   const [notebookLibrary, setNotebookLibrary] = useState<NotebookEntry[]>([]);
   const activeNotebook = notebookLibrary[0];
   const notebook = activeNotebook?.notebook ?? untitledNotebook;
+  const [compareBrush, setCompareBrush] = useState(false);
   const [preview, setPreview] = useState("Colored");
   const [busy, setBusy] = useState(false);
   const [conversionAttempt, setConversionAttempt] = useState(0);
@@ -833,6 +835,39 @@ function App() {
     setPast((v) => [...v, project]);
     restoreHistory(future[0]);
     setFuture((v) => v.slice(1));
+  }
+  function openBrush() {
+    setPaint(null);
+    setMerge(false);
+    setFirstRegion(null);
+    setPreview("Importance");
+    setMobilePanel("preview");
+  }
+  const brushActive = maskActive
+    ? useMaskForeground
+    : !s.shapeDots && s.priority !== "Color Accuracy";
+  const strokes = project.importanceStrokes ?? [];
+  // Every brush operation adds or removes strokes. Only travel through
+  // studio history when the adjacent step is itself a brush operation.
+  const brushTransition = (snapshot?: Project) =>
+    snapshot?.id === project.id &&
+    (snapshot.importanceStrokes?.length ?? 0) !== strokes.length;
+  const canUndoBrush = brushTransition(past.at(-1));
+  const canRedoBrush = brushTransition(future[0]);
+  const canCompareBrush =
+    brushActive &&
+    !!strokes.length &&
+    currentArtwork &&
+    !busy &&
+    !analysisStatus;
+  function changeBrush(next: ImportanceStroke[]) {
+    edit((p) => ({
+      ...p,
+      importanceStrokes: next,
+      variants: undefined,
+      ...(useMaskForeground ? { art: undefined } : {}),
+      ...(brushActive ? { edits: {} } : {}),
+    }));
   }
   function applyAdditionalFaces(next: Project) {
     if (
@@ -1863,6 +1898,17 @@ function App() {
                                 ? "Give the strongest emphasis to edges and important shapes."
                                 : "Match the colors in your picture to your enabled markers."}
                 </p>
+                {!maskActive &&
+                  !s.shapeDots &&
+                  s.priority !== "Color Accuracy" && (
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={openBrush}
+                    >
+                      Preserve or simplify details
+                    </button>
+                  )}
                 {art?.diagnostics?.metrics.cropFaceRecovery && (
                   <p className="hint">
                     Face detail detected in the accepted crop. Check the eyes
@@ -2131,10 +2177,7 @@ function App() {
                       onBackgroundDotReduction={(value) =>
                         settings({ backgroundDotReduction: value })
                       }
-                      onEditImportance={() => {
-                        setPreview("Importance");
-                        setMobilePanel("preview");
-                      }}
+                      onEditImportance={openBrush}
                       shapeFirst={!!s.shapeDots}
                       referenceAvailable={
                         s.dotLayout === "adaptive" && s.dotLayoutVersion >= 2
@@ -2289,10 +2332,7 @@ function App() {
                       Hair and ears are not facial landmarks; only existing edge
                       evidence is protected.
                     </p>
-                    <button
-                      className="text-button"
-                      onClick={() => setPreview("Importance")}
-                    >
+                    <button className="text-button" onClick={openBrush}>
                       Edit importance map
                     </button>
 
@@ -2470,7 +2510,9 @@ function App() {
               <div className="preview-toolbar">
                 <PreviewTabs
                   preview={preview}
-                  onChange={setPreview}
+                  onChange={(view) =>
+                    view === "Importance" ? openBrush() : setPreview(view)
+                  }
                   showImportance={
                     !s.shapeDots && (!maskActive || subjectAwareMask)
                   }
@@ -2513,22 +2555,27 @@ function App() {
                 </span>
               </div>
               {preview === "Importance" ? (
-                <ImportanceEditor
-                  project={project}
-                  onChange={(strokes) => {
-                    const change = (p: Project): Project => ({
-                      ...p,
-                      importanceStrokes: strokes,
-                      variants: undefined,
-                      ...(useMaskForeground ? { art: undefined } : {}),
-                      ...(!subjectAwareMask || useMaskForeground
-                        ? { edits: {} }
-                        : {}),
-                    });
-                    if (subjectAwareMask) edit(change);
-                    else setProject(change);
-                  }}
-                />
+                <>
+                  <ImportanceEditor
+                    key={project.id}
+                    project={project}
+                    onChange={changeBrush}
+                    canUndo={canUndoBrush || strokes.length > 0}
+                    canRedo={canRedoBrush}
+                    onUndo={() =>
+                      canUndoBrush ? undo() : changeBrush(strokes.slice(0, -1))
+                    }
+                    onRedo={redo}
+                    canCompare={canCompareBrush}
+                    onCompare={() => setCompareBrush(true)}
+                  />
+                  {compareBrush && (
+                    <BrushComparison
+                      project={project}
+                      onClose={() => setCompareBrush(false)}
+                    />
+                  )}
+                </>
               ) : preview === "Strategies" ? (
                 <StrategyComparison
                   project={project}
@@ -2672,24 +2719,44 @@ function App() {
                 </>
               )}
               <div className="canvas-bottom">
-                <div className="zoom">
-                  <button
-                    aria-label="Zoom out"
-                    onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
-                  >
-                    <ZoomOut size={15} />
-                  </button>
-                  <button onClick={() => setZoom(1)}>
-                    {Math.round(zoom * 100)}%
-                  </button>
-                  <button
-                    aria-label="Zoom in"
-                    onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
-                  >
-                    <ZoomIn size={15} />
-                  </button>
-                </div>
-                <span>Scroll to pan when zoomed · print at 100% scale</span>
+                {preview === "Importance" ? (
+                  <>
+                    <button
+                      className="brush-return"
+                      onClick={() => setPreview("Colored")}
+                    >
+                      Return to artwork
+                    </button>
+                    <button
+                      className="primary brush-compare-mobile"
+                      disabled={!canCompareBrush}
+                      onClick={() => setCompareBrush(true)}
+                    >
+                      Compare artwork
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div className="zoom">
+                      <button
+                        aria-label="Zoom out"
+                        onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
+                      >
+                        <ZoomOut size={15} />
+                      </button>
+                      <button onClick={() => setZoom(1)}>
+                        {Math.round(zoom * 100)}%
+                      </button>
+                      <button
+                        aria-label="Zoom in"
+                        onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
+                      >
+                        <ZoomIn size={15} />
+                      </button>
+                    </div>
+                    <span>Scroll to pan when zoomed · print at 100% scale</span>
+                  </>
+                )}
                 <button
                   className="panel-toggle"
                   onClick={() => {

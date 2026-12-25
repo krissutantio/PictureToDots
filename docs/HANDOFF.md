@@ -1,5 +1,11 @@
 # Handoff
 
+## Milestone 14C · release candidate
+
+The [detail brush](../README.md) has Fine, Medium and Broad shortcuts, whole-stroke erase, history, optional overlays and a matched whole-page or last-stroke comparison. Before omits all strokes. Color Accuracy ignores the brush. Finish brushing before manual recoloring. Rendering algorithms and the saved stroke format are unchanged. Milestone 13C is on main at `fe8a9c9`.
+
+An isolated copy with matching source and tests passed 118 unit tests, the production build and 59 Chromium cases, including desktop editing, matched zoom, save/reopen and mobile touch. Verified local screenshots for the toy and tie at 8 × 10 Medium Advanced. Physical prints and real-device Safari are still pending.
+
 ## Milestone 13C · release candidate
 
 [Preserve whites](../README.md) is opt-in for Portrait Simplification adaptive v3 dots. The worker saves sparse mark overrides. Manual edits take precedence. No suitable page neutral leaves the original intact. The implementation matched 23 of 25 research outputs, deliberately skipping brown edge-only changes on Coffee and Plant. Small pale features can still disappear. Physical prints remain unverified.
