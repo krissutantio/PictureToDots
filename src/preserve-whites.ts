@@ -72,6 +72,14 @@ export function preserveWhiteMarks(
   const slate = tones
     .filter((t) => t.enabled && t.tint < 45 && t.light > 50 && t.light < 130)
     .sort((a, b) => b.light - a.light)[0];
+  // When the lightest neutral in the palette is still dark (such as Maui 18),
+  // restrain error-diffusion shading so bright whites stay clean paper instead
+  // of dark-neutral speckles. True light grays (>= 175) retain full shading.
+  const darkness = Math.max(0, Math.min(1, (175 - gray.light) / 75));
+  const whiteFloor = 249 - 17 * darkness;
+  const gain = 1.32 - 0.77 * darkness;
+  const cap = 0.82 - 0.17 * darkness;
+  const meanCutoff = Math.min(248, whiteFloor);
 
   const sx = (art.width * g.pitch) / w,
     sy = (art.height * g.pitch) / h;
@@ -110,10 +118,10 @@ export function preserveWhiteMarks(
     if (neutral < 7 || mean < 159) continue;
     const column = Math.floor((4 * x) / w);
     error[column] += Math.min(
-      0.82,
-      Math.max(0, ((249 - mean) / (255 - gray.light)) * 1.32),
+      cap,
+      Math.max(0, ((whiteFloor - mean) / (255 - gray.light)) * gain),
     );
-    if (error[column] >= 0.5 && mean < 248) {
+    if (error[column] >= 0.5 && mean < meanCutoff) {
       error[column]--;
       changes.set(m.id, gray.index);
     } else changes.set(m.id, null);

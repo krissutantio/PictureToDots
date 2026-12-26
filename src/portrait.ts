@@ -27,6 +27,89 @@ export function portraitEyeSpacing(
   return Math.hypot((a.x - b.x) * width, (a.y - b.y) * height);
 }
 
+function ridgeContrast(
+  luma: Float32Array,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  value: number,
+  radius: number,
+) {
+  let contrast = 0;
+  for (const [dx, dy] of [
+    [radius, 0],
+    [0, radius],
+    [radius, radius],
+    [radius, -radius],
+  ]) {
+    if (
+      x - Math.abs(dx) < 0 ||
+      y - Math.abs(dy) < 0 ||
+      x + Math.abs(dx) >= w ||
+      y + Math.abs(dy) >= h
+    )
+      continue;
+    contrast = Math.max(
+      contrast,
+      Math.min(luma[(y - dy) * w + x - dx], luma[(y + dy) * w + x + dx]) -
+        value,
+    );
+  }
+  return contrast;
+}
+
+/** Measure local dark contrast strictly inside explicit Preserve strokes so
+ * non-face features (such as animal or plush eyes) can earn compact v3 marks
+ * without running unconstrained detection on unbrushed photos. */
+export function manualFeatureEvidence(
+  data: Uint8ClampedArray,
+  w: number,
+  h: number,
+  tw: number,
+  map: FeatureData,
+  target?: Float32Array,
+): Float32Array | undefined {
+  const manual = map.manualKeep;
+  if (!manual || map.strength <= 0) return target;
+  let hasManual = false;
+  for (let i = 0; i < manual.length; i++)
+    if (manual[i] && !map.suppressed?.[i]) {
+      hasManual = true;
+      break;
+    }
+  if (!hasManual) return target;
+  const luma = Float32Array.from({ length: w * h }, (_, i) =>
+    luminance(data, i * 4),
+  );
+  const meanLuma = localMean(luma, w, h);
+  const fineRadius = Math.max(1, Math.round((w / tw) * 0.68));
+  const coarseRadius = fineRadius * 2;
+  const evidence = target ?? new Float32Array(w * h);
+  let deposited = false;
+  for (let i = 0; i < manual.length; i++) {
+    if (!manual[i] || map.suppressed?.[i]) continue;
+    const x = i % w,
+      y = Math.floor(i / w);
+    const fine = meanLuma(x, y, fineRadius) - luma[i];
+    const coarse = meanLuma(x, y, coarseRadius) - luma[i];
+    const stroke = ridgeContrast(luma, w, h, x, y, luma[i], fineRadius);
+    const dark = Math.max(fine, coarse * 0.85, stroke);
+    if (dark <= 18) continue;
+    const score = clamp((dark - 18) / 28) * map.strength;
+    if (score > evidence[i]) evidence[i] = score;
+    if (evidence[i] > 0.22) {
+      deposited = true;
+      map.protected[i] = 1;
+      map.importance[i] = Math.max(
+        map.importance[i],
+        0.65 + evidence[i] * 0.35,
+      );
+    }
+  }
+  return target || deposited ? evidence : undefined;
+}
+
 /** Landmarks bound the search for visible contrast in the sampled photo. */
 export function simplifyPortrait(
   data: Uint8ClampedArray,
@@ -62,30 +145,8 @@ export function simplifyPortrait(
 
   // Dark creases and lighter gaps are measured independently. Opposite-side
   // luma comparisons favor the center of a thin stroke over its outside edge.
-  const directions = [
-    [fineRadius, 0],
-    [0, fineRadius],
-    [fineRadius, fineRadius],
-    [fineRadius, -fineRadius],
-  ];
-  const ridge = (x: number, y: number, value: number) => {
-    let contrast = 0;
-    for (const [dx, dy] of directions) {
-      if (
-        x - Math.abs(dx) < 0 ||
-        y - Math.abs(dy) < 0 ||
-        x + Math.abs(dx) >= w ||
-        y + Math.abs(dy) >= h
-      )
-        continue;
-      contrast = Math.max(
-        contrast,
-        Math.min(luma[(y - dy) * w + x - dx], luma[(y + dy) * w + x + dx]) -
-          value,
-      );
-    }
-    return contrast;
-  };
+  const ridge = (x: number, y: number, value: number) =>
+    ridgeContrast(luma, w, h, x, y, value, fineRadius);
   const search = (
     points: Point[],
     margin: number,

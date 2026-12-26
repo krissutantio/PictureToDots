@@ -1,6 +1,12 @@
 # Handoff
 
-## Milestone 14C · release candidate
+## Milestone 16 · release candidate
+
+**Preserve whites** now restrains dark-neutral shading via a continuous `gray.light` ramp (`meanCutoff = Math.min(248, whiteFloor)` in `src/preserve-whites.ts`), keeping bright whites clean when the lightest available neutral is dark (such as Maui 18) while preserving seams and leaving `preserveWhites: false` and saved `whiteMarksV1` projects intact. Under **Portrait Simplification** Dot Art, explicit **Preserve** strokes now contribute local dark-contrast evidence (`manualFeatureEvidence` in `src/portrait.ts`, `manualKeep` enabled in `src/features.ts`) to recover small dark non-face details (such as animal or plush eyes) without changing unbrushed photos. Milestone 14C is on main at `15a09ca`.
+
+Verified in this isolated `main`-based release copy: **120 unit tests (21 files), production build, and 59 Chromium E2E scenarios**. Physical marker prints and real-device Safari/Firefox/iOS checks remain open.
+
+## Milestone 14C · released on main (`15a09ca`)
 
 The [detail brush](../README.md) has Fine, Medium and Broad shortcuts, whole-stroke erase, history, optional overlays and a matched whole-page or last-stroke comparison. Before omits all strokes. Color Accuracy ignores the brush. Finish brushing before manual recoloring. Rendering algorithms and the saved stroke format are unchanged. Milestone 13C is on main at `fe8a9c9`.
 

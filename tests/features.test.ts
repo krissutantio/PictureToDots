@@ -8,7 +8,8 @@ import {
   artworkRatio,
 } from "../src/crop";
 import { importanceMap, featurePrepare } from "../src/features";
-import { processPixels } from "../src/processing";
+import { processPixels, geometry } from "../src/processing";
+import { freeDotMarks } from "../src/free-dots";
 import { defaults, type Project } from "../src/types";
 import { validateProject } from "../src/storage";
 import palette from "../src/palettes.json";
@@ -272,4 +273,127 @@ it("reserves only measured feature contrast and falls back when no face is detec
   const rotatedEvidence = prepare(rotated, true, [], 90).portraitEvidence;
   for (const { x, y } of sourceDetails)
     expect(rotatedEvidence?.[x * width + width - 1 - y]).toBeGreaterThan(0.22);
+});
+
+it("recovers small dark spots only inside explicit Preserve strokes when no face is detected", () => {
+  const width = 64,
+    height = 64;
+  const flat = new Uint8ClampedArray(width * height * 4).fill(245);
+  for (let i = 3; i < flat.length; i += 4) flat[i] = 255;
+  const spotted = flat.slice();
+  // A tiny 2x2 dark eye-like spot on white fur
+  for (const dy of [0, 1])
+    for (const dx of [0, 1])
+      spotted.set([12, 12, 12, 255], ((24 + dy) * width + (32 + dx)) * 4);
+  const settings = {
+    ...defaults,
+    mode: "dots" as const,
+    priority: "Portrait Simplification" as const,
+    width: 8,
+    height: 8,
+    columns: 16,
+    minDot: 2,
+    diameter: 3.2,
+    colors: 2,
+    dotLayout: "adaptive" as const,
+    dotLayoutVersion: 3 as const,
+  };
+  const rect = { x: 0, y: 0, width: 1, height: 1 };
+  const noFace: SubjectAnalysis = {
+    width,
+    height,
+    saliency: Array(width * height).fill(0.5),
+    edges: Array(width * height).fill(0),
+    box: rect,
+    faces: [],
+    kind: "Animal",
+    method: "object detector",
+    confidence: 0.9,
+    message: "",
+    modelStatus: "ready",
+  };
+  const unbrushed = featurePrepare(
+    spotted,
+    width,
+    height,
+    16,
+    16,
+    settings,
+    noFace,
+    [],
+    rect,
+  );
+  expect(unbrushed.portraitEvidence).toBeUndefined();
+
+  const tap: ImportanceStroke[] = [
+    { points: [{ x: 32.5 / width, y: 24.5 / height }], radius: 0.04, value: 1 },
+  ];
+  const flatBrushed = featurePrepare(
+    flat,
+    width,
+    height,
+    16,
+    16,
+    settings,
+    noFace,
+    tap,
+    rect,
+  );
+  expect(flatBrushed.portraitEvidence).toBeUndefined();
+
+  const brushed = featurePrepare(
+    spotted,
+    width,
+    height,
+    16,
+    16,
+    settings,
+    noFace,
+    tap,
+    rect,
+  );
+  expect(brushed.portraitEvidence?.[24 * width + 32]).toBeGreaterThan(0.22);
+  expect(brushed.portraitToneArea).toBeDefined();
+
+  const markers = palette.markers.filter(
+    (m) => m.code === "93" || m.code === "8",
+  );
+  const art = processPixels(
+    brushed.data,
+    16,
+    16,
+    settings,
+    markers,
+    brushed.features,
+  );
+  const detail = processPixels(
+    brushed.detailData,
+    width,
+    height,
+    { ...settings, smoothing: 0, dither: false, background: "keep" },
+    art.palette,
+  );
+  art.dotField = {
+    width,
+    height,
+    assignments: detail.assignments,
+    importance: Array.from(brushed.detailImportance),
+    portraitV3: {
+      evidence: Array.from(brushed.portraitEvidence!),
+      toneArea: Array.from(brushed.portraitToneArea!),
+    },
+  };
+  const g = geometry(settings, 16, 16);
+  const marks = freeDotMarks(art, settings, g);
+  const blackIdx = art.palette.findIndex((m) => m.code === "93");
+  const spotMarks = marks.filter(
+    (m) =>
+      (m.color ?? art.assignments[m.cell]) === blackIdx &&
+      Math.hypot(
+        m.x - (g.left + (32.5 / width) * 16 * g.pitch),
+        m.y - (g.top + (24.5 / height) * 16 * g.pitch),
+      ) < g.pitch,
+  );
+  expect(spotMarks.length).toBeGreaterThan(0);
+  expect(spotMarks[0].diameter).toBeCloseTo((settings.minDot * 72) / 25.4, 2);
 });

@@ -50,34 +50,121 @@ function sourceAt(value: (x: number, y: number) => number) {
 
 describe("Preserve whites", () => {
   it("reserves bright paper, diffuses gray shading and keeps dark detail, source order and physical placement", () => {
-    const art = sample(),
-      raw = [mark(6, 11), mark(6, 3), mark(6, 7), mark(10, 10, 2)];
+    const raw = [mark(6, 11), mark(6, 3), mark(6, 7), mark(10, 10, 2)];
     const original = structuredClone(raw);
-    const data = sourceAt((x) => (x < 8 ? 200 : 255));
-    // Left sample column contributes ~0.43 ink per mark in reading order.
-    const result = preserveWhiteMarks(
-      art,
+
+    // A true light gray (>= 175 luma) keeps the full shading curve.
+    const lightArt = sample("#b8bcc0");
+    const lightData = sourceAt((x) => (x < 8 ? 200 : 255));
+    const lightResult = preserveWhiteMarks(
+      lightArt,
       geometry,
       raw,
       [],
-      data,
-      art.palette,
+      lightData,
+      lightArt.palette,
     );
-    expect(result).toEqual([{ ...raw[2], color: 1 }, raw[3]]);
-    expect(raw).toEqual(original);
-    expect(
-      preserveWhiteMarks(art, geometry, raw, [], data, art.palette),
-    ).toEqual(result);
+    expect(lightResult).toEqual([
+      { ...raw[1], color: 1 },
+      { ...raw[2], color: 1 },
+      raw[3],
+    ]);
+
+    // A dark neutral (Maui 18 #4b5f71, ~92 luma) leaves bright off-white pure
+    // paper, uses less shading than light gray on moderate off-white, and
+    // still shades deeper shadows across a column of marks.
+    const darkArt = sample("#4b5f71");
     expect(
       preserveWhiteMarks(
-        art,
+        darkArt,
+        geometry,
+        raw,
+        [],
+        sourceAt(() => 235),
+        darkArt.palette,
+      ),
+    ).toEqual([raw[3]]);
+    expect(
+      preserveWhiteMarks(
+        darkArt,
+        geometry,
+        raw,
+        [],
+        lightData,
+        darkArt.palette,
+      ),
+    ).toEqual([raw[3]]);
+    const shadowData = sourceAt(() => 175);
+    const darkShadow = preserveWhiteMarks(
+      darkArt,
+      geometry,
+      raw,
+      [],
+      shadowData,
+      darkArt.palette,
+    );
+    expect(darkShadow).toEqual([{ ...raw[0], color: 1 }, raw[3]]);
+    expect(raw).toEqual(original);
+    expect(
+      preserveWhiteMarks(
+        darkArt,
+        geometry,
+        raw,
+        [],
+        shadowData,
+        darkArt.palette,
+      ),
+    ).toEqual(darkShadow);
+    expect(
+      preserveWhiteMarks(
+        darkArt,
         geometry,
         raw,
         [],
         sourceAt(() => 255),
-        art.palette,
+        darkArt.palette,
       ),
     ).toEqual([raw[3]]);
+  });
+  it("ramps shading smoothly with neutral lightness without a cutoff cliff", () => {
+    const raw = [2, 4, 6, 8, 10, 12].map((y) => mark(6, y));
+    const data = sourceAt(() => 190);
+    const countShaded = (hex: string) => {
+      const art = sample(hex);
+      return preserveWhiteMarks(art, geometry, raw, [], data, art.palette)
+        .length;
+    };
+    const dark = countShaded("#4b5f71"); // ~92 luma (darkness = 1)
+    const mid = countShaded("#898989"); // 137 luma (darkness ~ 0.51)
+    const light = countShaded("#b8bcc0"); // ~187 luma (darkness = 0)
+    const lighter = countShaded("#c8c8c8"); // 200 luma (darkness = 0)
+    expect(dark).toBe(1);
+    expect(mid).toBe(2);
+    expect(light).toBe(5);
+    expect(dark).toBeLessThan(mid);
+    expect(mid).toBeLessThan(light);
+    expect(light).toBe(lighter);
+    // Keep meanCutoff capped at 248 just below gray.light = 175 (no 1-level step).
+    // Every 3x3 contains eight 248 pixels and one 249 pixel (mean ≈ 248.11, avoiding
+    // the 9*(248/9) float rounding artifact). With 52 marks in column 1, accumulated
+    // error reaches ~0.56 >= 0.5, so the unfixed cutoff would emit a dot here.
+    const justBelow = sample("#aeaeae"); // 174 luma
+    const cutoffData = sourceAt((x, y) =>
+      x % 3 === 0 && y % 3 === 0 ? 249 : 248,
+    );
+    const columnMarks = [4, 5, 6, 7].flatMap((x) =>
+      Array.from({ length: 13 }, (_, idx) => mark(x, idx + 1)),
+    );
+    expect(
+      preserveWhiteMarks(
+        justBelow,
+        geometry,
+        columnMarks,
+        [],
+        cutoffData,
+        justBelow.palette,
+      ),
+    ).toEqual([]);
   });
   it("reclaims a dot on measured neutral seams outside detected faces", () => {
     const art = sample(),

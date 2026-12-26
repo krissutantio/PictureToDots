@@ -3,7 +3,11 @@ import {
   subjectSilhouettePriority,
   simplifySubject,
 } from "./subject-simplify";
-import { portraitPriority, simplifyPortrait } from "./portrait";
+import {
+  manualFeatureEvidence,
+  portraitPriority,
+  simplifyPortrait,
+} from "./portrait";
 import { clamp, cropPoint, rotateBox, unrotatePoint } from "./crop";
 import { defaults, difficulty, type Settings, type Artwork } from "./types";
 import type {
@@ -244,7 +248,9 @@ export function importanceMap(
       ? new Uint8Array(w * h)
       : undefined;
   const manualKeep =
-    s.priority === subjectSilhouettePriority && strokes.length
+    (s.priority === portraitPriority ||
+      s.priority === subjectSilhouettePriority) &&
+    strokes.length
       ? new Uint8Array(w * h)
       : undefined;
   for (const stroke of strokes)
@@ -544,7 +550,20 @@ export function featurePrepare(
           originalFaceAnchors,
         )
       : undefined;
-  const effectiveEvidence = subject?.evidence ?? portrait?.evidence;
+  const effectiveEvidence =
+    s.priority === portraitPriority &&
+    s.mode === "dots" &&
+    strength > 0 &&
+    map.manualKeep
+      ? manualFeatureEvidence(
+          data,
+          w,
+          h,
+          tw,
+          map,
+          subject?.evidence ?? portrait?.evidence,
+        )
+      : (subject?.evidence ?? portrait?.evidence);
   const adjusted =
     subject?.data ?? portrait?.data ?? prepareTones(data, w, h, s, map, edges);
   const out = resizeAverage(adjusted, w, h, tw, th),
@@ -623,7 +642,9 @@ export function featurePrepare(
     detailSubjectForeground: subject?.foreground,
     detailImportance: map.importance,
     portraitEvidence: effectiveEvidence,
-    portraitToneArea: portrait?.toneArea,
+    portraitToneArea:
+      portrait?.toneArea ??
+      (effectiveEvidence ? new Uint8Array(tw * th) : undefined),
     features: {
       subjectForeground: subject
         ? Float32Array.from(

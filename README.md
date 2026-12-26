@@ -9,9 +9,7 @@ tones, measured accessories such as glasses, and a quieter background that retai
 its setting. More dots are useful only when the final page reads better and remains
 comfortable to color. See [Product direction](docs/PRODUCT_DIRECTION.md).
 
-Release `5331741` was pushed to `main` on 2026-11-23 and triggered GitHub Pages.
-Deployment success was intentionally not checked at the user's request. Its local
-verification passed 52 unit tests, the production build and 22 Chromium scenarios.
+Latest release on `main` includes Milestone 16 (dark-neutral shading restraint in **Preserve whites** and explicit **Preserve**-brush focal detail recovery under **Portrait Simplification**).
 For current work, start with [Handoff](docs/HANDOFF.md), the
 [documentation index](docs/INDEX.md), and [prioritized roadmap](docs/ROADMAP.md).
 
@@ -219,9 +217,9 @@ To change only the conversion priority, choose **Style & detail → Conversion p
 
 Open **Style & detail → Preserve or simplify details** with a feature-aware conversion, or **More views → Importance**. Tap **Fine** (1.5%) for small features, drag **Medium** (3.5%) along a collar or tie, or use **Broad** (8%) over larger areas. The slider adjusts the brush radius relative to the photo’s shorter side. **Simplify** reduces detail. **Erase** removes the whole stroke you tap. Undo and redo are available during editing. Changing strokes can reset manual ink edits, so finish brushing before recoloring.
 
-**Compare artwork** shows the accepted crop without any strokes beside the current result. Use **Last stroke detail** to inspect the same area on both pages. The brushes use the original source photo, including areas outside your crop. Strokes remain attached as you crop and rotate. Color Accuracy ignores them. For subject-aware Shape mask, use a positive background dot reduction.
+**Compare artwork** shows the accepted crop without any strokes beside the current result. Use **Last stroke detail** to inspect the same area on both pages. The brushes use the original source photo, including areas outside your crop. Strokes remain attached as you crop and rotate. Color Accuracy ignores them. Under **Portrait Simplification** Dot Art, **Preserve** taps on small dark non-face details (such as animal or plush eyes) can recover compact marks without changing unbrushed photos. For subject-aware Shape mask, use a positive background dot reduction.
 
-**Preserve whites** is off by default. In **Style & detail → Portrait Simplification**, use adaptive dot placement with the updated portrait layout and both shape modes off. Toggle the checkbox to compare light clothing, fur or other pale areas. The app leaves some paper blank and uses neutral inks already selected for the page to shade measured edges. If no suitable neutral is available, the artwork stays unchanged. Check pale backgrounds too. The setting is undoable and saves with the project. The template and colored reference use the same dot positions.
+**Preserve whites** is off by default. In **Style & detail → Portrait Simplification**, use adaptive dot placement with the updated portrait layout and both shape modes off. Toggle the checkbox to compare light clothing, fur or other pale areas. The app leaves some paper blank and uses neutral inks already selected for the page to shade measured edges (restraining shading automatically when the lightest available neutral is dark, so bright whites stay clean). If no suitable neutral is available, the artwork stays unchanged. Check pale backgrounds too. The setting is undoable and saves with the project. The template and colored reference use the same dot positions.
 
 For Portrait Simplification in Dot Art, the app automatically checks the accepted crop on your device if no detected face center falls inside it. Existing detections inside the crop take priority. If the check finds no face, the original analysis remains in use.
 
